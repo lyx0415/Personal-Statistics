@@ -1,0 +1,35 @@
+<import src="../../templates/week.wxml"/>
+<view class="diary meals">
+  <template is="week" data="{{days,date,dateText,today}}"/>
+  <view class="card nutrition">
+    <view class="line">
+      <view class="subhead">全天摄入 <text class="unit">克</text></view>
+      <view class="count">已记 {{mealCount}} 餐 · 本周 {{loggedDays}} 天</view>
+    </view>
+    <view class="trio macros">
+      <view wx:for="{{values}}" wx:key="key">
+        <view class="macro-label"><text class="swatch {{item.key}}"></text>{{item.label}}</view>
+        <view class="macro-value num">{{item.value}}</view>
+      </view>
+    </view>
+    <view class="caption" wx:if="{{partial}}">部分克数未填，仅合计已填数据</view>
+  </view>
+  <view class="section line">
+    <view class="heading">餐食记录</view>
+    <view class="line links"><view bindtap="templates">常用模板</view><view bindtap="showHistory">历史记录 ›</view></view>
+  </view>
+  <view class="card meal" wx:for="{{groups}}" wx:for-item="group" wx:key="slot">
+    <view class="line meal-top" data-index="{{group.index}}" bindtap="edit">
+      <view class="slot"><image class="slot-icon" src="/images/meal-{{group.index}}.png"/>{{group.slot}}</view>
+      <view class="add-food">＋ 记录</view>
+    </view>
+    <view class="meal-row line" wx:for="{{group.items}}" wx:key="id" data-id="{{item.id}}" data-index="{{group.index}}" bindtap="edit">
+      <view class="flexible">
+        <view class="food">{{item.food}}</view>
+        <view class="caption num">{{item.detail}}</view>
+      </view>
+      <view class="chevron">›</view>
+    </view>
+    <view class="subtotal num" wx:if="{{group.items.length > 1}}">小计 · {{group.label}}</view>
+  </view>
+</view>

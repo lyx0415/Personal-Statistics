@@ -1,0 +1,4 @@
+.swatch { display: inline-block; width: 14rpx; height: 14rpx; margin-right: 10rpx; border-radius: 50%; vertical-align: 2rpx; }
+.carb { background: #3374ea; }
+.fat { background: #f2a035; }
+.protein { background: #0ba17a; }

@@ -1,0 +1,26 @@
+<template name="cards">
+  <view class="card exercise" wx:for="{{items}}" wx:key="id" wx:for-item="ex" wx:for-index="i">
+    <view class="line">
+      <view class="ex-title"><text class="part-tag">{{ex.part}}</text>{{ex.name}}</view>
+      <view class="more" data-i="{{i}}" bindtap="exerciseMenu" aria-label="动作选项">•••</view>
+    </view>
+    <view class="set-line set-label">
+      <view class="set-index">组</view>
+      <view class="set-cell">重量 kg</view>
+      <view class="set-cell">{{ex.unit === '次' ? '次数' : '时长 ' + ex.unit}}</view>
+      <view class="tick-box" wx:if="{{!editPlan}}">完成</view>
+      <view class="minus-box"></view>
+    </view>
+    <view wx:for="{{ex.sets}}" wx:key="id" wx:for-item="s" wx:for-index="j" class="set-line {{s.done ? 'finished' : ''}}">
+      <view class="set-index num">{{j+1}}</view>
+      <view class="set-cell"><input class="set-input num" type="digit" maxlength="8" placeholder="—" value="{{s.weight}}" data-field="weight" data-i="{{i}}" data-j="{{j}}" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="42"/></view>
+      <view class="set-cell"><input class="set-input num" type="{{ex.unit === '分钟' ? 'digit' : 'number'}}" maxlength="8" placeholder="—" value="{{s.reps}}" data-field="reps" data-i="{{i}}" data-j="{{j}}" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="42"/></view>
+      <view class="tick-box" wx:if="{{!editPlan}}" data-i="{{i}}" data-j="{{j}}" bindtap="toggleSet" aria-label="{{s.done ? '撤销完成' : '完成此组'}}"><view class="tick">{{s.done ? '✓' : ''}}</view></view>
+      <view class="minus-box" data-i="{{i}}" data-j="{{j}}" bindtap="removeSet" aria-label="删除本组">−</view>
+    </view>
+    <view class="add-set">
+      <view wx:if="{{ex.sets.length > 1}}" data-i="{{i}}" bindtap="fillSets">填充剩余空组</view>
+      <view data-i="{{i}}" bindtap="addSet">＋ 添加一组</view>
+    </view>
+  </view>
+</template>

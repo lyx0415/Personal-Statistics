@@ -1,0 +1,20 @@
+<view class="diary with-dock">
+  <view class="section line"><view class="heading">选择训练日</view><view class="caption">{{date}}</view></view>
+  <view class="pills outside">
+    <view wx:for="{{groups}}" wx:key="*this" class="pill {{item === group ? 'active' : ''}}" data-group="{{item}}" bindtap="select">{{item}}</view>
+  </view>
+  <view class="card" wx:if="{{!plans.length}}">
+    <view class="subhead">创建自己的训练模板</view>
+    <view class="caption">预填动作、组数和负重，也可以从其他分化模板改起。</view>
+  </view>
+  <view class="card" wx:for="{{plans}}" wx:key="id">
+    <view class="line"><view class="subhead">{{item.name}}</view><view class="count">{{item.items.length}} 动作 · {{item.count}} 组</view></view>
+    <view class="caption">{{item.description}}</view>
+    <view class="line row-btns">
+      <view class="link" data-i="{{index}}" bindtap="edit">{{group === '我的' ? '编辑' : '另存为我的'}}</view>
+      <view class="danger-link" wx:if="{{group === '我的'}}" data-i="{{index}}" bindtap="remove">删除</view>
+      <view class="mini-btn" data-i="{{index}}" bindtap="apply">使用模板</view>
+    </view>
+  </view>
+  <view class="dock"><view class="btn-primary" bindtap="edit">＋ 新建训练模板</view></view>
+</view>

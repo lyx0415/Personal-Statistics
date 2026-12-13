@@ -1,0 +1,105 @@
+<view class="page">
+  <!-- 当日汇总 -->
+  <view class="day-hero">
+    <view class="day-title">{{dayTitle}}</view>
+    <view class="day-amount num">{{dayTotal}}</view>
+    <view class="day-sub">{{dayCount}} 节课 · {{dayHours}}</view>
+  </view>
+
+  <!-- 当日记录列表 -->
+  <view class="card" wx:if="{{sessions.length > 0}}">
+    <view class="card-title">当日课时</view>
+    <view
+      class="session {{item.id === editingId ? 'editing' : ''}}"
+      wx:for="{{sessions}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="editSession"
+    >
+      <view class="s-left">
+        <view class="s-name">{{item.studentName}} <text class="s-subject">{{item.subject}}</text></view>
+        <view class="s-meta">{{item.timeText}} · {{item.feeText}}</view>
+        <view class="s-note" wx:if="{{item.note}}">📝 {{item.note}}</view>
+      </view>
+      <view class="s-right">
+        <view class="s-amount num">{{item.amountText}}</view>
+        <view class="s-del" catchtap="deleteSession" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 没有学生的引导 -->
+  <view class="card no-student" wx:if="{{students.length === 0}}">
+    <view class="empty-icon">🎓</view>
+    <view class="empty-text">还没有学生，先去添加一个家教学生吧</view>
+    <view class="btn-ghost go-btn" bindtap="goStudents">去添加学生</view>
+  </view>
+
+  <!-- 添加 / 编辑表单 -->
+  <view class="card form-card" wx:if="{{students.length > 0}}">
+    <view class="card-title">{{isEdit ? '✏️ 编辑课时' : '＋ 添加课时收入'}}</view>
+
+    <view class="field">
+      <view class="field-label">日期</view>
+      <picker mode="date" value="{{form.date}}" bindchange="onDatePick">
+        <view class="field-input picker-value">{{form.date}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="field-label">选择学生</view>
+      <picker mode="selector" range="{{studentNames}}" bindchange="onStudentPick">
+        <view class="field-input picker-value {{form.studentName ? '' : 'placeholder'}}">
+          {{form.studentName || '点击选择学生'}}
+        </view>
+      </picker>
+    </view>
+
+    <view class="field-row">
+      <view class="field half">
+        <view class="field-label">时段</view>
+        <picker mode="selector" range="{{timeslots}}" bindchange="onTimeSlotPick">
+          <view class="field-input picker-value {{form.timeSlot ? '' : 'placeholder'}}">
+            {{form.timeSlot || '选择'}}
+          </view>
+        </picker>
+      </view>
+      <view class="field half">
+        <view class="field-label">开始时间</view>
+        <picker mode="time" value="{{form.startTime || '12:00'}}" bindchange="onStartTimePick">
+          <view class="field-input picker-value {{form.startTime ? '' : 'placeholder'}}">
+            {{form.startTime || '选择'}}
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field-row">
+      <view class="field half">
+        <view class="field-label">课时（小时）</view>
+        <input class="field-input" type="digit" value="{{form.hours}}" placeholder="如 2" data-field="hours" bindinput="onFieldInput" />
+      </view>
+      <view class="field half">
+        <view class="field-label">课时费（元/时）</view>
+        <input class="field-input" type="digit" value="{{form.feePerHour}}" placeholder="如 120" data-field="feePerHour" bindinput="onFieldInput" />
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">金额预览</view>
+      <view class="amount-preview num">{{amountPreview}}</view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">备注（可选）</view>
+      <input class="field-input" value="{{form.note}}" placeholder="如：讲错题本 / 本周练习" data-field="note" bindinput="onFieldInput" />
+    </view>
+
+    <button class="btn-primary {{canSave ? '' : 'btn-disabled'}}" bindtap="save">
+      {{isEdit ? '保存修改' : '保存记录'}}
+    </button>
+    <view class="cancel-row" wx:if="{{isEdit}}">
+      <view class="btn-ghost cancel-btn" bindtap="cancelEdit">取消编辑</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,13 @@
+<import src="../../templates/exercises.wxml"/>
+<view class="diary with-dock">
+  <view class="card">
+    <view class="field-label">模板名称</view>
+    <input value="{{name}}" class="field-input" maxlength="30" placeholder="如 三分化 · 推 A" bindinput="nameInput"/>
+    <view class="caption">{{items.length}} 个动作 · {{summary.total}} 组，重量和次数可选填</view>
+  </view>
+  <template is="cards" data="{{items,editPlan}}"/>
+  <view class="dock actions">
+    <view class="btn-ghost" bindtap="addExercise">＋ 添加动作</view>
+    <view class="btn-primary" bindtap="save">保存模板</view>
+  </view>
+</view>

@@ -1,0 +1,27 @@
+/* pages/student-edit/student-edit.wxss */
+.page {
+  padding-bottom: 60rpx;
+}
+.field-row {
+  display: flex;
+  gap: 20rpx;
+}
+.field.half {
+  flex: 1;
+  min-width: 0;
+}
+.picker-value {
+  display: flex;
+  align-items: center;
+}
+.placeholder {
+  color: var(--ink-3);
+}
+.field-tip {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 8rpx;
+}
+.delete-row {
+  margin-top: 24rpx;
+}

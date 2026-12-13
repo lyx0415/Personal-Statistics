@@ -1,0 +1,47 @@
+<import src="../../templates/week.wxml"/>
+<import src="../../templates/exercises.wxml"/>
+<view class="diary training">
+  <template is="week" data="{{days,date,dateText,today}}"/>
+  <view class="card train-summary">
+    <view class="line">
+      <view>
+        <view class="kicker">已完成组数</view>
+        <view class="completed num">{{summary.done}}<text class="target"> / {{summary.total}} 组</text></view>
+      </view>
+      <view class="train-stat">
+        <view>本周训练 <text class="num">{{trained}}</text> 天</view>
+        <view>{{items.length}} 个动作<text wx:if="{{summary.volume}}"> · {{summary.volume}} kg</text></view>
+      </view>
+    </view>
+    <view class="track"><view class="fill" style="width: {{summary.percent}}%"></view></view>
+    <view class="parts">{{summary.body || (items.length ? '每做完一组，点右侧的勾记录' : '从模板开始，或自由选择动作')}}</view>
+  </view>
+  <view class="section line">
+    <view class="heading">训练动作</view>
+    <view class="line links">
+      <view wx:if="{{items.length}}" bindtap="saveAsPlan">存为模板</view>
+      <view bindtap="showHistory">历史记录 ›</view>
+    </view>
+  </view>
+  <view class="actions train-actions">
+    <view class="btn-ghost" bindtap="choosePlan">训练模板</view>
+    <view class="btn-primary" bindtap="addExercise">＋ 添加动作</view>
+  </view>
+  <block wx:if="{{!items.length}}">
+    <view wx:if="{{last}}" class="card" bindtap="repeatLast">
+      <view class="line"><view class="subhead">再练一次</view><view class="link">复用上次 ›</view></view>
+      <view class="caption">{{last.date}} · {{last.body}}</view>
+    </view>
+    <view class="card start" bindtap="choosePlan">
+      <view class="line"><view class="subhead">三分化训练</view><view class="link">选模板 ›</view></view>
+      <view class="split-row"><view>推<text>胸肩三头</text></view><view>拉<text>背与二头</text></view><view>腿<text>臀腿核心</text></view></view>
+      <view class="caption">也可以选择全身、二分化、四分化和五分化</view>
+    </view>
+  </block>
+  <template is="cards" data="{{items,editPlan}}"/>
+  <block wx:if="{{items.length}}">
+    <view class="card bottom-action" bindtap="addExercise">＋ 继续添加动作</view>
+    <view class="footnote">更改自动保存 · 只统计打勾的组</view>
+    <view class="footnote" wx:if="{{summary.volume}}">训练容量按各组负重 × 次数相加</view>
+  </block>
+</view>

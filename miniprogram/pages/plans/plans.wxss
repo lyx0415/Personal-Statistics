@@ -1,0 +1,2 @@
+@import "../../styles/diary.wxss";
+.pills .pill { width: calc((100% - 24rpx) / 3); box-sizing: border-box; text-align: center; padding: 18rpx 0; }

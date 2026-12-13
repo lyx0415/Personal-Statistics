@@ -1,0 +1,9 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+.segments { background: #e7edf6; border-radius: 22rpx; padding: 7rpx; }
+.segments > view { text-align: center; flex: 1; line-height: 70rpx; font-weight: 500; color: var(--ink-2); }
+.segments .selected { border-radius: 17rpx; color: var(--brand); background: #fff; font-weight: 650; box-shadow: var(--shadow-card); }
+.food-input { box-sizing: border-box; width: 100%; height: 164rpx; padding: 18rpx 24rpx; line-height: 1.6; border-radius: 16rpx; background: #f3f6fb; }
+.quick .pill { max-width: 90%; }
+.quick-pill { background: var(--brand-weak); color: var(--brand); }
+.quick .pills { max-height: 204rpx; overflow-y: auto; }

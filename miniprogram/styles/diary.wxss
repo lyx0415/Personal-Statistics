@@ -1,0 +1,60 @@
+/* 日期、表单、操作区共用手机布局 */
+.diary { padding: 1rpx 0 calc(48rpx + env(safe-area-inset-bottom)); word-break: break-all; }
+.line, .actions, .trio, .segments, .set-line, .slot, .split-row { display: flex; align-items: center; }
+.line, .split-row { justify-content: space-between; }
+.flexible, .trio > view { flex: 1; min-width: 0; }
+.truncate, .quick .pill { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.outside, .section, .train-actions { margin-left: 28rpx; margin-right: 28rpx; }
+.section { margin-top: 26rpx; margin-bottom: 12rpx; min-height: 68rpx; }
+.heading { font-size: 34rpx; font-weight: 700; }
+.subhead, .date-title { font-size: 31rpx; font-weight: 650; }
+.caption, .count, .footnote, .unit { color: var(--ink-3); font-size: 24rpx; line-height: 1.55; font-weight: 400; }
+.count { flex: none; margin-left: 10rpx; }
+.caption { margin-top: 12rpx; }
+.caption:first-child { margin-top: 0; }
+.footnote { text-align: center; }
+.spaced { margin-top: 28rpx; }
+.link, .links, .bottom-action, .today-link { color: var(--brand); font-size: 26rpx; font-weight: 550; }
+.links > view, .row-btns .link, .row-btns .danger-link, .today-link { padding: 20rpx 0 20rpx 28rpx; }
+.row-btns .link { padding-left: 0; }
+.row-btns { margin-top: 16rpx; }
+.danger-link { color: var(--danger); font-size: 26rpx; }
+.mini-btn, .add-food { margin-left: auto; padding: 16rpx 30rpx; color: var(--brand); background: var(--brand-weak); border-radius: 32rpx; font-size: 26rpx; font-weight: 600; }
+.actions, .trio { gap: 18rpx; }
+.actions > view { flex: 1; min-width: 0; }
+.actions .btn-primary { box-shadow: none; }
+.actions .btn-ghost { background: #e1eaff; }
+.bottom-action { text-align: center; font-size: 28rpx; }
+.with-dock { padding-bottom: calc(164rpx + env(safe-area-inset-bottom)); }
+.dock {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+  background: #fff; border-top: 1rpx solid var(--hairline);
+  padding: 18rpx 28rpx calc(18rpx + env(safe-area-inset-bottom));
+}
+.dock .btn-primary { box-shadow: none; }
+.pills { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.pill { font-size: 26rpx; padding: 14rpx 22rpx; border-radius: 36rpx; color: var(--ink-2); background: #f0f3f9; }
+.outside .pill { background: #fff; }
+.pill.active { background: var(--brand); color: white; }
+.part-tag { display: inline-block; background: var(--brand-weak); font-size: 23rpx; padding: 6rpx 14rpx; border-radius: 10rpx; margin-right: 16rpx; font-weight: 500; color: var(--brand); vertical-align: 3rpx; }
+.pick-row { padding: 26rpx 0; gap: 20rpx; border-bottom: 1rpx solid var(--hairline); }
+.pick-row:last-child { border: 0; }
+.pick-row .subhead { font-size: 28rpx; }
+.trio .field-input { padding: 0 12rpx; text-align: center; width: 100%; }
+.tick { flex: none; height: 44rpx; width: 44rpx; border-radius: 14rpx; line-height: 44rpx; text-align: center; font-weight: 700; color: #fff; border: 3rpx solid #cdd7e6; }
+.tick.checked { background: var(--brand); border-color: var(--brand); }
+.week { background: #fff; padding: 2rpx 28rpx 24rpx; border-radius: 0 0 32rpx 32rpx; }
+.date-title { padding: 18rpx 0; }
+.caret { color: var(--ink-3); font-size: 24rpx; }
+.week-arrow { font-size: 46rpx; color: var(--ink-2); width: 76rpx; line-height: 80rpx; text-align: center; }
+.week-arrow:last-child { margin-right: -16rpx; }
+.week-days { margin-top: 6rpx; }
+.week-day { width: 84rpx; text-align: center; border-radius: 28rpx; padding: 12rpx 0 10rpx; }
+.weekday { font-size: 23rpx; color: var(--ink-3); }
+.day-num { font-size: 32rpx; margin: 6rpx 0; font-weight: 600; }
+.mark { margin: auto; width: 9rpx; height: 9rpx; border-radius: 50%; }
+.mark.visible { background: var(--brand); }
+.week-day.chosen { color: white; background: var(--brand); }
+.chosen .weekday { color: #dce9ff; }
+.chosen .visible { background: #fff; }
+.mini-btn:active, .btn-primary:active, .btn-ghost:active, .pill:active, .add-set:active, .meal-row:active { opacity: .7; }

@@ -1,0 +1,18 @@
+.exercise { padding: 16rpx 24rpx 18rpx; }
+.ex-title { font-size: 31rpx; font-weight: 650; flex: 1; }
+.more { width: 84rpx; text-align: center; line-height: 70rpx; letter-spacing: 4rpx; color: var(--ink-2); margin-right: -12rpx; }
+.set-line { min-height: 88rpx; border-radius: 14rpx; margin: 6rpx 0; text-align: center; }
+.set-label { color: var(--ink-3); font-size: 23rpx; min-height: 46rpx; }
+.set-index { width: 68rpx; }
+.set-cell { flex: 1; min-width: 0; margin: 0 9rpx; }
+.set-input { background: #f2f5fa; height: 74rpx; border-radius: 14rpx; font-size: 32rpx; font-weight: 600; }
+.tick-box, .minus-box { display: flex; align-items: center; justify-content: center; }
+.tick-box { width: 100rpx; }
+.minus-box { width: 64rpx; color: #8090a9; font-size: 38rpx; }
+.set-line:not(.set-label) .minus-box, .set-line:not(.set-label) .tick-box { height: 84rpx; }
+.finished { background: #e9f8f2; color: #167858; }
+.finished .tick { background: #129665; border-color: #129665; }
+.finished .set-input { background: #dbf2e9; }
+.add-set > view { flex: 1; }
+.add-set > view + view { border-left: 1rpx solid var(--hairline); }
+.add-set { display: flex; font-size: 27rpx; font-weight: 550; color: var(--brand); text-align: center; line-height: 72rpx; margin-top: 10rpx; border-top: 1rpx solid var(--hairline); }

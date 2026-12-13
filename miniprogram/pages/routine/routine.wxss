@@ -1,0 +1,2 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/training.wxss";

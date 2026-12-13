@@ -1,0 +1,77 @@
+<view class="page">
+  <!-- 时间范围筛选 -->
+  <scroll-view class="range-scroll" scroll-x enable-flex>
+    <view class="chips">
+      <view
+        wx:for="{{ranges}}"
+        wx:key="key"
+        class="chip {{rangeIndex === index ? 'active' : ''}}"
+        data-idx="{{index}}"
+        bindtap="onRangeTap"
+      >{{item.label}}</view>
+      <view class="chip {{rangeIndex === -1 ? 'active' : ''}}" data-idx="-1" bindtap="onRangeTap">自定义</view>
+    </view>
+  </scroll-view>
+
+  <!-- 自定义日期 -->
+  <view class="custom-range" wx:if="{{rangeIndex === -1}}">
+    <picker mode="date" value="{{from}}" bindchange="onFromPick">
+      <view class="date-box {{from ? '' : 'placeholder'}}">{{from || '开始日期'}}</view>
+    </picker>
+    <view class="date-sep">至</view>
+    <picker mode="date" value="{{to}}" bindchange="onToPick">
+      <view class="date-box {{to ? '' : 'placeholder'}}">{{to || '结束日期'}}</view>
+    </picker>
+  </view>
+
+  <!-- 汇总 Hero -->
+  <view class="hero">
+    <view class="hero-label">{{rangeText}} 总收入</view>
+    <view class="hero-amount num">{{hero.incomeText}}</view>
+    <view class="hero-sub">{{hero.sessions}} 节课 · {{hero.hoursText}} · {{hero.studentCount}} 名学生</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:if="{{isEmpty}}">
+    <view class="empty-icon">📊</view>
+    <view class="empty-text">该时间段暂无记录</view>
+  </view>
+
+  <block wx:if="{{!isEmpty}}">
+    <!-- 收入趋势 -->
+    <view class="card">
+      <view class="card-title">收入趋势 · {{monthly ? '按月' : '按日'}}</view>
+      <canvas type="2d" id="trendChart" class="chart-canvas chart-line"></canvas>
+    </view>
+
+    <!-- 科目分布 -->
+    <view class="card">
+      <view class="card-title">科目收入分布</view>
+      <view class="donut-row">
+        <canvas type="2d" id="subjectChart" class="chart-canvas chart-donut"></canvas>
+        <view class="legend">
+          <view class="legend-item" wx:for="{{subjectLegend}}" wx:key="label">
+            <view class="legend-dot" style="background: {{item.color}}"></view>
+            <view class="legend-main">
+              <view class="legend-label">{{item.label}}</view>
+              <view class="legend-pct num">{{item.pct}}% · {{item.count}}节</view>
+            </view>
+            <view class="legend-amount num">{{item.amountText}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 学生排行 -->
+    <view class="card">
+      <view class="card-title">学生收入排行 · 前 8 名</view>
+      <canvas type="2d" id="studentChart" class="chart-canvas chart-bars"></canvas>
+    </view>
+
+    <!-- 星期分布 -->
+    <view class="card">
+      <view class="card-title">星期收入分布</view>
+      <canvas type="2d" id="weekdayChart" class="chart-canvas chart-weekday"></canvas>
+    </view>
+  </block>
+</view>

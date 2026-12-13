@@ -1,0 +1,21 @@
+<template name="week">
+  <view class="week">
+    <view class="line">
+      <picker mode="date" value="{{date}}" bindchange="pickDay">
+        <view class="date-title">{{dateText}} <text class="caret">▾</text></view>
+      </picker>
+      <view class="line">
+        <view wx:if="{{date !== today}}" class="today-link" bindtap="goToday">今天</view>
+        <view class="week-arrow" data-days="-7" bindtap="jumpWeek" aria-label="上周">‹</view>
+        <view class="week-arrow" data-days="7" bindtap="jumpWeek" aria-label="下周">›</view>
+      </view>
+    </view>
+    <view class="line week-days">
+      <view wx:for="{{days}}" wx:key="date" class="week-day {{item.date === date ? 'chosen' : ''}}" bindtap="pickDay" data-date="{{item.date}}">
+        <view class="weekday">{{item.label}}</view>
+        <view class="day-num num">{{item.day}}</view>
+        <view class="mark {{item.marked ? 'visible' : ''}}"></view>
+      </view>
+    </view>
+  </view>
+</template>

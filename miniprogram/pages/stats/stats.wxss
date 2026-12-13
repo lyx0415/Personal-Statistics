@@ -1,0 +1,144 @@
+/* pages/stats/stats.wxss */
+.page {
+  padding-bottom: 60rpx;
+}
+
+/* —— 范围筛选 —— */
+.range-scroll {
+  white-space: nowrap;
+  margin-top: 24rpx;
+}
+.chips {
+  display: flex;
+  padding: 0 20rpx;
+  justify-content: space-between;
+}
+.chip {
+  flex: none;
+  padding: 16rpx 18rpx;
+  border-radius: 40rpx;
+  background: #f1f0ec;
+  color: var(--ink-2);
+  font-size: 26rpx;
+  margin-right: 0;
+}
+.chip.active {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* —— 自定义范围 —— */
+.custom-range {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 24rpx 0;
+  gap: 16rpx;
+}
+.custom-range picker { flex: 1; }
+.date-box {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 26rpx;
+  box-shadow: var(--shadow-card);
+}
+.date-box.placeholder {
+  color: var(--ink-3);
+}
+.date-sep {
+  color: var(--ink-3);
+  font-size: 24rpx;
+}
+
+/* —— Hero —— */
+.hero {
+  background: linear-gradient(135deg, #2a78d6 0%, #1c5cab 100%);
+  margin: 24rpx;
+  border-radius: var(--radius-lg);
+  padding: 36rpx 32rpx;
+  color: #fff;
+}
+.hero-label {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hero-amount {
+  font-size: 58rpx;
+  word-break: break-all;
+  font-weight: 700;
+  margin: 8rpx 0;
+}
+.hero-sub {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* —— 图表 —— */
+.chart-canvas {
+  width: 100%;
+}
+.chart-line {
+  height: 300rpx;
+}
+.chart-donut {
+  width: 240rpx;
+  height: 240rpx;
+  flex: none;
+}
+.chart-bars {
+  height: 360rpx;
+}
+.chart-weekday {
+  height: 300rpx;
+}
+
+.donut-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+.legend {
+  flex: 1;
+  min-width: 0;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+}
+.legend-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  margin-right: 14rpx;
+  flex: none;
+}
+.legend-main {
+  flex: 1;
+  min-width: 0;
+}
+.legend-label {
+  font-size: 26rpx;
+  color: var(--ink-1);
+}
+.legend-pct {
+  font-size: 20rpx;
+  color: var(--ink-3);
+  margin-top: 2rpx;
+}
+.legend-amount {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink-1);
+  margin-left: 12rpx;
+}
+
+/* —— 空态 —— */
+.empty {
+  text-align: center;
+  padding: 120rpx 0;
+}

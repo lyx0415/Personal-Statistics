@@ -1,0 +1,16 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+.nutrition { padding: 32rpx; }
+.macros { margin-top: 28rpx; text-align: center; gap: 0; }
+.macros > view + view { border-left: 1rpx solid var(--hairline); }
+.macro-label { font-size: 25rpx; color: var(--ink-2); }
+.macro-value { font-size: 42rpx; font-weight: 700; margin-top: 8rpx; }
+.meal { padding: 12rpx 28rpx; margin-top: 16rpx; margin-bottom: 16rpx; }
+.meal-top { min-height: 100rpx; }
+.slot { font-size: 31rpx; font-weight: 650; }
+.slot-icon { width: 66rpx; height: 66rpx; margin-right: 18rpx; }
+.meal-row { padding: 20rpx 0; border-top: 1rpx solid var(--hairline); }
+.meal-row .caption { margin-top: 6rpx; }
+.food { font-size: 28rpx; line-height: 1.5; white-space: pre-wrap; }
+.chevron { color: #a0adc1; font-size: 40rpx; padding-left: 20rpx; }
+.subtotal { background: #f3f7ff; padding: 16rpx; font-size: 24rpx; color: var(--brand); border-radius: 14rpx; margin-bottom: 12rpx; }

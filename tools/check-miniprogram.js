@@ -1,0 +1,56 @@
+// 对正式工程检查所有页面、引用、事件与微信模板样式编译结果。
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '../miniprogram');
+process.chdir(root);
+const read = (f) => fs.readFileSync(f, 'utf8');
+const files = fs.readdirSync('.', { recursive: true }).filter((file) =>
+  !file.startsWith('.') && fs.statSync(file).isFile()
+).map((file) => './' + file.replaceAll('\\', '/'));
+const app = JSON.parse(read('app.json'));
+const parse = (suffix) => files.filter((p) => p.endsWith(suffix));
+parse('.json').forEach((p) => JSON.parse(read(p)));
+parse('.js').forEach((p) => {
+  execFileSync(process.execPath, ['--check', p]);
+  assert.doesNotMatch(read(p), /qaPrefix|qa-diary-20261213/);
+  for (const [, target] of read(p).matchAll(/['"`]\/(pages\/[\w-]+\/[\w-]+)/g)) {
+    assert.ok(app.pages.includes(target), p + ' 路由 ' + target);
+  }
+});
+assert.equal(new Set(app.pages).size, app.pages.length);
+const tabs = app.tabBar.list;
+assert.equal(tabs.length, 4);
+for (const tab of tabs) {
+  assert.ok(app.pages.includes(tab.pagePath));
+  for (const file of [tab.iconPath, tab.selectedIconPath]) {
+    assert.ok(fs.statSync(file).size < 40000, file);
+  }
+}
+let definition;
+global.Page = (p) => { definition = p; };
+let bindings = 0;
+for (const page of app.pages) {
+  for (const ext of ['.json', '.js', '.wxml', '.wxss']) assert.ok(fs.existsSync(page + ext), page + ext);
+  definition = null;
+  require(path.join(root, page + '.js'));
+  assert.ok(definition);
+  let view = read(page + '.wxml');
+  for (const [, src] of view.matchAll(/<import src="([^"]+)"/g)) view += read(path.join(path.dirname(page), src));
+  for (const [, method] of view.matchAll(/(?:bind|catch):?[\w]+="(\w+)"/g)) {
+    assert.equal(typeof definition[method], 'function', page + ' -> ' + method);
+    bindings++;
+  }
+}
+const ide = process.env.WECHAT_IDE || 'D:/Program Files (x86)/Tencent/微信web开发者工具';
+const compiler = path.join(ide, 'code/package.nw/node_modules/wcc-exec');
+function compile(name, args) {
+  const result = execFileSync(path.join(compiler, name + '.exe'), args, { maxBuffer: 64 * 1024 * 1024 });
+  assert.ok(result.length > 1000);
+  console.log(name, 'OK', result.length, 'bytes');
+}
+compile('wcc', parse('.wxml'));
+const css = parse('.wxss').sort((a, b) => Number(a.includes('/styles/')) - Number(b.includes('/styles/')));
+compile('wcsc', ['-js', '-pc', String(app.pages.length + 1), ...css]);
+console.log('pages', app.pages.length, 'tabBar', tabs.length, 'events', bindings, 'JS', parse('.js').length, 'JSON', parse('.json').length);

@@ -1,0 +1,37 @@
+.page { padding: 4rpx 0 32rpx; word-break: break-all; }
+.hero { background: linear-gradient(110deg, #204bb7, #326ce8); color: #fff; padding: 30rpx 32rpx; }
+.hero-top, .change-month, .hero-monthly, .shortcuts, .shortcut, .weekdays, .grid, .lesson-row { display: flex; align-items: center; }
+.hero-top, .shortcut, .lesson-row { justify-content: space-between; }
+.today-label { font-size: 26rpx; }
+.today-amount { font-size: 78rpx; font-weight: 750; line-height: 1.25; }
+.today-amount.compact { font-size: 46rpx; }
+.today-sub, .m-label { font-size: 24rpx; color: #e0ecff; }
+.new-session { flex: none; padding: 20rpx 32rpx; margin-left: 12rpx; border-radius: 44rpx; color: #2054c6; background: #fff; font-weight: 600; }
+.hero-monthly { margin-top: 26rpx; padding-top: 24rpx; border-top: 1rpx solid rgba(255,255,255,.23); }
+.m-item { flex: 1; text-align: center; }
+.m-item:first-child { flex: 1.35; text-align: left; }
+.m-item:last-child { text-align: right; }
+.m-value { margin-top: 8rpx; font-size: 30rpx; font-weight: 650; }
+.shortcuts { gap: 20rpx; margin: 20rpx 24rpx; }
+.shortcut { flex: 1; padding: 24rpx; background: white; box-shadow: var(--shadow-card); border-radius: 22rpx; font-weight: 600; }
+.shortcut image { width: 52rpx; height: 52rpx; margin-right: 12rpx; }
+.shortcut text { margin-left: auto; font-weight: 400; color: #91a1b7; font-size: 38rpx; }
+.month { padding: 12rpx 12rpx 24rpx; }
+.month-title { font-weight: 650; font-size: 32rpx; padding: 16rpx; }
+.nav-arrow { width: 78rpx; text-align: center; line-height: 82rpx; color: var(--ink-2); font-size: 48rpx; }
+.back-today { padding: 20rpx; color: var(--brand); font-size: 26rpx; }
+.weekdays { margin: 8rpx 0; }
+.wd { flex: 1; text-align: center; font-size: 25rpx; color: var(--ink-3); }
+.grid { flex-wrap: wrap; align-items: stretch; }
+.cell { width: 14.2857%; min-height: 94rpx; text-align: center; padding: 8rpx 0; box-sizing: border-box; }
+.cell-day { font-size: 29rpx; margin: auto; width: 56rpx; line-height: 56rpx; border-radius: 50%; }
+.weekend { color: #cc591a; }
+.cell.today .cell-day { color: white; background: var(--brand); font-weight: 650; }
+.cell.dim { color: #acb6c6; }
+.cell-income, .cell-count { color: var(--ink-3); font-size: 20rpx; line-height: 1.25; }
+.cell-income.narrow { font-size: 17rpx; letter-spacing: -0.5rpx; }
+.cell-income { color: #cd571f; font-weight: 600; }
+.hint { color: var(--ink-3); text-align: center; font-size: 24rpx; }
+.lesson-row { padding: 12rpx 0; gap: 24rpx; }
+.lesson-name { font-weight: 600; }
+.lesson-subject { color: var(--ink-2); font-size: 26rpx; }

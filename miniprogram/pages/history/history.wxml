@@ -1,0 +1,12 @@
+<view class="diary">
+  <view class="card" wx:if="{{!days.length}}">
+    <view class="subhead">还没有{{training ? '训练' : '饮食'}}记录</view>
+    <view class="caption">记录后可以在这里按日期回看。</view>
+  </view>
+  <view class="card" wx:for="{{days}}" wx:key="date" data-date="{{item.date}}" bindtap="select">
+    <view class="line"><view class="subhead">{{item.date}} {{item.day}}</view><view class="link">{{item.title}} ›</view></view>
+    <view class="caption">{{item.detail}}</view>
+    <view class="caption truncate">{{item.names}}</view>
+  </view>
+  <view wx:if="{{hasMore}}" class="card bottom-action" bindtap="more">查看更多记录</view>
+</view>

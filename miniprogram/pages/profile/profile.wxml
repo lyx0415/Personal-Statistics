@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="card overview">
+    <view class="total">家教累计收入</view>
+    <view class="amount num">{{overview.income}}</view>
+    <view class="stats">
+      <view><view class="value num">{{overview.sessions}}</view>课时记录</view>
+      <view><view class="value num">{{overview.training}}</view>训练天数</view>
+      <view><view class="value num">{{overview.meals}}</view>饮食天数</view>
+    </view>
+  </view>
+  <view class="title">导出明细</view>
+  <view class="card">
+    <view class="menu" wx:for="{{exports}}" wx:key="kind" data-index="{{index}}" bindtap="exportCsv">
+      <view><view class="menu-title">{{item.title}}</view><view class="desc">{{item.detail}}</view></view>
+      <view class="link">CSV ›</view>
+    </view>
+  </view>
+  <view class="title">本机数据</view>
+  <view class="card">
+    <view class="menu" wx:if="{{overview.students || overview.sessions}}" bindtap="clearData">
+      <view><view class="menu-title danger">清空家教数据</view><view class="desc">删除学生及课时，保留训练和饮食</view></view>
+      <view class="link">›</view>
+    </view>
+    <view class="menu" wx:else bindtap="loadDemo">
+      <view><view class="menu-title">加载家教示例</view><view class="desc">空账本可以体验示例学生和课时</view></view>
+      <view class="link">›</view>
+    </view>
+    <view class="desc notice">数据保存在本机微信中，换机或清理缓存前请导出。CSV 仅供查阅，不能导回本程序。请妥善保管含个人信息的文件。</view>
+  </view>
+  <view class="version">日常记录 · 2.0.0</view>
+</view>

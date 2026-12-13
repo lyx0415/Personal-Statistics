@@ -1,0 +1,13 @@
+node_modules/
+project.private.config.json
+preview/js/vendor.js
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.zip
+docs/发布包*/
+**/*预览码*.png
+.DS_Store
+Thumbs.db

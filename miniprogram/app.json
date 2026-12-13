@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/calendar/calendar",
+    "pages/day-detail/day-detail",
+    "pages/students/students",
+    "pages/student-edit/student-edit",
+    "pages/stats/stats",
+    "pages/profile/profile",
+    "pages/training/training",
+    "pages/exercise/exercise",
+    "pages/plans/plans",
+    "pages/routine/routine",
+    "pages/meals/meals",
+    "pages/meal-edit/meal-edit",
+    "pages/meal-templates/meal-templates",
+    "pages/history/history"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "日常记录",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fb",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#78859a",
+    "selectedColor": "#235edc",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/calendar/calendar",
+        "text": "家教",
+        "iconPath": "images/tab-calendar.png",
+        "selectedIconPath": "images/tab-calendar-active.png"
+      },
+      {
+        "pagePath": "pages/training/training",
+        "text": "训练",
+        "iconPath": "images/tab-training.png",
+        "selectedIconPath": "images/tab-training-active.png"
+      },
+      {
+        "pagePath": "pages/meals/meals",
+        "text": "饮食",
+        "iconPath": "images/tab-meals.png",
+        "selectedIconPath": "images/tab-meals-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab-profile.png",
+        "selectedIconPath": "images/tab-profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="card">
+    <view class="card-title">{{isEdit ? '✏️ 编辑学生' : '＋ 添加家教学生'}}</view>
+
+    <view class="field">
+      <view class="field-label">学生姓名 *</view>
+      <input class="field-input" value="{{form.name}}" maxlength="30" placeholder="如：李明轩" data-field="name" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field-row">
+      <view class="field half">
+        <view class="field-label">年级 / 学段</view>
+        <picker mode="selector" range="{{grades}}" bindchange="onGradePick">
+          <view class="field-input picker-value {{form.grade ? '' : 'placeholder'}}">
+            {{form.grade || '选择年级'}}
+          </view>
+        </picker>
+      </view>
+      <view class="field half">
+        <view class="field-label">科目</view>
+        <picker mode="selector" range="{{subjects}}" bindchange="onSubjectPick">
+          <view class="field-input picker-value {{form.subject ? '' : 'placeholder'}}">
+            {{form.subject || '选择科目'}}
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">固定上课时间（每周）</view>
+      <input class="field-input" value="{{form.classTime}}" placeholder="如：周六 14:00" data-field="classTime" bindinput="onFieldInput" />
+      <view class="field-tip">填写如「周六 14:00」，会出现在家教页「今天有课」提醒中</view>
+    </view>
+
+    <view class="field-row">
+      <view class="field half">
+        <view class="field-label">每次课时长（小时）</view>
+        <input class="field-input" type="digit" value="{{form.durationHours}}" data-field="durationHours" bindinput="onFieldInput" />
+      </view>
+      <view class="field half">
+        <view class="field-label">课时费（元/时）*</view>
+        <input class="field-input" type="digit" value="{{form.feePerHour}}" data-field="feePerHour" bindinput="onFieldInput" />
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">家庭住址</view>
+      <input class="field-input" value="{{form.address}}" placeholder="如：朝阳区望京花园" data-field="address" bindinput="onFieldInput" />
+    </view>
+
+    <view class="field">
+      <view class="field-label">备注</view>
+      <input class="field-input" value="{{form.note}}" placeholder="学习情况 / 注意事项" data-field="note" bindinput="onFieldInput" />
+    </view>
+
+    <button class="btn-primary {{canSave ? '' : 'btn-disabled'}}" bindtap="save">
+      {{isEdit ? '保存修改' : '保存并添加'}}
+    </button>
+    <view class="delete-row" wx:if="{{isEdit}}">
+      <view class="btn-danger" bindtap="remove">删除该学生</view>
+    </view>
+  </view>
+</view>

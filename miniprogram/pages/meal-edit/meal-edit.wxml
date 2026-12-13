@@ -1,0 +1,35 @@
+<view class="diary with-dock" wx:if="{{ready}}">
+  <view class="section line">
+    <view class="heading">{{mode === 'template' ? '默认餐次' : date}}</view>
+    <view class="count" wx:if="{{mode !== 'template'}}">记录到{{slot}}</view>
+  </view>
+  <view class="outside segments">
+    <view wx:for="{{slots}}" wx:key="*this" class="{{slot === item ? 'selected' : ''}}" data-slot="{{item}}" bindtap="selectSlot">{{item}}</view>
+  </view>
+  <view class="card quick" wx:if="{{mode !== 'template' && !id && (presets.length || recent.length)}}">
+    <view class="field-label">快速填入 · 可修改</view>
+    <view class="pills">
+      <view wx:for="{{presets}}" wx:key="id" class="pill quick-pill" bindtap="use" data-index="{{index}}" data-source="presets">{{item.name}}</view>
+      <view wx:for="{{recent}}" wx:key="id" class="pill" bindtap="use" data-index="{{index}}" data-source="recent">{{item.last}} {{item.food}}</view>
+    </view>
+  </view>
+  <view class="card">
+    <view class="field-label">吃了什么</view>
+    <textarea class="food-input" value="{{food}}" maxlength="300" data-field="food" bindinput="input" placeholder="如 两个鸡蛋、一杯牛奶、半碗燕麦" cursor-spacing="36"/>
+    <view class="subhead spaced">本条营养素 <text class="unit">克 · 可选填</text></view>
+    <view class="trio spaced">
+      <view wx:for="{{macros}}" wx:key="key">
+        <view class="field-label"><text class="swatch {{item.key}}"></text>{{item.label}}</view>
+        <input type="digit" class="field-input num" value="{{item.key === 'carb' ? carb : item.key === 'fat' ? fat : protein}}" maxlength="8" data-field="{{item.key}}" bindinput="input" placeholder="—" cursor-spacing="80"/>
+      </view>
+    </view>
+    <view class="caption">不知道克数可以留空，之后点餐食补填。</view>
+    <view wx:if="{{mode !== 'template'}}" class="line spaced"><view>同时存为常用模板</view><switch checked="{{saveCopy}}" color="#235edc" bindchange="toggleCopy"/></view>
+    <view class="spaced" wx:if="{{mode === 'template' || saveCopy}}">
+      <view class="field-label">模板名称</view>
+      <input class="field-input" data-field="templateName" bindinput="input" maxlength="30" value="{{templateName}}" placeholder="留空时使用食物名称" cursor-spacing="80"/>
+    </view>
+  </view>
+  <view class="card bottom-action danger-link" wx:if="{{id}}" bindtap="remove">{{mode === 'template' ? '删除模板' : '删除这条饮食'}}</view>
+  <view class="dock"><view class="btn-primary" bindtap="save">{{mode === 'template' ? '保存模板' : id ? '保存修改' : '记入' + slot}}</view></view>
+</view>
