@@ -1,7 +1,7 @@
 // pages/students/students.js 家教学生记录管理（列表 / 添加 / 编辑 / 删除）
 const format = require('../../utils/format');
 const store = require('../../utils/store');
-const { failure, guard } = require('../../utils/local');
+const { failure, guard, openPage } = require('../../utils/local');
 
 Page({
   data: {
@@ -37,12 +37,12 @@ Page({
   },
 
   goAdd() {
-    wx.navigateTo({ url: '/pages/student-edit/student-edit' });
+    openPage(this, { url: '/pages/student-edit/student-edit' });
   },
 
   onTap(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/student-edit/student-edit?id=${id}` });
+    openPage(this, { url: `/pages/student-edit/student-edit?id=${id}` });
   },
 
   onLongPress(e) {

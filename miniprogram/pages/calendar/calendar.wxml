@@ -1,4 +1,4 @@
-<view class="page">
+<view class="{{inactive ? 'tab-away' : ''}} page">
   <view class="hero card">
     <view class="hero-top">
       <view>
@@ -6,7 +6,7 @@
         <view class="today-amount num {{todayIncome.length > 10 ? 'compact' : ''}}">{{todayIncome}}</view>
         <view class="today-sub">{{todayCount}} 节课 · {{todayHours}}</view>
       </view>
-      <view class="new-session" bindtap="goAdd">{{noStudent ? '＋ 添加学生' : '＋ 记课时'}}</view>
+      <view class="pressable new-session" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goAdd">{{noStudent ? '＋ 添加学生' : '＋ 记课时'}}</view>
     </view>
     <view class="hero-monthly">
       <view class="m-item"><view class="m-label">{{month}} 月收入</view><view class="m-value num">{{monthIncome}}</view></view>
@@ -15,29 +15,29 @@
     </view>
   </view>
   <view class="shortcuts">
-    <view class="shortcut" bindtap="goStudents"><image src="/images/tab-students-active.png"/>学生管理<text>›</text></view>
-    <view class="shortcut" bindtap="goStats"><image src="/images/tab-stats-active.png"/>收入统计<text>›</text></view>
+    <view class="pressable shortcut" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goStudents"><image src="/images/tab-students-active.png"/>学生管理<text>›</text></view>
+    <view class="pressable shortcut" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goStats"><image src="/images/tab-stats-active.png"/>收入统计<text>›</text></view>
   </view>
   <view class="card month">
     <view class="hero-top">
-      <view class="month-title" bindtap="backToday">{{monthTitle}}</view>
+      <view class="pressable month-title" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="backToday">{{monthTitle}}</view>
       <view class="change-month">
-        <view class="back-today" wx:if="{{otherMonth}}" bindtap="backToday">本月</view>
-        <view class="nav-arrow" bindtap="prevMonth" aria-label="上个月">‹</view>
-        <view class="nav-arrow" bindtap="nextMonth" aria-label="下个月">›</view>
+        <view class="pressable back-today" wx:if="{{otherMonth}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="backToday">本月</view>
+        <view class="pressable nav-arrow" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="prevMonth" aria-label="上个月">‹</view>
+        <view class="pressable nav-arrow" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="nextMonth" aria-label="下个月">›</view>
       </view>
     </view>
     <view class="weekdays">
       <view class="wd {{index === 0 || index === 6 ? 'weekend' : ''}}" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
     </view>
     <view class="grid">
-      <view wx:for="{{cells}}" wx:key="date" class="cell {{item.isToday ? 'today' : ''}} {{item.inMonth ? '' : 'dim'}} {{item.weekend ? 'weekend' : ''}}" data-date="{{item.date}}" bindtap="onDayTap">
+      <view wx:for="{{cells}}" wx:key="date" class="pressable cell {{item.isToday ? 'today' : ''}} {{item.inMonth ? '' : 'dim'}} {{item.weekend ? 'weekend' : ''}}" data-date="{{item.date}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="onDayTap">
         <view class="cell-day num">{{item.day}}</view>
         <view class="cell-income num {{item.narrow ? 'narrow' : ''}}" wx:if="{{item.income !== ''}}">¥{{item.income}}</view>
         <view class="cell-count num" wx:if="{{item.count > 0}}">{{item.count}}节</view>
       </view>
     </view>
-    <view class="hint" wx:if="{{noStudent}}" bindtap="goStudents">添加第一位学生，开始记录课时 ›</view>
+    <view class="pressable hint" wx:if="{{noStudent}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goAdd">添加第一位学生，开始记录课时 ›</view>
     <view class="hint" wx:else>点日期查看明细或补记课时</view>
   </view>
   <view class="card" wx:if="{{todayLessons.length}}">

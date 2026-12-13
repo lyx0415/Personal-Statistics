@@ -1,20 +1,20 @@
 <view class="diary with-dock">
-  <view class="section line"><view class="heading">选择训练日</view><view class="caption">{{date}}</view></view>
-  <view class="pills outside">
-    <view wx:for="{{groups}}" wx:key="*this" class="pill {{item === group ? 'active' : ''}}" data-group="{{item}}" bindtap="select">{{item}}</view>
-  </view>
+  <view class="section line"><view class="heading">我的模板</view><view class="count">{{plans.length}} 个</view></view>
   <view class="card" wx:if="{{!plans.length}}">
-    <view class="subhead">创建自己的训练模板</view>
-    <view class="caption">预填动作、组数和负重，也可以从其他分化模板改起。</view>
+    <view class="subhead">把常练的动作放在一起</view>
+    <view class="caption">新建模板，排好动作和组数。也可以先自由训练，再从训练页存为模板。</view>
   </view>
+  <view class="caption outside" wx:if="{{plans.length}}">{{date}} · 空白处会填入上次完成的重量和次数。</view>
   <view class="card" wx:for="{{plans}}" wx:key="id">
-    <view class="line"><view class="subhead">{{item.name}}</view><view class="count">{{item.items.length}} 动作 · {{item.count}} 组</view></view>
+    <view class="line"><view class="subhead flexible">{{item.name}}</view><view class="count">{{item.count}} 动作 · {{item.total}} 组</view></view>
     <view class="caption">{{item.description}}</view>
     <view class="line row-btns">
-      <view class="link" data-i="{{index}}" bindtap="edit">{{group === '我的' ? '编辑' : '另存为我的'}}</view>
-      <view class="danger-link" wx:if="{{group === '我的'}}" data-i="{{index}}" bindtap="remove">删除</view>
-      <view class="mini-btn" data-i="{{index}}" bindtap="apply">使用模板</view>
+      <view class="pressable link" data-id="{{item.id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">编辑</view>
+      <view wx:if="{{index > 0}}" class="pressable link reorder" data-id="{{item.id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="moveFirst">移到最前</view>
+      <view class="pressable danger-link" data-i="{{index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="remove">删除</view>
+      <view class="pressable mini-btn" data-i="{{index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="apply">{{append ? '追加到训练' : '使用模板'}}</view>
     </view>
   </view>
-  <view class="dock"><view class="btn-primary" bindtap="edit">＋ 新建训练模板</view></view>
+  <view class="footnote" wx:if="{{plans.length > 3}}">当天还没添加动作时，首页显示前三个模板</view>
+  <view class="dock"><view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">＋ 新建训练模板</view></view>
 </view>

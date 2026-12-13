@@ -1,6 +1,6 @@
 const D = require('../../utils/diary');
 const M = require('../../utils/meals');
-const { failure } = require('../../utils/local');
+const { failure, openPage } = require('../../utils/local');
 
 Page({
   data: { date: '', templates: [] },
@@ -12,9 +12,12 @@ Page({
     } catch (err) { failure(err); }
   },
   edit(e) {
-    wx.navigateTo({ url: '/pages/meal-edit/meal-edit?mode=template&id=' + (e.currentTarget.dataset.id || '') });
+    openPage(this, { url: '/pages/meal-edit/meal-edit?mode=template&id=' + (e.currentTarget.dataset.id || '') });
   },
   use(e) {
-    wx.navigateTo({ url: '/pages/meal-edit/meal-edit?mode=use&date=' + this.data.date + '&use=' + e.currentTarget.dataset.id });
+    openPage(this, {
+      url: '/pages/meal-edit/meal-edit?mode=use&date=' + this.data.date + '&use=' + e.currentTarget.dataset.id,
+      events: { saved: (date) => this.getOpenerEventChannel().emit('saved', date) },
+    });
   },
 });

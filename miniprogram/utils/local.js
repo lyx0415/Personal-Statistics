@@ -34,4 +34,25 @@ async function guard(page, work) {
   finally { page._busy = false; }
 }
 
-module.exports = { uid, read, write, tip, failure, guard };
+// 页面切换完成之前，连点只打开一个子页面。保留原生返回手势和 EventChannel。
+function openPage(page, options) {
+  if (page.opening) return;
+  page.opening = true;
+  wx.navigateTo({
+    ...options,
+    fail: () => tip('页面打开失败，请重试'),
+    complete: () => { page.opening = false; },
+  });
+}
+
+function warnOnExit(page, dirty) {
+  if (!!page.dirty === dirty) return;
+  page.dirty = dirty;
+  if (dirty && wx.enableAlertBeforeUnload) {
+    wx.enableAlertBeforeUnload({ message: '还有未保存的修改，确定离开吗？' });
+  } else if (!dirty && wx.disableAlertBeforeUnload) {
+    wx.disableAlertBeforeUnload();
+  }
+}
+
+module.exports = { uid, read, write, tip, failure, guard, openPage, warnOnExit };

@@ -128,3 +128,18 @@ page {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* 页面使用微信原生导航。只对内容做短过渡，不移动底部操作栏或原生键盘。 */
+.card, .week, .section, .shortcuts { animation: surface-in .21s ease-out; }
+.tab-away .card, .tab-away .week, .tab-away .section, .tab-away .shortcuts { animation: none; }
+@keyframes surface-in {
+  from { opacity: .62; transform: translateY(9rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pressable { transition: transform .14s ease-out, opacity .14s ease-out; }
+.pressed { transform: scale(.974); opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+  .card, .week, .section, .shortcuts, .week-day.chosen .day-num { animation: none; }
+  .pressable, .fill, .tick, .set-line { transition: none; }
+  .pressed { transform: none; }
+}

@@ -31,7 +31,9 @@ Page({
     this.setData({ days: this.all.slice(0, n), hasMore: n < this.all.length });
   },
   select(e) {
+    if (this.leaving) return;
+    this.leaving = true;
     this.getOpenerEventChannel().emit('selectDate', e.currentTarget.dataset.date);
-    wx.navigateBack();
+    wx.navigateBack({ fail: () => { this.leaving = false; } });
   },
 });

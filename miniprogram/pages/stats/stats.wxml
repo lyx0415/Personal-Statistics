@@ -5,11 +5,11 @@
       <view
         wx:for="{{ranges}}"
         wx:key="key"
-        class="chip {{rangeIndex === index ? 'active' : ''}}"
+        class="pressable chip {{rangeIndex === index ? 'active' : ''}}"
         data-idx="{{index}}"
-        bindtap="onRangeTap"
+        hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="onRangeTap"
       >{{item.label}}</view>
-      <view class="chip {{rangeIndex === -1 ? 'active' : ''}}" data-idx="-1" bindtap="onRangeTap">自定义</view>
+      <view class="pressable chip {{rangeIndex === -1 ? 'active' : ''}}" data-idx="-1" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="onRangeTap">自定义</view>
     </view>
   </scroll-view>
 

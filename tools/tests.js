@@ -1,25 +1,14 @@
-// tools/tests.js 家教统计助手逻辑单元测试（直接测 preview/js/vendor.js 打包的 utils）
+// 直接测试正式小程序的家教逻辑，用内存模拟微信存储。
 'use strict';
-const path = require('path');
+const F = require('../miniprogram/utils/format');
+const S = require('../miniprogram/utils/stats');
+const Store = require('../miniprogram/utils/store');
 
-// 环境垫片
-global.window = {};
-require(path.join(__dirname, '..', 'preview', 'js', 'vendor.js'));
-const F = window.JJUtils.format;
-const S = window.JJUtils.stats;
-const D = window.JJUtils.demo;
-
-// 内存版 localStorage + wx shim（给 store.js 用）
-const mem = {};
-global.localStorage = {
-  getItem: (k) => (k in mem ? mem[k] : null),
-  setItem: (k, v) => { mem[k] = String(v); },
-};
+const mem = new Map();
 global.wx = {
-  getStorageSync: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return ''; } },
-  setStorageSync: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  getStorageSync: (k) => mem.has(k) ? structuredClone(mem.get(k)) : '',
+  setStorageSync: (k, v) => mem.set(k, structuredClone(v)),
 };
-const Store = window.JJUtils.store;
 
 let passed = 0;
 let failed = 0;
@@ -157,45 +146,11 @@ section('store.js（wx 本地存储垫片）');
   eq('removeStudent cascade sessions', (await Store.getSessions()).length, 1);
   eq('removeStudent removes student', (await Store.getStudents()).length, 1);
 
-  const d = D.generate(75);
-  await Store.importData(d.students, d.sessions);
-  eq('importData students', (await Store.getStudents()).length, d.students.length);
-  eq('importData sessions', (await Store.getSessions()).length, d.sessions.length);
-
   await Store.clearAll();
   eq('clearAll', (await Store.getSessions()).length, 0);
 
   runSummary();
 })();
-
-/* ================= demo.js ================= */
-section('demo.js');
-{
-  const d = D.generate(75);
-  const now = new Date();
-  check('demo 6 students', d.students.length === 6);
-  check('demo sessions > 20', d.sessions.length > 20);
-  let allOk = true;
-  d.sessions.forEach((r) => {
-    if (Math.round(r.amount * 100) !== Math.round(r.hours * r.feePerHour * 100)) allOk = false;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) allOk = false;
-    const dt = new Date(r.date);
-    const age = Math.floor((now - dt) / 86400000);
-    if (age > 75 || age < 0) allOk = false;
-    if (!r.studentName || !r.subject) allOk = false;
-  });
-  check('demo session invariants (amount=hours*fee, valid dates, 0..75d old)', allOk);
-  check('demo sessions have startTime', d.sessions.filter((r) => !r.startTime).length === 0);
-  // 时间区间与时长一致：startTime + hours 不越界
-  let rangeOk = true;
-  d.sessions.forEach((r) => {
-    if (F.addHoursToTime(r.startTime, r.hours) === '') rangeOk = false;
-  });
-  check('demo startTime+hours 均可算出结束时间', rangeOk);
-  // 去重 id
-  const ids = new Set(d.sessions.map((r) => r.id));
-  check('demo session ids unique', ids.size === d.sessions.length);
-}
 
 function runSummary() {
   console.log(`\n===== 结果: ${passed} 通过, ${failed} 失败 =====`);

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日常记录 2.1 · 微信模拟器截图</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:38px 24px 64px;max-width:1280px;background:#f4f7fc;color:#192b49;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+h1{margin:0;font-size:32px;letter-spacing:-1px}header p{margin:6px 0;color:#546784}
+nav{display:flex;gap:4px;border-radius:14px;background:#e3eaf7;padding:5px}
+button{border:0;font:inherit;background:none;color:#304665;cursor:pointer;padding:8px 18px;border-radius:11px}
+button[aria-pressed=true]{color:white;background:#235edc}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:32px 24px;align-items:start}
+figure{margin:0;min-width:0}figcaption{margin-bottom:12px}h2{font-size:20px;margin:0 0 4px}p{font-size:14px;margin:0;color:#546784}
+img{display:block;max-width:100%;border-radius:18px;box-shadow:0 3px 18px #2145880d;background:white;outline:1px solid #dce4f1}
+a:focus-visible{outline:3px solid #235edc}a{display:block;width:fit-content}small{font-size:14px;letter-spacing:0;color:#235edc}
+@media(max-width:540px){body{padding:24px 16px}button{font-size:14px;padding:8px 12px}main{gap:28px}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>日常记录 <small>2.1.0</small></h1><p>微信开发者工具实测截图，使用隔离测试记录。选择屏幕宽度，点图片查看原图。</p></div>
+<nav aria-label="模拟器宽度"><button aria-pressed="true" data-size="390">390 px</button><button aria-pressed="false" data-size="320">320 px</button></nav>
+</header>
+<main></main>
+<script>
+const pages=[
+  ['个人训练','按自己的计划开练','从个人模板开始，也能复用上次完成的动作。'],
+  ['训练','逐组记录','上次的重量和次数就在动作下方，随时可以调整。'],
+  ['完成动作','完成与撤销','已完成的组带勾并变绿，容量只计算完成的计次组。'],
+  ['我的模板','整理计划','将最常练的计划移到列表前面。'],
+  ['动作库','添加动作','按训练部位筛选、多选或自行创建。'],
+  ['饮食','饮食日记','按餐次记录食物，合计三种营养素。'],
+  ['餐食录入','快速记餐','使用常用模板后仍然可以修改本次克数。'],
+  ['家教','家教账本','从月历进入学生管理、收入统计和当日明细。'],
+  ['课时','当日课时','旧版课时继续保留，显示时间段和小数费率。'],
+  ['我的','数据与导出','查看累计记录，按板块导出 CSV。'],
+  ['训练空白','首次进入','没有预制计划，从新建模板或添加动作开始。']
+];
+function render(size) {
+  document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.size===size)));
+  document.querySelector('main').innerHTML=pages.map(([file,title,desc])=>{
+    const src='模拟器验收-2.1/'+size+'-'+file+'.png';
+    return '<figure><figcaption><h2>'+title+'</h2><p>'+desc+'</p></figcaption><a href="'+src+'"><img src="'+src+'" alt="'+title+'"></a></figure>';
+  }).join('');
+}
+document.querySelectorAll('button').forEach(btn=>btn.onclick=()=>render(btn.dataset.size));
+render('390');
+</script>
+</body>
+</html>

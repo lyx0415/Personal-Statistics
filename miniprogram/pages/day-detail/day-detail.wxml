@@ -10,11 +10,11 @@
   <view class="card" wx:if="{{sessions.length > 0}}">
     <view class="card-title">当日课时</view>
     <view
-      class="session {{item.id === editingId ? 'editing' : ''}}"
+      class="pressable session {{item.id === editingId ? 'editing' : ''}}"
       wx:for="{{sessions}}"
       wx:key="id"
       data-id="{{item.id}}"
-      bindtap="editSession"
+      hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="editSession"
     >
       <view class="s-left">
         <view class="s-name">{{item.studentName}} <text class="s-subject">{{item.subject}}</text></view>
@@ -23,7 +23,7 @@
       </view>
       <view class="s-right">
         <view class="s-amount num">{{item.amountText}}</view>
-        <view class="s-del" catchtap="deleteSession" data-id="{{item.id}}">删除</view>
+        <view class="pressable s-del" hover-class="pressed" hover-start-time="12" hover-stay-time="80" catchtap="deleteSession" data-id="{{item.id}}">删除</view>
       </view>
     </view>
   </view>
@@ -32,7 +32,7 @@
   <view class="card no-student" wx:if="{{students.length === 0}}">
     <view class="empty-icon">🎓</view>
     <view class="empty-text">还没有学生，先去添加一个家教学生吧</view>
-    <view class="btn-ghost go-btn" bindtap="goStudents">去添加学生</view>
+    <view class="pressable btn-ghost go-btn" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goStudents">去添加学生</view>
   </view>
 
   <!-- 添加 / 编辑表单 -->
@@ -95,11 +95,11 @@
       <input class="field-input" value="{{form.note}}" placeholder="如：讲错题本 / 本周练习" data-field="note" bindinput="onFieldInput" />
     </view>
 
-    <button class="btn-primary {{canSave ? '' : 'btn-disabled'}}" bindtap="save">
+    <button class="pressable btn-primary {{canSave ? '' : 'btn-disabled'}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save">
       {{isEdit ? '保存修改' : '保存记录'}}
     </button>
     <view class="cancel-row" wx:if="{{isEdit}}">
-      <view class="btn-ghost cancel-btn" bindtap="cancelEdit">取消编辑</view>
+      <view class="pressable btn-ghost cancel-btn" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="cancelEdit">取消编辑</view>
     </view>
   </view>
 </view>

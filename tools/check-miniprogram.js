@@ -14,14 +14,20 @@ const parse = (suffix) => files.filter((p) => p.endsWith(suffix));
 parse('.json').forEach((p) => JSON.parse(read(p)));
 parse('.js').forEach((p) => {
   execFileSync(process.execPath, ['--check', p]);
-  assert.doesNotMatch(read(p), /qaPrefix|qa-diary-20261213/);
+  assert.doesNotMatch(read(p), /qaPrefix|qa-diary-/);
   for (const [, target] of read(p).matchAll(/['"`]\/(pages\/[\w-]+\/[\w-]+)/g)) {
     assert.ok(app.pages.includes(target), p + ' 路由 ' + target);
   }
 });
 assert.equal(new Set(app.pages).size, app.pages.length);
 const tabs = app.tabBar.list;
-assert.equal(tabs.length, 4);
+assert.deepEqual(tabs.map((t) => t.text), ['训练', '饮食', '家教', '我的']);
+assert.equal(app.pages[0], 'pages/training/training');
+assert.equal(app.pages[0], tabs[0].pagePath);
+assert.equal(fs.existsSync('utils/demo.js'), false);
+for (const p of parse('.js')) {
+  assert.doesNotMatch(read(p), /wx\.(cloud|request|uploadFile|login|connectSocket)\b|loadDemo/);
+}
 for (const tab of tabs) {
   assert.ok(app.pages.includes(tab.pagePath));
   for (const file of [tab.iconPath, tab.selectedIconPath]) {

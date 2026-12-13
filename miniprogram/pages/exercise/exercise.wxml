@@ -1,7 +1,7 @@
 <view class="diary with-dock">
   <view class="line section" wx:if="{{!editing}}">
     <view class="heading">{{custom ? '自定义动作' : '动作库'}}</view>
-    <view class="link" bindtap="custom">{{custom ? '返回动作库' : '＋ 自定义动作'}}</view>
+    <view class="pressable link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="custom">{{custom ? '返回动作库' : '＋ 自定义动作'}}</view>
   </view>
   <view class="card" wx:if="{{custom}}">
     <view class="field">
@@ -10,12 +10,12 @@
     </view>
     <view class="field-label">训练部位</view>
     <view class="pills">
-      <view wx:for="{{parts}}" wx:key="*this" class="pill {{item === part ? 'active' : ''}}" data-field="part" data-value="{{item}}" bindtap="pick">{{item}}</view>
+      <view wx:for="{{parts}}" wx:key="*this" class="pressable pill {{item === part ? 'active' : ''}}" data-field="part" data-value="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="pick">{{item}}</view>
     </view>
     <block wx:if="{{!editing}}">
       <view class="field-label spaced">每组单位</view>
       <view class="pills">
-        <view wx:for="{{units}}" wx:key="*this" class="pill {{item === unit ? 'active' : ''}}" data-field="unit" data-value="{{item}}" bindtap="pick">{{item}}</view>
+        <view wx:for="{{units}}" wx:key="*this" class="pressable pill {{item === unit ? 'active' : ''}}" data-field="unit" data-value="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="pick">{{item}}</view>
       </view>
       <view class="trio spaced">
         <view><view class="field-label">组数</view><input class="field-input" type="number" data-field="count" value="{{count}}" maxlength="2" bindinput="input"/></view>
@@ -28,19 +28,20 @@
     <view class="card">
       <input class="field-input" value="{{search}}" data-field="search" placeholder="搜索动作，如 卧推" maxlength="30" bindinput="input"/>
       <view class="pills spaced">
-        <view wx:for="{{filters}}" wx:key="*this" class="pill {{filter === item ? 'active' : ''}}" data-part="{{item}}" bindtap="choosePart">{{item}}</view>
+        <view wx:for="{{filters}}" wx:key="*this" class="pressable pill {{filter === item ? 'active' : ''}}" data-part="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="choosePart">{{item}}</view>
       </view>
     </view>
     <view class="card">
-      <view class="caption" wx:if="{{!list.length}}" bindtap="custom">没有找到，点此自定义动作 ›</view>
-      <view class="line pick-row" wx:for="{{list}}" wx:key="index" bindtap="toggle" data-index="{{item.index}}">
+      <view class="caption" wx:if="{{list.length && list[0].last}}">{{forPlan ? '沿用上次组数，空白项在开练时填入' : '最近练过的排在前面，加入时带入上次完成的组'}}</view>
+      <view class="pressable caption" wx:if="{{!list.length}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="custom">没有找到，点此自定义动作 ›</view>
+      <view class="pressable line pick-row" wx:for="{{list}}" wx:key="index" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="toggle" data-index="{{item.index}}">
         <view class="flexible">
-          <view class="subhead"><text class="part-tag">{{item.part}}</text>{{item.name}}</view>
+          <view class="subhead"><text class="part-tag">{{item.part}}</text>{{item.name}}<text class="unit" wx:if="{{item.unit !== '次'}}"> · {{item.unit}}</text></view>
           <view class="caption truncate" wx:if="{{item.last}}">{{item.last}}</view>
         </view>
         <view class="tick {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
       </view>
     </view>
   </block>
-  <view class="dock"><view class="btn-primary" bindtap="submit">{{editing ? '保存修改' : custom ? '加入动作' : '加入所选动作（' + selected.length + '）'}}</view></view>
+  <view class="dock"><view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="submit">{{editing ? '保存修改' : custom ? (selected.length ? '加入自定义及所选动作' : '加入动作') : '加入所选动作（' + selected.length + '）'}}</view></view>
 </view>

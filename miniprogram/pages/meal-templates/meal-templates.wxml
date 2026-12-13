@@ -1,7 +1,7 @@
 <view class="diary with-dock">
   <view class="section line"><view class="heading">我的餐食模板</view><view class="count">{{templates.length}} 个</view></view>
   <view class="card" wx:if="{{!templates.length}}">
-    <view class="subhead">先存一份常吃的早餐</view>
+    <view class="subhead">保存常吃的餐食</view>
     <view class="caption">预填食物和克数，下次记录时就能直接选。也可以在记餐时一并保存为模板。</view>
   </view>
   <view class="card" wx:for="{{templates}}" wx:key="id">
@@ -9,9 +9,9 @@
     <view class="caption">{{item.food}}</view>
     <view class="caption num">{{item.label}}</view>
     <view class="line row-btns">
-      <view class="link" bindtap="edit" data-id="{{item.id}}">编辑模板</view>
-      <view class="mini-btn" bindtap="use" data-id="{{item.id}}">使用模板</view>
+      <view class="pressable link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit" data-id="{{item.id}}">编辑模板</view>
+      <view class="pressable mini-btn" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="use" data-id="{{item.id}}">填入并调整</view>
     </view>
   </view>
-  <view class="dock"><view class="btn-primary" bindtap="edit">＋ 新建餐食模板</view></view>
+  <view class="dock"><view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">＋ 新建餐食模板</view></view>
 </view>

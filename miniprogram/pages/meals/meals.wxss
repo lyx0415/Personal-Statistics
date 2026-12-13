@@ -14,3 +14,6 @@
 .food { font-size: 28rpx; line-height: 1.5; white-space: pre-wrap; }
 .chevron { color: #a0adc1; font-size: 40rpx; padding-left: 20rpx; }
 .subtotal { background: #f3f7ff; padding: 16rpx; font-size: 24rpx; color: var(--brand); border-radius: 14rpx; margin-bottom: 12rpx; }
+
+.repeat-food { padding: 20rpx 24rpx; font-size: 26rpx; color: var(--brand); }
+.long-value { font-size: 30rpx; line-height: 52rpx; }

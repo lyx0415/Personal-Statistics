@@ -1,5 +1,5 @@
 <import src="../../templates/week.wxml"/>
-<view class="diary meals">
+<view class="{{inactive ? 'tab-away' : ''}} diary meals">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view class="card nutrition">
     <view class="line">
@@ -9,21 +9,24 @@
     <view class="trio macros">
       <view wx:for="{{values}}" wx:key="key">
         <view class="macro-label"><text class="swatch {{item.key}}"></text>{{item.label}}</view>
-        <view class="macro-value num">{{item.value}}</view>
+        <view class="macro-value num {{item.value.length > 6 ? 'long-value' : ''}}">{{item.value}}</view>
       </view>
     </view>
     <view class="caption" wx:if="{{partial}}">部分克数未填，仅合计已填数据</view>
   </view>
   <view class="section line">
     <view class="heading">餐食记录</view>
-    <view class="line links"><view bindtap="templates">常用模板</view><view bindtap="showHistory">历史记录 ›</view></view>
+    <view class="line links"><view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="templates">常用模板</view><view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="showHistory">历史记录 ›</view></view>
   </view>
   <view class="card meal" wx:for="{{groups}}" wx:for-item="group" wx:key="slot">
-    <view class="line meal-top" data-index="{{group.index}}" bindtap="edit">
+    <view class="pressable line meal-top" data-index="{{group.index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">
       <view class="slot"><image class="slot-icon" src="/images/meal-{{group.index}}.png"/>{{group.slot}}</view>
-      <view class="add-food">＋ 记录</view>
+      <view class="line">
+        <view wx:if="{{group.canRepeat}}" class="pressable repeat-food" hover-class="pressed" hover-start-time="12" hover-stay-time="80" catchtap="repeat" data-index="{{group.index}}">同上次</view>
+        <view class="add-food">{{group.items.length ? '＋ 添加' : '＋ 记录'}}</view>
+      </view>
     </view>
-    <view class="meal-row line" wx:for="{{group.items}}" wx:key="id" data-id="{{item.id}}" data-index="{{group.index}}" bindtap="edit">
+    <view class="pressable meal-row line" wx:for="{{group.items}}" wx:key="id" data-id="{{item.id}}" data-index="{{group.index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">
       <view class="flexible">
         <view class="food">{{item.food}}</view>
         <view class="caption num">{{item.detail}}</view>

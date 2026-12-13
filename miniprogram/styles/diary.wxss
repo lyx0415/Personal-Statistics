@@ -1,7 +1,7 @@
 /* 日期、表单、操作区共用手机布局 */
 .diary { padding: 1rpx 0 calc(48rpx + env(safe-area-inset-bottom)); word-break: break-all; }
-.line, .actions, .trio, .segments, .set-line, .slot, .split-row { display: flex; align-items: center; }
-.line, .split-row { justify-content: space-between; }
+.line, .actions, .trio, .segments, .set-line, .slot { display: flex; align-items: center; }
+.line { justify-content: space-between; }
 .flexible, .trio > view { flex: 1; min-width: 0; }
 .truncate, .quick .pill { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .outside, .section, .train-actions { margin-left: 28rpx; margin-right: 28rpx; }
@@ -57,4 +57,19 @@
 .week-day.chosen { color: white; background: var(--brand); }
 .chosen .weekday { color: #dce9ff; }
 .chosen .visible { background: #fff; }
-.mini-btn:active, .btn-primary:active, .btn-ghost:active, .pill:active, .add-set:active, .meal-row:active { opacity: .7; }
+.pill, .week-day, .segments > view, .tick { transition: background-color .16s, color .16s, border-color .16s; }
+.week-day.chosen .day-num { animation: date-in .18s ease-out; }
+@keyframes date-in { from { transform: scale(.87); } to { transform: scale(1); } }
+
+/* 矮屏优先留出录入区，不压缩组次勾选热区。 */
+@media (max-height: 560px) {
+  .week { padding-bottom: 12rpx; }
+  .week-days { margin-top: 0; }
+  .week-day { padding: 8rpx 0; }
+  .day-num { margin: 2rpx 0; }
+  .date-title { padding: 10rpx 0; }
+  .week-arrow { line-height: 70rpx; }
+  .section { margin-top: 12rpx; margin-bottom: 6rpx; min-height: 58rpx; }
+  .links > view { padding-top: 14rpx; padding-bottom: 14rpx; }
+  .with-dock .card { margin-top: 14rpx; margin-bottom: 14rpx; }
+}

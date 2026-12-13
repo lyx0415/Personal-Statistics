@@ -1,7 +1,7 @@
-// pages/calendar/calendar.js 首页：月历 + 本月概览 + 今日课程提醒
+// pages/calendar/calendar.js 家教账本：月历 + 本月概览 + 今日课程提醒
 const format = require('../../utils/format');
 const store = require('../../utils/store');
-const { failure } = require('../../utils/local');
+const { failure, openPage } = require('../../utils/local');
 
 function compact(v) {
   if (v >= 10000) return (v / 10000).toFixed(1).replace(/\.0$/, '') + '万';
@@ -11,8 +11,8 @@ function compact(v) {
 Page({
   data: {
     weekdays: ['日', '一', '二', '三', '四', '五', '六'],
-    year: 2026,
-    month: 8,
+    year: 0,
+    month: 0,
     monthTitle: '',
     cells: [],
     todayIncome: '¥0',
@@ -31,8 +31,11 @@ Page({
   },
 
   onShow() {
+    if (this.data.inactive) this.setData({ inactive: false });
     this.refresh().catch(failure);
   },
+
+  onHide() { this.setData({ inactive: true }); },
 
   async refresh() {
     const [students, sessions] = await Promise.all([store.getStudents(), store.getSessions()]);
@@ -134,14 +137,14 @@ Page({
 
   onDayTap(e) {
     const date = e.currentTarget.dataset.date;
-    wx.navigateTo({ url: `/pages/day-detail/day-detail?date=${date}` });
+    openPage(this, { url: `/pages/day-detail/day-detail?date=${date}` });
   },
 
-  goStudents() { wx.navigateTo({ url: '/pages/students/students' }); },
-  goStats() { wx.navigateTo({ url: '/pages/stats/stats' }); },
+  goStudents() { openPage(this, { url: '/pages/students/students' }); },
+  goStats() { openPage(this, { url: '/pages/stats/stats' }); },
 
   goAdd() {
-    if (this.data.noStudent) return wx.navigateTo({ url: '/pages/student-edit/student-edit' });
-    wx.navigateTo({ url: `/pages/day-detail/day-detail?date=${format.todayStr()}` });
+    if (this.data.noStudent) return openPage(this, { url: '/pages/student-edit/student-edit' });
+    openPage(this, { url: `/pages/day-detail/day-detail?date=${format.todayStr()}` });
   },
 });

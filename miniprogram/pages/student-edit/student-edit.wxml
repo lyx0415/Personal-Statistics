@@ -53,11 +53,11 @@
       <input class="field-input" value="{{form.note}}" placeholder="学习情况 / 注意事项" data-field="note" bindinput="onFieldInput" />
     </view>
 
-    <button class="btn-primary {{canSave ? '' : 'btn-disabled'}}" bindtap="save">
+    <button class="pressable btn-primary {{canSave ? '' : 'btn-disabled'}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save">
       {{isEdit ? '保存修改' : '保存并添加'}}
     </button>
     <view class="delete-row" wx:if="{{isEdit}}">
-      <view class="btn-danger" bindtap="remove">删除该学生</view>
+      <view class="pressable btn-danger" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="remove">删除该学生</view>
     </view>
   </view>
 </view>

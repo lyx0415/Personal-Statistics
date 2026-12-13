@@ -1,16 +1,19 @@
-.page { padding: 4rpx 0 52rpx; }
-.overview { background: linear-gradient(110deg, #204bb7, #326ce8); color: #fff; padding: 34rpx; }
-.total { font-size: 26rpx; }
-.amount { font-size: 62rpx; font-weight: 700; margin-top: 6rpx; word-break: break-all; }
-.stats, .menu { display: flex; align-items: center; justify-content: space-between; }
-.stats { border-top: 1rpx solid rgba(255,255,255,.22); margin-top: 26rpx; padding-top: 20rpx; font-size: 24rpx; color: #e0ecff; }
-.value { font-size: 36rpx; font-weight: 600; margin-bottom: 6rpx; color: white; }
+.page { padding: 4rpx 0 calc(48rpx + env(safe-area-inset-bottom)); }
+.overview { background: linear-gradient(115deg, #173d9d, #326ce8); color: #fff; padding: 34rpx; }
+.total { font-size: 28rpx; font-weight: 600; }
+.stats, .menu, .tutor-stat { display: flex; align-items: center; justify-content: space-between; }
+.stats { margin-top: 22rpx; font-size: 25rpx; color: #e0ecff; }
+.stat { flex: 1; }
+.stat + .stat { padding-left: 44rpx; border-left: 1rpx solid rgba(255,255,255,.24); }
+.value { font-size: 56rpx; font-weight: 700; margin-bottom: 6rpx; color: white; }
+.value text { font-size: 26rpx; font-weight: 500; }
+.tutor-stat { border-top: 1rpx solid rgba(255,255,255,.22); margin-top: 26rpx; padding-top: 20rpx; font-size: 26rpx; color: #e0ecff; }
 .title { font-size: 32rpx; margin: 32rpx 30rpx 0; font-weight: 650; }
 .card:not(.overview) { padding: 6rpx 30rpx; }
 .menu { padding: 24rpx 0; }
-.menu + .menu, .notice { border-top: 1rpx solid var(--hairline); }
+.menu + .menu, .notice + .menu { border-top: 1rpx solid var(--hairline); }
 .menu-title { font-weight: 550; font-size: 29rpx; }
-.link { color: var(--brand); font-size: 26rpx; }
+.link { color: var(--brand); font-size: 26rpx; flex: none; }
 .desc, .version { font-size: 24rpx; color: var(--ink-3); line-height: 1.55; margin-top: 6rpx; }
 .notice { padding: 22rpx 0; margin: 0; }
 .version { text-align: center; margin-top: 36rpx; }

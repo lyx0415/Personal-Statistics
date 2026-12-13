@@ -99,7 +99,7 @@ Page({
         title: '添加成功',
         content: `「${stu.name}」已加入。现在去记录课时收入？`,
         confirmText: '去记录',
-        cancelText: '返回列表',
+        cancelText: '返回',
         success: (res) => {
           if (res.confirm) {
             wx.redirectTo({ url: `/pages/day-detail/day-detail?date=${format.todayStr()}&student=${stu.id}` });

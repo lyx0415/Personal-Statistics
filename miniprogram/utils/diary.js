@@ -52,6 +52,15 @@ function saveTemplate(kind, item) {
   local.write(prefix(kind) + 'templates', list);
 }
 
+function moveTemplateFirst(kind, id) {
+  const list = templates(kind);
+  const index = list.findIndex((x) => x.id === id);
+  if (index < 1) return;
+  const [chosen] = list.splice(index, 1);
+  list.unshift(chosen);
+  local.write(prefix(kind) + 'templates', list);
+}
+
 function removeTemplate(kind, id) {
   local.write(prefix(kind) + 'templates', templates(kind).filter((t) => t.id !== id));
 }
@@ -97,17 +106,18 @@ function week(kind, date, metric) {
 }
 
 const navigation = {
-  pickDay(e) { this.changeDay(e.detail.value || e.currentTarget.dataset.date); },
+  pickDay(e) { this.changeDay(e.currentTarget.dataset.date || e.detail.value); },
   jumpWeek(e) {
     this.changeDay(F.toDateStr(F.addDays(F.parseDateStr(this.data.date), Number(e.currentTarget.dataset.days))));
   },
   goToday() { this.changeDay(F.todayStr()); },
   showHistory() {
-    wx.navigateTo({
+    if (this.flush && !this.flush()) return;
+    local.openPage(this, {
       url: '/pages/history/history?kind=' + this.kind,
-      events: { selectDate: (date) => this.changeDay(date) },
+      events: { selectDate: (date) => { this.selectedDate = date; } },
     });
   },
 };
 
-module.exports = { dateOK, day, saveDay, templates, saveTemplate, removeTemplate, visit, week, navigation };
+module.exports = { dateOK, day, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst, visit, week, navigation };

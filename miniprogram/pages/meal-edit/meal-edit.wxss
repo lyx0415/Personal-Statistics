@@ -7,3 +7,10 @@
 .quick .pill { max-width: 90%; }
 .quick-pill { background: var(--brand-weak); color: var(--brand); }
 .quick .pills { max-height: 204rpx; overflow-y: auto; }
+
+@media (max-height: 560px) {
+  .food-input { height: 130rpx; }
+  .spaced { margin-top: 18rpx; }
+  .quick .pills { max-height: 146rpx; }
+  .card { padding: 20rpx 24rpx; }
+}

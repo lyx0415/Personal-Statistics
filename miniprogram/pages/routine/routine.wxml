@@ -1,13 +1,14 @@
 <import src="../../templates/exercises.wxml"/>
-<view class="diary with-dock">
+<view class="diary with-dock" wx:if="{{ready}}">
   <view class="card">
     <view class="field-label">模板名称</view>
-    <input value="{{name}}" class="field-input" maxlength="30" placeholder="如 三分化 · 推 A" bindinput="nameInput"/>
-    <view class="caption">{{items.length}} 个动作 · {{summary.total}} 组，重量和次数可选填</view>
+    <input value="{{name}}" class="field-input" maxlength="30" placeholder="如 周一 · 胸和肩" bindinput="nameInput"/>
+    <view class="caption">{{items.length}} 个动作 · {{summary.total}} 组，留空时按上次记录补齐</view>
   </view>
-  <template is="cards" data="{{items,editPlan}}"/>
+  <template is="cards" data="{{items,editPlan,hints,effect}}"/>
   <view class="dock actions">
-    <view class="btn-ghost" bindtap="addExercise">＋ 添加动作</view>
-    <view class="btn-primary" bindtap="save">保存模板</view>
+    <view class="pressable btn-ghost" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 添加动作</view>
+    <view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save">保存模板</view>
   </view>
 </view>
+<view class="empty" wx:else>无法读取模板，请返回后重试</view>

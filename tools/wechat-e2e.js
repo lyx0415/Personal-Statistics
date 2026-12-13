@@ -6,7 +6,7 @@ const path = require('node:path');
 const { prefix } = require('./stage-wechat');
 const F = require('../miniprogram/utils/format');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const out = path.resolve(__dirname, '../docs/模拟器验收');
+const out = path.resolve(__dirname, '../docs/模拟器验收-2.1');
 fs.mkdirSync(out, { recursive: true });
 
 async function test() {
@@ -14,7 +14,10 @@ async function test() {
   const errors = [];
   const pass = [];
   const screenshots = [];
-  const device = await m.systemInfo();
+  const device = await m.evaluate(() => {
+    const { windowWidth, windowHeight } = wx.getWindowInfo();
+    return { windowWidth, windowHeight, model: wx.getDeviceInfo().model };
+  });
   const width = device.windowWidth;
   console.log('模拟器', device.model, width, device.windowHeight);
   m.on('exception', (error) => { console.error(error); errors.push(error); });
@@ -35,7 +38,7 @@ async function test() {
   }
   async function ready(name) {
     await until(async () => await route() === 'pages/' + name + '/' + name, name);
-    await wait(1000);
+    await wait(680);
   }
   async function act(method, dataset = {}, value, ms = 80) {
     await m.evaluate((method, dataset, value) => {
@@ -53,7 +56,7 @@ async function test() {
     await ready(name);
   }
   async function shot(name) {
-    await wait(1000);
+    await wait(520);
     const file = width + '-' + name + '.png';
     await m.screenshot({ path: path.join(out, file) });
     screenshots.push(file);
@@ -72,7 +75,7 @@ async function test() {
     await check('测试键空间', await m.evaluate(() => getApp().globalData.qaPrefix), prefix);
     await clearTest();
     const sample = {
-      id: 'qa001', name: '示例学生', subject: '数学', classTime: '周日 14:30',
+      id: 'qa001', name: '学生 A', subject: '数学', classTime: '周日 14:30',
       grade: '高中一年级', feePerHour: 120.5, durationHours: 1.25,
     };
     await m.evaluate((prefix, sample, today) => {
@@ -129,43 +132,114 @@ async function test() {
     await check('四张图表都有可见像素', Object.values(report).filter((r) => r.visible > 100).length, 4);
     await back('calendar');
     await tab('training');
+    await check('空白训练首页', (await state('items')).length, 0);
     await check('无训练初始状态', (await state('summary')).done, 0);
     await shot('训练空白');
+    await act('pickDay', { date: before });
+    await check('首次使用没有预制计划', await state('quick'), []);
+    await act('choosePlan'); await ready('routine');
+    await act('nameInput', {}, '胸肩训练');
+    await act('addExercise'); await ready('exercise');
+    await check('动作库仍可使用', (await state('list')).length, 55);
+    await check('模板内添加动作按计划模式处理', await state('forPlan'), true);
+    await act('toggle', { index: 0 }); await act('toggle', { index: 1 });
+    await act('submit'); await ready('routine');
+    await check('多选动作加入个人模板', (await state('items')).length, 2);
+    await act('save'); await ready('training');
+    await check('新建后直接回到训练页', (await state('quick'))[0].name, '胸肩训练');
     await act('choosePlan'); await ready('plans');
-    await check('三分化', (await state('plans')).length, 3);
-    await shot('分化模板');
+    await check('个人模板计划组数', (await state('plans'))[0].total, 6);
     await act('apply', { i: 0 }); await ready('training');
     await check('套用时不计已完成', (await state('summary')).done, 0);
-    await check('模板计划组数', (await state('summary')).total, 12);
+    await check('计划日期保持不变', await state('date'), before);
     await act('onSetInput', { i: 0, j: 0, field: 'weight' }, '32.5');
     await act('onSetInput', { i: 0, j: 0, field: 'reps' }, '12');
     await act('fillSets', { i: 0 });
-    await act('toggleSet', { i: 0, j: 0 });
+    await m.evaluate(() => {
+      const page = getCurrentPages().slice(-1)[0];
+      getApp().motion = [];
+      page.toggleSet({ currentTarget: { dataset: { i: 0, j: 0 } } });
+      for (const ms of [0, 60, 140, 240, 480]) {
+        setTimeout(() => {
+          const q = wx.createSelectorQuery().in(page);
+          q.select('.fill').fields({ size: true, computedStyle: ['transition-duration'] });
+          q.select('.tick-pop').fields({ computedStyle: ['animation-name'] });
+          q.exec(([bar, tick]) => getApp().motion.push({
+            width: bar.width, duration: bar['transition-duration'], animation: tick && tick['animation-name'],
+          }));
+        }, ms);
+      }
+    });
+    await wait(760);
+    const motion = await m.evaluate(() => getApp().motion);
+    const reduced = motion.length > 0 && motion.every((r) => r.duration === '0s');
+    if (!reduced) {
+      await check('进度条有中间帧', new Set(motion.map((r) => r.width)).size > 1, true);
+      await check('勾选动效已挂载', motion.some((r) => (r.animation || '').includes('check-in')), true);
+    }
     await act('toggleSet', { i: 0, j: 1 });
     await check('沿用上组并累计容量', (await state('summary')).volume, 780);
     await check('部位累计', (await state('summary')).body, '胸部 2 组');
-    await shot('训练');
+    await act('finishExercise', { i: 0 });
+    await check('完成整个动作', (await state('summary')).done, 3);
+    await check('动作完成反馈', (await state('effect')).exercise, (await state('items'))[0].id);
+    await shot('完成动作');
+    await act('toggleSet', { i: 0, j: 2 });
+    await check('勾选可撤销', (await state('summary')).done, 2);
     await act('addSet', { i: 0 });
-    await check('追加组不自动完成', (await state('items'))[0].sets[3].done, false);
+    await check('追加组沿用数值并清除完成状态',
+      (await state('items'))[0].sets.slice(-1).map((s) => [s.weight, s.reps, s.done]), [['32.5','12',false]]);
     await act('saveAsPlan'); await ready('routine');
-    await act('nameInput', {}, '我的推日'); await act('save'); await ready('training');
+    await act('nameInput', {}, '胸肩加练'); await act('save'); await ready('training');
     await check('存为模板清除完成状态', (await read('daily:training:templates'))[0].items[0].sets[0].done, false);
-    await act('pickDay', { date: before }); await act('choosePlan'); await ready('plans');
-    await check('我的模板优先', await state('group'), '我的');
-    await act('apply', { i: 0 }); await ready('training');
-    await check('跨日期复用负重', (await state('items'))[0].sets[0].weight, '32.5');
+    await act('goToday');
+    const quick = await state('quick');
+    await check('训练首页显示自建模板', quick.map((q) => q.name), ['胸肩加练','胸肩训练']);
+    await check('周汇总按本周已完成组计算', await state('weekSets'), new Date().getDay() === 1 ? 0 : 2);
+    await act('choosePlan'); await ready('plans');
+    await act('moveFirst', { id: quick[1].id });
+    await check('调整个人模板顺序', (await state('plans'))[0].id, quick[1].id);
+    await shot('我的模板');
+    await back('training');
+    await check('首页顺序同步', (await state('quick'))[0].name, '胸肩训练');
+    await shot('个人训练');
+    await act('startPlan', { id: quick[1].id });
+    await check('空白模板仅预填上次已完成的组', (await state('items'))[0].sets.map((s) => s.weight), ['32.5','32.5','']);
+    await check('套用后不篡改模板', (await read('daily:training:templates'))[0].items[0].sets[0].weight, '');
+    await act('onSetInput', { i: 0, j: 0, field: 'weight' }, '35');
+    await act('onSetInput', { i: 0, j: 0, field: 'reps' }, '10');
+    await act('toggleSet', { i: 0, j: 0 });
+    await check('修改记忆数值后勾选', (await state('summary')).volume, 350);
+    await act('fillSets', { i: 0 });
+    await shot('训练');
+    await m.evaluate(() => {
+      const page = getCurrentPages().slice(-1)[0];
+      const q = wx.createSelectorQuery().in(page);
+      q.selectAll('.set-input').boundingClientRect();
+      q.selectAll('.tick-box').boundingClientRect();
+      q.exec(([fields, ticks]) => {
+        getApp().layout = { first: fields[0], fields, ticks };
+      });
+    });
+    await until(() => m.evaluate(() => !!getApp().layout), '读取训练控件位置');
+    const boxes = await m.evaluate(() => getApp().layout);
+    await check('首组重量输入框在首屏可见', boxes.first.top >= 0 && boxes.first.bottom <= device.windowHeight, true);
+    await check('输入和完成控件无横向溢出', boxes.fields.concat(boxes.ticks).every((r) => r.left >= 0 && r.right <= width + 1), true);
     await act('addExercise'); await ready('exercise');
+    await check('最近动作位于首位', (await state('list'))[0].name, '杠铃卧推');
     await shot('动作库');
     await act('custom'); await input('name', '支撑练习'); await input('count', '2');
     await act('pick', { field: 'unit', value: '秒' });
     await act('pick', { field: 'part', value: '核心' }); await input('reps', '45');
     await act('submit'); await ready('training');
-    await check('自定义计时动作', (await state('items'))[4].sets[1].reps, '45');
-    await act('toggleSet', { i: 4, j: 0 });
+    await check('自定义计时动作', (await state('items'))[2].sets[1].reps, '45');
+    await act('toggleSet', { i: 2, j: 0 });
     await act('showHistory'); await ready('history');
     await check('历史列表日期', (await state('days')).map((d) => d.date), [today, before]);
-    await act('select', { date: today }); await ready('training');
-    await check('历史定位且另一日修改不影响原日', (await state('summary')).done, 2);
+    await act('select', { date: before }); await ready('training');
+    await check('历史定位且另一日修改不影响原日', (await state('summary')).volume, 780);
+    await act('goToday');
+    await check('回到今天保留打勾', (await state('summary')).done, 2);
     await tab('meals');
     await check('默认早中晚和加餐', (await state('groups')).length, 4);
     await act('templates'); await ready('meal-templates');
@@ -199,12 +273,41 @@ async function test() {
     await back('meals');
     await act('jumpWeek', { days: -7 }); await check('跨周空白', await state('mealCount'), 0);
     await act('goToday'); await check('回到今天', await state('mealCount'), 2);
+    // 测试确认和取消均使用隔离工程中的 wx.showModal 桩，绝不操作真实账本。
+    const tomorrow = F.toDateStr(F.addDays(new Date(), 1));
+    await act('pickDay', { date: tomorrow });
+    await check('空白餐次可复用上次', (await state('groups'))[1].canRepeat, true);
+    await m.mockWxMethod('showModal', { confirm: false, cancel: true });
+    try {
+      await act('repeat', { index: 1 }, null, 250);
+      await check('取消整餐复用不记入', await state('mealCount'), 0);
+      await m.mockWxMethod('showModal', { confirm: true, cancel: false });
+      await act('repeat', { index: 1 }, null, 300);
+      await check('整餐复用保留两条食物', (await state('groups'))[1].items.length, 2);
+      await check('整餐复用生成独立记录', (await state('groups'))[1].items[1].id !== fruit.id, true);
+      await check('整餐营养合计', (await state('values')).map((v) => v.value), ['78.8','15','32.5']);
+      await check('已有记录不再整餐追加', (await state('groups'))[1].canRepeat, false);
+    } finally { await m.restoreWxMethod('showModal'); }
+    await act('edit', { index: 2 }); await ready('meal-edit');
+    await input('food', '蔬菜'); await input('carb', '6.2');
+    await act('save', { more: true });
+    await check('保存并再记保留晚餐并清空表单', [await state('slot'),await state('food'),await state('carb')], ['晚餐','','']);
+    await input('food', '牛奶'); await input('protein', '8');
+    await act('save'); await ready('meals');
+    await check('连续记餐每条只记一次', (await state('groups'))[2].items.length, 2);
+    await act('goToday');
+    await check('复用不修改原日饮食', (await state('values')).map((v) => v.value), ['121.3','27.8','54.5']);
     await tab('profile');
-    await check('三个板块汇总', await state('overview'), { students: 1, sessions: 2, income: '¥350.63', training: 2, meals: 1 });
+    await check('三个板块汇总', await state('overview'), { students: 1, sessions: 2, income: '¥350.63', training: 2, meals: 2 });
+    await check('移除家教样例入口', await m.evaluate(() => typeof getCurrentPages().slice(-1)[0].loadDemo), 'undefined');
     await shot('我的');
     await check('原始账本仍在', (await read('jiajiao:sessions'))[0].amount, 200);
+    if (errors.length) console.error(errors);
     await check('未捕获异常', errors.length, 0);
-    fs.writeFileSync(path.join(out, width + '-验收.json'), JSON.stringify({ model: device.model, width, height: device.windowHeight, date: today, report, pass, screenshots }, null, 2));
+    await check('仍为隔离工程', await m.evaluate(() => getApp().globalData.qaPrefix), prefix);
+    await clearTest();
+    await check('已移除本轮隔离测试记录', await m.evaluate((p) => wx.getStorageInfoSync().keys.some((k) => k.startsWith(p)), prefix), false);
+    fs.writeFileSync(path.join(out, width + '-验收.json'), JSON.stringify({ model: device.model, width, height: device.windowHeight, date: today, report, motion, pass, screenshots }, null, 2));
     console.log(pass.length + ' checks passed');
   } finally { await m.disconnect(); }
 }

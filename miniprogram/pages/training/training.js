@@ -2,58 +2,102 @@ const F = require('../../utils/format');
 const T = require('../../utils/training');
 const D = require('../../utils/diary');
 const editor = require('../../utils/training-editor');
-const { tip, failure } = require('../../utils/local');
+const { tip, failure, openPage } = require('../../utils/local');
 
 Page(Object.assign({}, D.navigation, editor, {
   kind: 'training',
-  data: { editPlan: false, date: '', items: [], days: [], summary: T.summary([]), trained: 0, last: null },
-
-  onShow() {
-    const today = F.todayStr();
-    this.changeDay(!this.data.date || this.data.date === this.data.today ? today : this.data.date);
+  data: {
+    editPlan: false, date: '', items: [], hints: [], days: [], summary: T.summary([]),
+    trained: 0, last: null, quick: [], unsaved: false, effect: null,
   },
 
+  onShow() {
+    if (this.data.inactive) this.setData({ inactive: false });
+    const today = F.todayStr();
+    const date = this.selectedDate || (!this.data.date || this.data.date === this.data.today ? today : this.data.date);
+    this.selectedDate = '';
+    this.changeDay(date);
+  },
+
+  onHide() { this.flush(); this.setData({ inactive: true }); },
+  onUnload() { this.flush(); },
+
   changeDay(date) {
+    if (!this.flush()) return;
     try {
       const week = D.week(this.kind, date, (items) => T.summary(items).done);
       const items = D.day(this.kind, date);
-      let last = null;
-      if (!items.length) {
-        D.visit(this.kind, (list, d) => {
-          const completed = list.map((x) => Object.assign({}, x, { sets: x.sets.filter((s) => s.done) }))
-            .filter((x) => x.sets.length);
-          if (!completed.length) return;
-          this.previous = completed;
-          last = { date: d, body: T.summary(completed).body };
-          return false;
-        }, date);
+      if (this.memoryDate !== date) {
+        let history;
+        try { history = T.history(date); }
+        catch (err) {
+          history = { byExercise: new Map(), last: null };
+          tip('历史记录读取失败，仍可手动记录');
+        }
+        this.memory = history.byExercise;
+        this.previous = history.last;
+        this.memoryDate = date;
       }
-      this.setData(Object.assign(week, {
-        items, summary: T.summary(items), trained: week.days.filter((d) => d.value).length, last,
-      }));
+      const last = this.previous && {
+        date: this.previous.date, body: T.summary(this.previous.items).body,
+      };
+      const templates = D.templates(this.kind);
+      this.setData({
+        ...week, items, summary: T.summary(items), ...T.weekStats(week.days),
+        hints: this.getHints(items), effect: null, last, quick: templates.slice(0, 3).map(T.planCard),
+        planCount: templates.length,
+      }, () => this.revealAdded());
     } catch (err) { failure(err); }
   },
 
   choosePlan() {
-    wx.navigateTo({
-      url: '/pages/plans/plans?date=' + this.data.date,
-      events: { apply: (items) => this.apply(items) },
+    if (!this.data.planCount && !this.data.items.length) return this.newPlan();
+    if (!this.flush() || !this.data.date) return;
+    openPage(this, {
+      url: '/pages/plans/plans?date=' + this.data.date + '&append=' + (this.data.items.length ? 1 : 0),
+      events: { apply: (items) => {
+        if (this.apply(items, true)) {
+          this.selectedDate = this.data.date;
+          wx.navigateBack();
+        }
+      } },
     });
   },
 
-  apply(items) {
+  startPlan(e) {
+    try {
+      const plan = D.templates(this.kind).find((x) => x.id === e.currentTarget.dataset.id);
+      if (!plan) return tip('模板已删除，请重新选择');
+      this.apply(plan.items);
+    } catch (err) { failure(err); }
+  },
+
+  apply(items, confirmed = false, repeat = false) {
+    if (!items || !items.length || !this.data.date || !this.flush()) return false;
     const date = this.data.date;
     const append = () => {
       if (this.data.date !== date) return tip('日期已变更，请重新选择模板');
-      if (this.commit(this.data.items.concat(T.copyPlan(items)))) tip('已加入，完成后点勾');
+      const copies = T.copyPlan(items).map((x) => {
+        const entry = this.memory.get(T.keyOf(x));
+        return !repeat && entry ? T.remember(x, entry.item) : x;
+      });
+      return this.commit(this.data.items.concat(copies));
     };
-    if (!this.data.items.length) return append();
+    if (!this.data.items.length || confirmed) return append();
     wx.showModal({
       title: '追加到当天？', content: '保留已有记录，再加入 ' + items.length + ' 个动作。',
       confirmText: '追加', success: (r) => { if (r.confirm) append(); },
     });
+    return false;
   },
 
-  repeatLast() { this.apply(this.previous); },
-  saveAsPlan() { wx.navigateTo({ url: '/pages/routine/routine?date=' + this.data.date }); },
+  repeatLast() { if (this.previous) this.apply(this.previous.items, false, true); },
+  saveAsPlan() {
+    if (!this.flush()) return;
+    openPage(this, { url: '/pages/routine/routine?date=' + this.data.date });
+  },
+  newPlan() {
+    if (!this.data.date || !this.flush()) return;
+    openPage(this, { url: '/pages/routine/routine?reference=' + this.data.date });
+  },
 }));

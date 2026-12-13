@@ -10,7 +10,7 @@
     <view class="empty-hint">点击右下角 ＋ 添加第一位学生</view>
   </view>
 
-  <view class="stu-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="onTap" bindlongpress="onLongPress">
+  <view class="pressable stu-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="onTap" bindlongpress="onLongPress">
     <view class="stu-left">
       <view class="stu-avatar">{{item.avatar}}</view>
     </view>
@@ -34,5 +34,5 @@
     <view class="stu-arrow">›</view>
   </view>
 
-  <view class="fab" bindtap="goAdd">＋</view>
+  <view class="pressable fab" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goAdd">＋</view>
 </view>

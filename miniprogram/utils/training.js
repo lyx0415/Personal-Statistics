@@ -1,3 +1,4 @@
+const D = require('./diary');
 const { uid } = require('./local');
 
 const library = {
@@ -20,39 +21,9 @@ parts.forEach((part) => library[part].forEach((name) => {
   exercises.push({ name, part, unit });
 }));
 
-// 内置计划只提供可改的动作与组数，不假定用户负重或实际完成情况。
-const splits = [
-  ['三分化', [
-    ['推 · 胸肩三头', '杠铃卧推', '上斜哑铃卧推', '侧平举', '绳索下压'],
-    ['拉 · 背与二头', '高位下拉', '坐姿划船', '面拉', '哑铃弯举'],
-    ['腿 · 臀腿核心', '深蹲', '罗马尼亚硬拉', '腿弯举', '卷腹'],
-  ]],
-  ['二分化', [
-    ['上肢', '哑铃卧推', '高位下拉', '哑铃推肩', '坐姿划船'],
-    ['下肢', '深蹲', '腿举', '臀推', '提踵'],
-  ]],
-  ['四分化', [
-    ['胸与三头', '杠铃卧推', '绳索夹胸', '绳索下压'],
-    ['背与二头', '引体向上', '杠铃划船', '锤式弯举'],
-    ['臀腿', '深蹲', '臀推', '腿弯举'],
-    ['肩与核心', '哑铃推肩', '侧平举', '反向飞鸟', '平板支撑'],
-  ]],
-  ['五分化', [
-    ['胸部', '杠铃卧推', '上斜哑铃卧推', '绳索夹胸'],
-    ['背部', '高位下拉', '坐姿划船', '直臂下压'],
-    ['腿部', '深蹲', '腿举', '腿弯举', '提踵'],
-    ['肩部', '哑铃推肩', '侧平举', '面拉'],
-    ['手臂', '杠铃弯举', '锤式弯举', '绳索下压', '臂屈伸'],
-  ]],
-  ['全身', [
-    ['徒手训练', '深蹲', '俯卧撑', '臀桥', '平板支撑'],
-    ['器械训练', '腿举', '器械推胸', '高位下拉', '哑铃推肩'],
-  ]],
-];
-
 function makeSet(source) {
   const s = source || {};
-  return { id: uid(), weight: s.weight || '', reps: s.reps || '', done: false };
+  return { id: uid(), weight: s.weight == null ? '' : String(s.weight), reps: s.reps == null ? '' : String(s.reps), done: false };
 }
 
 function makeExercise(item, count) {
@@ -60,15 +31,6 @@ function makeExercise(item, count) {
     id: uid(), name: item.name, part: item.part, unit: item.unit,
     sets: Array.from({ length: count || 1 }, () => makeSet(item)),
   };
-}
-
-function plans(group) {
-  const split = splits.find((s) => s[0] === group);
-  if (!split) return [];
-  return split[1].map(([name, ...names], i) => ({
-    id: 'preset-' + group + i, name, group,
-    items: names.map((n) => makeExercise(exercises.find((x) => x.name === n), 3)),
-  }));
 }
 
 function copyPlan(items) {
@@ -104,12 +66,87 @@ function summary(items) {
   };
 }
 
-function describe(item) {
-  const done = item.sets.filter((s) => s.done);
-  const details = done.map((s) =>
-    [s.weight ? s.weight + 'kg' : '', s.reps ? s.reps + item.unit : ''].filter(Boolean).join(' × ')
-  );
-  return done.length + '组 ' + details.filter(Boolean).join('、');
+// 以所选训练日为界。按动作、部位和计量单位区分，避免把秒当成次数。
+function keyOf(item) {
+  return JSON.stringify([item.name.trim().toLowerCase(), item.part, item.unit]);
 }
 
-module.exports = { parts, units, exercises, splits, plans, makeSet, makeExercise, copyPlan, validNumber, summary, describe };
+function completed(items) {
+  return items.map((item) => ({ ...item, sets: item.sets.filter((s) => s.done) }))
+    .filter((item) => item.sets.length);
+}
+
+function history(date) {
+  const byExercise = new Map();
+  let last = null;
+  D.visit('training', (items, d) => {
+    const done = completed(items);
+    if (!done.length) return;
+    if (!last) last = { date: d, items: done };
+    for (const x of done) {
+      const key = keyOf(x);
+      const entry = byExercise.get(key);
+      if (!entry) {
+        byExercise.set(key, { date: d, item: { ...x, sets: x.sets.slice() } });
+      } else if (entry.date === d) {
+        // 同一天分两次添加的同一动作，按当天记录顺序合并。
+        entry.item.sets.push(...x.sets);
+      }
+    }
+  }, date);
+  return { byExercise, last };
+}
+
+function formatSet(s, unit) {
+  return [s.weight !== '' && s.weight != null ? s.weight + 'kg' : '',
+    s.reps ? s.reps + unit : ''].filter(Boolean).join(' × ');
+}
+
+function describe(item) {
+  const sets = item.sets.filter((s) => s.done);
+  const details = sets.map((s) => formatSet(s, item.unit)).filter(Boolean);
+  if (details.length === sets.length && new Set(details).size === 1) {
+    return details[0] + ' · ' + sets.length + ' 组';
+  }
+  return sets.length + ' 组' + (details.length ? ' · ' + details.join(' / ') : '');
+}
+
+// 不改组数、完成状态或源模板。多出的组不推算重量，显式 0 也属于已填写。
+function remember(item, previous, replace = false) {
+  if (!previous || keyOf(previous) !== keyOf(item)) return item;
+  const sets = item.sets.map((s, j) => {
+    const old = previous.sets[j];
+    if (s.done || !old || !old.done) return s;
+    const next = { ...s };
+    for (const field of ['weight', 'reps']) {
+      if ((replace || s[field] === '') && old[field] !== '' && old[field] != null) {
+        next[field] = String(old[field]);
+      }
+    }
+    return next;
+  });
+  return { ...item, sets };
+}
+
+function weekStats(days) {
+  const max = Math.max(1, ...days.map((d) => d.value));
+  return {
+    trained: days.filter((d) => d.value > 0).length,
+    weekSets: days.reduce((sum, d) => sum + d.value, 0),
+    bars: days.map((d) => ({
+      date: d.date, label: d.label, sets: d.value, height: Math.round(d.value / max * 100),
+    })),
+  };
+}
+
+function planCard(plan) {
+  return {
+    id: plan.id, name: plan.name, count: plan.items.length, total: summary(plan.items).total,
+    description: plan.items.map((item) => item.name + ' ×' + item.sets.length).join('  /  '),
+  };
+}
+
+module.exports = {
+  parts, units, exercises, makeSet, makeExercise, copyPlan, validNumber, summary, describe,
+  keyOf, history, remember, planCard, weekStats,
+};

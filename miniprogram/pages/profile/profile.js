@@ -4,19 +4,23 @@ const D = require('../../utils/diary');
 const T = require('../../utils/training');
 const Export = require('../../utils/export');
 const { guard, tip, failure } = require('../../utils/local');
-const DemoData = require('../../utils/demo');
 
 Page({
   data: {
     overview: { students: 0, sessions: 0, income: '¥0', training: 0, meals: 0 },
     exports: [
-      { kind: 'tutoring', title: '家教课时', detail: '学生、时间、费率、收入与备注' },
       { kind: 'training', title: '训练明细', detail: '部位、动作、组次、重量与完成状态' },
       { kind: 'meals', title: '饮食记录', detail: '餐次、食物与三大营养素克数' },
+      { kind: 'tutoring', title: '家教课时', detail: '学生、时间、费率、收入与备注' },
     ],
   },
 
-  onShow() { this.refresh().catch(failure); },
+  onShow() {
+    if (this.data.inactive) this.setData({ inactive: false });
+    this.refresh().catch(failure);
+  },
+
+  onHide() { this.setData({ inactive: true }); },
 
   async refresh() {
     const [students, sessions] = await Promise.all([store.getStudents(), store.getSessions()]);
@@ -58,24 +62,6 @@ Page({
           catch (error) { failure(error); }
         },
       });
-    });
-  },
-
-  loadDemo() {
-    wx.showModal({
-      title: '体验家教记账',
-      content: '将加入 6 名示例学生和近期课时。不影响训练和饮食。',
-      confirmText: '加载',
-      success: (r) => {
-        if (!r.confirm) return;
-        guard(this, async () => {
-          if ((await store.getStudents()).length || (await store.getSessions()).length) return tip('已有家教数据，已取消加载');
-          const d = DemoData.generate(75);
-          await store.importData(d.students, d.sessions);
-          await this.refresh();
-          tip('已加载家教示例');
-        });
-      },
     });
   },
 

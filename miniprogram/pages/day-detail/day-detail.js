@@ -1,7 +1,7 @@
 // pages/day-detail/day-detail.js 某日明细：查看当日课时 + 添加/编辑/删除收入记录
 const format = require('../../utils/format');
 const store = require('../../utils/store');
-const { failure, guard, tip } = require('../../utils/local');
+const { failure, guard, tip, openPage } = require('../../utils/local');
 const { dateOK } = require('../../utils/diary');
 
 Page({
@@ -216,6 +216,6 @@ Page({
   },
 
   goStudents() {
-    wx.navigateTo({ url: '/pages/student-edit/student-edit?fromDay=1', events: { added: (id) => { this.pendingStudent = id; } } });
+    openPage(this, { url: '/pages/student-edit/student-edit?fromDay=1', events: { added: (id) => { this.pendingStudent = id; } } });
   },
 });

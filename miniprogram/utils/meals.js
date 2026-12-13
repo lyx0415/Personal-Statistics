@@ -1,3 +1,4 @@
+const D = require('./diary');
 const slots = ['早餐', '午餐', '晚餐', '加餐'];
 const macros = [
   { key: 'carb', label: '碳水' },
@@ -51,4 +52,25 @@ function summary(list) {
   };
 }
 
-module.exports = { slots, macros, validGrams, normalize, totals, describe, summary };
+function matches(a, b) {
+  return a.slot === b.slot && a.food.trim() === b.food.trim() && macros.every(({ key }) => {
+    const val = (v) => v == null || v === '' ? '' : String(Number(v));
+    return val(a[key]) === val(b[key]);
+  });
+}
+
+// 同一天同一个餐次的多条食物一起复用。严格排除当日和未来的记录。
+function lastMeals(date) {
+  const latest = new Map();
+  D.visit('meals', (list, d) => {
+    for (const item of list) {
+      if (!latest.has(item.slot)) latest.set(item.slot, { date: d, items: [] });
+      const meal = latest.get(item.slot);
+      if (meal.date === d) meal.items.push(item);
+    }
+    if (latest.size === slots.length) return false;
+  }, date);
+  return latest;
+}
+
+module.exports = { slots, macros, validGrams, normalize, totals, describe, summary, matches, lastMeals };

@@ -1,21 +1,49 @@
 @import "../../styles/diary.wxss";
 @import "../../styles/training.wxss";
 .train-summary {
-  color: #fff; background: linear-gradient(110deg, #204bb7, #326ce8);
-  padding: 30rpx 34rpx; box-shadow: 0 12rpx 28rpx rgba(47, 92, 180, .12);
+  color: #fff; background: linear-gradient(112deg, #173d9d, #2a61de 72%, #3975ed);
+  padding: 28rpx 34rpx; box-shadow: 0 12rpx 28rpx rgba(47, 92, 180, .12);
+  position: relative; overflow: hidden;
 }
+.train-summary::before, .train-summary::after {
+  content: ""; position: absolute; width: 490rpx; height: 490rpx;
+  border-radius: 50%; border: 36rpx solid rgba(255,255,255,.04);
+  left: 52%; bottom: -80rpx; pointer-events: none;
+}
+.train-summary::after { left: 62%; bottom: -160rpx; }
 .kicker { color: #e0ecff; font-size: 25rpx; }
+.goal-met .kicker { color: #acffde; font-weight: 650; }
 .completed { font-size: 68rpx; font-weight: 750; line-height: 1.25; }
 .target { font-size: 32rpx; font-weight: 500; color: #dae7ff; }
-.train-stat { text-align: right; line-height: 1.9; font-size: 25rpx; }
+.train-stat { max-width: 52%; text-align: right; line-height: 1.8; font-size: 25rpx; }
 .train-stat .num { font-size: 36rpx; font-weight: bold; }
 .track, .fill { border-radius: 10rpx; height: 10rpx; }
-.track { background: rgba(255,255,255,.22); margin: 18rpx 0; }
-.fill { background: #86f0d2; }
+.track { background: rgba(255,255,255,.22); margin: 16rpx 0; }
+.fill { background: #86f0d2; transition: width .32s cubic-bezier(.22,.75,.3,1); }
 .parts { color: #f4f7ff; font-size: 25rpx; line-height: 1.5; }
-.train-actions { margin-bottom: 28rpx; }
-.split-row { margin: 24rpx 0; gap: 16rpx; }
-.split-row > view { flex: 1; font-size: 38rpx; color: #235edc; background: #eff4ff; padding: 22rpx 0; border-radius: 20rpx; font-weight: 700; text-align: center; }
-.split-row > view:nth-child(2) { color: #087960; background: #e6f7f1; }
-.split-row > view:last-child { color: #b25b13; background: #fff3e4; }
-.split-row text { display: block; margin-top: 8rpx; font-size: 24rpx; font-weight: 500; }
+.train-actions { margin-bottom: 26rpx; }
+.template-list { padding-top: 16rpx; }
+.new-plan, .all-plans { padding: 16rpx 0; }
+.all-plans { color: var(--brand); text-align: center; font-size: 26rpx; margin-top: 12rpx; }
+.quick-row { padding: 24rpx 0; border-top: 1rpx solid var(--hairline); }
+.quick-row:last-child { padding-bottom: 0; }
+.plan-name { font-size: 30rpx; font-weight: 600; }
+.start-btn { margin-left: 18rpx; border-radius: 28rpx; padding: 14rpx 22rpx; color: #1954c7; background: #edf3ff; font-weight: 600; font-size: 26rpx; }
+.quick-row .caption { margin-top: 6rpx; }
+.save-error { color: var(--danger); text-align: center; background: #fff2ee; }
+.week-chart { width: 54%; display: flex; justify-content: space-between; }
+.bar-day { width: 38rpx; text-align: center; }
+.bar-track { position: relative; width: 20rpx; margin: auto; height: 82rpx; border-radius: 12rpx; background: rgba(255,255,255,.2); }
+.bar-value { position: absolute; bottom: 0; width: 100%; border-radius: 12rpx; background: #8aefd3; transition: height .24s; }
+.bar-label { font-size: 22rpx; color: #e5eeff; margin-top: 12rpx; }
+.week-overview .parts { margin-top: 6rpx; }
+
+@media (max-height: 560px) {
+  .train-summary { padding: 18rpx 26rpx; margin-top: 16rpx; margin-bottom: 12rpx; }
+  .completed { font-size: 52rpx; }
+  .train-stat { line-height: 1.4; }
+  .track { margin: 10rpx 0; }
+  .train-actions { margin-bottom: 14rpx; }
+  .train-actions > view { height: 80rpx; }
+  .exercise { margin-top: 14rpx; }
+}

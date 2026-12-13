@@ -1,16 +1,16 @@
 {
   "pages": [
+    "pages/training/training",
+    "pages/meals/meals",
     "pages/calendar/calendar",
+    "pages/profile/profile",
     "pages/day-detail/day-detail",
     "pages/students/students",
     "pages/student-edit/student-edit",
     "pages/stats/stats",
-    "pages/profile/profile",
-    "pages/training/training",
     "pages/exercise/exercise",
     "pages/plans/plans",
     "pages/routine/routine",
-    "pages/meals/meals",
     "pages/meal-edit/meal-edit",
     "pages/meal-templates/meal-templates",
     "pages/history/history"
@@ -29,12 +29,6 @@
     "borderStyle": "white",
     "list": [
       {
-        "pagePath": "pages/calendar/calendar",
-        "text": "家教",
-        "iconPath": "images/tab-calendar.png",
-        "selectedIconPath": "images/tab-calendar-active.png"
-      },
-      {
         "pagePath": "pages/training/training",
         "text": "训练",
         "iconPath": "images/tab-training.png",
@@ -45,6 +39,12 @@
         "text": "饮食",
         "iconPath": "images/tab-meals.png",
         "selectedIconPath": "images/tab-meals-active.png"
+      },
+      {
+        "pagePath": "pages/calendar/calendar",
+        "text": "家教",
+        "iconPath": "images/tab-calendar.png",
+        "selectedIconPath": "images/tab-calendar-active.png"
       },
       {
         "pagePath": "pages/profile/profile",

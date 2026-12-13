@@ -2,18 +2,15 @@
   "name": "tools",
   "version": "1.0.0",
   "description": "",
-  "main": "build-preview.js",
+  "private": true,
   "scripts": {
-    "test": "node build-preview.js && node tests.js && node --test diary-tests.js",
+    "test": "node tests.js && node --test diary-tests.js",
     "test:wechat": "node wechat-e2e.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "dependencies": {
-    "playwright-core": "^1.62.1"
-  },
   "devDependencies": {
     "miniprogram-automator": "^0.13.0"
   }

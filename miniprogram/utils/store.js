@@ -1,9 +1,4 @@
-// utils/store.js 数据访问层：本地优先（wx.setStorageSync），接口为 Promise 风格，
-// 便于将来无缝切换微信云开发云数据库（wx.cloud.database）。
-//
-// 云开发切换点：只需将下方各方法替换为云数据库 CRUD 调用，
-// 业务代码（页面）无需任何改动。
-
+// 保留原有的家教存储键，兼容已保存的学生和课时。
 const KEYS = {
   STUDENTS: 'jiajiao:students',
   SESSIONS: 'jiajiao:sessions',
@@ -118,16 +113,10 @@ async function clearAll() {
   return true;
 }
 
-/** 批量导入（演示数据 / 数据恢复用），返回条数 */
-async function importData(students, sessions) {
-  replaceAll([[KEYS.STUDENTS, students || []], [KEYS.SESSIONS, sessions || []]]);
-  return { students: (students || []).length, sessions: (sessions || []).length };
-}
-
 module.exports = {
   KEYS,
   getStudents, setStudents, getSessions, setSessions, getSettings, setSettings,
   addStudent, updateStudent, removeStudent, getStudentById,
   addSession, updateSession, removeSession, getSessionsByDate,
-  clearAll, importData,
+  clearAll,
 };

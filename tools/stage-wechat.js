@@ -3,8 +3,8 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const src = path.resolve(__dirname, '../miniprogram');
-const qa = path.join(os.tmpdir(), 'personal-statistics-qa-20261213');
-const prefix = 'qa-diary-20261213:';
+const qa = path.join(os.tmpdir(), 'personal-statistics-qa-v21');
+const prefix = 'qa-diary-v21:';
 if (require.main === module) {
   fs.mkdirSync(qa, { recursive: true });
   for (const entry of fs.readdirSync(src)) {
@@ -21,9 +21,9 @@ if (require.main === module) {
   fs.writeFileSync(appFile, fs.readFileSync(appFile, 'utf8').replace('globalData: {', "globalData: { qaPrefix: '" + prefix + "',"));
   for (const file of ['project.config.json', 'project.private.config.json']) {
     const p = path.join(qa, file);
-    if (!fs.existsSync(p) && file === 'project.private.config.json') continue;
+    if (!fs.existsSync(p)) continue;
     const cfg = JSON.parse(fs.readFileSync(p, 'utf8'));
-    cfg.projectname = 'daily-local-QA';
+    cfg.projectname = '日常记录 QA 2.1';
     cfg.setting.compileHotReLoad = false;
     fs.writeFileSync(p, JSON.stringify(cfg, null, 2));
   }
