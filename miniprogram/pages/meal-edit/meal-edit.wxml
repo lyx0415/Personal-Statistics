@@ -4,36 +4,56 @@
     <view class="count" wx:if="{{mode !== 'template'}}">记录到{{slot}}</view>
   </view>
   <view class="outside segments">
-    <view wx:for="{{slots}}" wx:key="*this" class="pressable {{slot === item ? 'selected' : ''}}" data-slot="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="selectSlot">{{item}}</view>
-  </view>
-  <view class="card quick" wx:if="{{mode !== 'template' && !id && (presets.length || recent.length)}}">
-    <view class="field-label">快速填入 · 保留当前餐次</view>
-    <view class="pills">
-      <view wx:for="{{presets}}" wx:key="id" class="pressable pill quick-pill" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="use" data-index="{{index}}" data-source="presets">{{item.slot === slot ? '' : item.slot + ' · '}}{{item.name}}</view>
-      <view wx:for="{{recent}}" wx:key="id" class="pressable pill" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="use" data-index="{{index}}" data-source="recent">{{item.last}} {{item.food}}</view>
-    </view>
+    <view wx:for="{{slots}}" wx:key="*this" class="pressable {{slot === item ? 'selected' : ''}}" data-slot="{{item}}" hover-class="pressed" bindtap="selectSlot">{{item}}</view>
   </view>
   <view class="card">
     <view class="field-label">吃了什么</view>
-    <textarea class="food-input" value="{{food}}" maxlength="300" data-field="food" bindinput="input" placeholder="如 两个鸡蛋、一杯牛奶、半碗燕麦" cursor-spacing="36"/>
-    <view class="subhead spaced">本条营养素 <text class="unit">克 · 可选填</text></view>
-    <view class="trio spaced">
+    <textarea class="food-input" value="{{food}}" maxlength="300" data-field="food" bindfocus="focusFood" bindinput="input" placeholder="输入食物名，如 燕麦、牛奶" cursor-spacing="130"/>
+    <view class="suggestions" wx:if="{{suggestions.length}}">
+      <view class="line suggestion-title">
+        <text>{{food ? '匹配记录' : '常吃与最近'}} · 点选填入</text>
+        <view class="line">
+          <view wx:if="{{matchCount > 2}}" class="link pressable" bindtap="expand" hover-class="pressed">{{expanded ? '收起' : '更多'}}</view>
+          <view class="link pressable" bindtap="hideSuggestions" hover-class="pressed">关闭</view>
+        </view>
+      </view>
+      <scroll-view scroll-y class="result-list {{expanded ? 'expanded' : ''}}">
+        <view class="suggest-row pressable" wx:for="{{suggestions}}" wx:key="id" bindtap="use" data-index="{{index}}" hover-class="pressed">
+          <view class="line">
+            <view class="flexible truncate suggest-name">{{item.title}}</view>
+            <view class="portion" wx:if="{{item.grams}}">{{item.grams}} g</view>
+            <view class="source">{{item.source}}</view>
+          </view>
+          <view class="suggest-detail num">{{item.detail}}</view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="line portion-row">
+      <view class="field-label">食物重量 <text class="unit">克 · 可选</text></view>
+      <input class="field-input num" type="digit" data-field="grams" value="{{grams}}" bindinput="input" maxlength="8" placeholder="—" cursor-spacing="128" aria-label="食物重量，克"/>
+    </view>
+    <view class="caption" wx:if="{{scaleFrom}}">{{scaleError ? '请检查重量，暂时无法换算' : '按原记录 ' + scaleFrom + ' g 自动换算，手填营养后停止联动'}}</view>
+    <view class="line spaced">
+      <view class="subhead">本条营养 <text class="unit">克 · 可选</text></view>
+      <view class="count" wx:if="{{kcal}}">约 {{kcal}} 千卡</view>
+    </view>
+    <view class="trio macro-inputs">
       <view wx:for="{{macros}}" wx:key="key">
-        <view class="field-label"><text class="swatch {{item.key}}"></text>{{item.label}}</view>
-        <input type="digit" class="field-input num" value="{{item.key === 'carb' ? carb : item.key === 'fat' ? fat : protein}}" maxlength="8" data-field="{{item.key}}" bindinput="input" placeholder="—" cursor-spacing="80"/>
+        <view class="field-label"><image class="nutri-icon" src="/images/{{item.key}}.svg"/>{{item.label}}</view>
+        <input type="digit" class="field-input num" value="{{item.key === 'carb' ? carb : item.key === 'protein' ? protein : fat}}" maxlength="8" data-field="{{item.key}}" bindinput="input" placeholder="—" cursor-spacing="80" aria-label="{{item.label}}克数"/>
       </view>
     </view>
-    <view class="caption">只填这条食物的克数，未知留空，零摄入填 0。</view>
+    <view class="caption">填写这份食物的总营养，未知留空，零摄入填 0。</view>
     <view wx:if="{{mode !== 'template'}}" class="line spaced"><view>同时存为常用模板</view><switch checked="{{saveCopy}}" color="#235edc" bindchange="toggleCopy"/></view>
     <view class="spaced" wx:if="{{mode === 'template' || saveCopy}}">
       <view class="field-label">模板名称</view>
       <input class="field-input" data-field="templateName" bindinput="input" maxlength="30" value="{{templateName}}" placeholder="留空时使用食物名称" cursor-spacing="80"/>
     </view>
   </view>
-  <view class="pressable card bottom-action danger-link" wx:if="{{id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="remove">{{mode === 'template' ? '删除模板' : '删除这条饮食'}}</view>
+  <view class="pressable card bottom-action danger-link" wx:if="{{id}}" hover-class="pressed" bindtap="remove">{{mode === 'template' ? '删除模板' : '删除这条饮食'}}</view>
   <view class="dock actions">
-    <view wx:if="{{!mode && !id}}" class="pressable btn-ghost" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save" data-more="{{true}}">保存并再记</view>
-    <view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save">{{mode === 'template' ? '保存模板' : id ? '保存修改' : '记入' + slot}}</view>
+    <view wx:if="{{!mode && !id}}" class="pressable btn-ghost" hover-class="pressed" bindtap="save" data-more="{{true}}">保存并再记</view>
+    <view class="pressable btn-primary" hover-class="pressed" bindtap="save">{{mode === 'template' ? '保存模板' : id ? '保存修改' : '记入' + slot}}</view>
   </view>
 </view>
 <view class="empty" wx:else>无法读取餐食，请返回后重试</view>

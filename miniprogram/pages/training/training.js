@@ -1,50 +1,56 @@
-const F = require('../../utils/format');
 const T = require('../../utils/training');
 const D = require('../../utils/diary');
 const editor = require('../../utils/training-editor');
+const Rest = require('../../utils/rest-timer');
 const { tip, failure, openPage } = require('../../utils/local');
 
-Page(Object.assign({}, D.navigation, editor, {
+Page(Object.assign({}, D.navigation, editor, Rest.actions, {
   kind: 'training',
   data: {
     editPlan: false, date: '', items: [], hints: [], days: [], summary: T.summary([]),
-    trained: 0, last: null, quick: [], unsaved: false, effect: null,
+    trained: 0, last: null, quick: [], unsaved: false, effect: null, assist: null,
+    restLeft: '', restSeconds: null,
   },
 
   onShow() {
     if (this.data.inactive) this.setData({ inactive: false });
-    const today = F.todayStr();
-    const date = this.selectedDate || (!this.data.date || this.data.date === this.data.today ? today : this.data.date);
-    this.selectedDate = '';
-    this.changeDay(date);
+    this.changeDay(D.showDate(this));
+    Rest.resume(this);
   },
 
-  onHide() { this.flush(); this.setData({ inactive: true }); },
-  onUnload() { this.flush(); },
+  onHide() { this.flush(); Rest.pause(this); this.setData({ inactive: true }); },
+  onUnload() { this.flush(); Rest.pause(this); },
+
+  afterCommit(effect) {
+    if (effect && effect.set) return Rest.start(this, effect.set);
+    if (!this.restEnd) return;
+    const { summary, items } = this.data;
+    if (summary.done === summary.total ||
+        !items.some((x) => x.sets.some((s) => s.id === this.restSet && s.done))) Rest.stop(this);
+  },
 
   changeDay(date) {
     if (!this.flush()) return;
     try {
       const week = D.week(this.kind, date, (items) => T.summary(items).done);
       const items = D.day(this.kind, date);
-      if (this.memoryDate !== date) {
-        let history;
-        try { history = T.history(date); }
-        catch (err) {
-          history = { byExercise: new Map(), last: null };
-          tip('历史记录读取失败，仍可手动记录');
-        }
-        this.memory = history.byExercise;
-        this.previous = history.last;
-        this.memoryDate = date;
+      let history;
+      try { history = T.history(date); }
+      catch (err) {
+        history = { byExercise: new Map(), last: null };
+        tip('历史记录读取失败，仍可手动记录');
       }
+      this.memory = history.byExercise;
+      this.inputs = history.inputs;
+      this.previous = history.last;
       const last = this.previous && {
         date: this.previous.date, body: T.summary(this.previous.items).body,
       };
       const templates = D.templates(this.kind);
+      if (date !== this.data.date) Rest.stop(this);
       this.setData({
         ...week, items, summary: T.summary(items), ...T.weekStats(week.days),
-        hints: this.getHints(items), effect: null, last, quick: templates.slice(0, 3).map(T.planCard),
+        hints: this.getHints(items), effect: null, assist: null, last, quick: templates.slice(0, 3).map(T.planCard),
         planCount: templates.length,
       }, () => this.revealAdded());
     } catch (err) { failure(err); }

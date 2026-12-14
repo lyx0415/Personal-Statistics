@@ -2,6 +2,18 @@
 const F = require('./format');
 const local = require('./local');
 
+// 每种日记仅缓存一个日期之前的只读摘要。当日数据在页面单独读取，
+// 所以今天反复保存不会导致下次打开选择器时重新遍历所有历史月份。
+const histories = new Map();
+function past(kind, before, build) {
+  const hit = histories.get(kind);
+  if (hit && hit.before === before && hit.build === build) return hit.value;
+  const value = build(before);
+  histories.set(kind, { before, build, value });
+  return value;
+}
+function clearHistoryCache() { histories.clear(); }
+
 function dateOK(date) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && F.toDateStr(F.parseDateStr(date)) === date;
 }
@@ -21,6 +33,18 @@ function day(kind, date) {
   return rows(data, date);
 }
 
+// 月历只读选中月份。与 visit 共用行校验，其他月份的损坏数据不会阻塞本月。
+function month(kind, date) {
+  const data = local.read(monthKey(kind, date), {});
+  const first = date.slice(0, 7) + '-01';
+  const d = F.parseDateStr(first);
+  const count = F.monthRange(d.getFullYear(), d.getMonth() + 1).last.getDate();
+  return Array.from({ length: count }, (_, i) => {
+    const key = first.slice(0, 8) + F.pad2(i + 1);
+    return { date: key, items: rows(data, key) };
+  });
+}
+
 function rows(data, date) {
   if (data[date] === undefined) return [];
   if (!Array.isArray(data[date])) throw new Error('记录格式错误');
@@ -34,6 +58,8 @@ function saveDay(kind, date, list) {
   if (list.length) data[date] = list;
   else delete data[date];
   local.write(key, data);
+  const cached = histories.get(kind);
+  if (cached && date < cached.before) histories.delete(kind);
 }
 
 function templates(kind) {
@@ -63,6 +89,20 @@ function moveTemplateFirst(kind, id) {
 
 function removeTemplate(kind, id) {
   local.write(prefix(kind) + 'templates', templates(kind).filter((t) => t.id !== id));
+}
+
+// 个人设置使用专属键，不参加月记录遍历或 CSV 导出。
+function preferenceKey(kind, name) {
+  if (!['training:rest', 'training:library', 'meals:goals'].includes(kind + ':' + name)) {
+    throw new Error('未知个人设置');
+  }
+  return prefix(kind) + name;
+}
+function preferences(kind, name, fallback) {
+  return local.read(preferenceKey(kind, name), fallback);
+}
+function savePreferences(kind, name, value) {
+  local.write(preferenceKey(kind, name), value);
 }
 
 // 只扫描本板块的月键。回调返回 false 时提前停止，如寻找上一次训练。
@@ -105,7 +145,42 @@ function week(kind, date, metric) {
   };
 }
 
+// switchTab 不传 URL 参数。只在目标页 onShow 消费一次，手动切换标签时保持原日期。
+let pendingTab;
+function switchDay(page, kind, date, section) {
+  if (page.opening || !dateOK(date) || !['training', 'meals', 'insights'].includes(kind)) return;
+  if (page.flush && !page.flush()) return;
+  page.opening = true;
+  const request = { kind, date, section };
+  pendingTab = request;
+  wx.switchTab({
+    url: '/pages/' + kind + '/' + kind,
+    fail() {
+      if (pendingTab === request) pendingTab = null;
+      local.tip('切换失败，请重试');
+    },
+    complete() { page.opening = false; },
+  });
+}
+
+function takeTarget(kind) {
+  if (!pendingTab || pendingTab.kind !== kind) return null;
+  const request = pendingTab;
+  pendingTab = null;
+  return request;
+}
+
+function showDate(page) {
+  const target = takeTarget(page.kind);
+  const date = (target && target.date) || page.selectedDate ||
+    (!page.data.date || page.data.date === page.data.today ? F.todayStr() : page.data.date);
+  page.selectedDate = '';
+  if (target && wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  return date;
+}
+
 const navigation = {
+  showMonth() { switchDay(this, 'insights', this.data.date, this.kind); },
   pickDay(e) { this.changeDay(e.currentTarget.dataset.date || e.detail.value); },
   jumpWeek(e) {
     this.changeDay(F.toDateStr(F.addDays(F.parseDateStr(this.data.date), Number(e.currentTarget.dataset.days))));
@@ -120,4 +195,7 @@ const navigation = {
   },
 };
 
-module.exports = { dateOK, day, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst, visit, week, navigation };
+module.exports = {
+  dateOK, day, month, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
+  visit, week, past, clearHistoryCache, preferences, savePreferences, navigation, switchDay, takeTarget, showDate,
+};

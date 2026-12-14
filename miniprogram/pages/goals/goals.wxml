@@ -1,0 +1,18 @@
+<view class="diary with-dock" wx:if="{{ready}}">
+  <view class="card">
+    <view class="heading">每天的目标</view>
+    <view class="caption">按自己的计划填写，留空即可关闭单项目标。所有日期都和这组目标比较，记录的克数保持不变。</view>
+    <view class="line goal-row" wx:for="{{macros}}" wx:key="key">
+      <image class="nutri-icon" src="/images/{{item.key}}.svg"/>
+      <view class="subhead flexible">{{item.label}}</view>
+      <input value="{{form[item.key]}}" class="field-input num" data-key="{{item.key}}" bindinput="input" maxlength="8" type="digit" placeholder="未设置" cursor-spacing="88" aria-label="{{item.label}}每日目标克数"/>
+      <text class="unit">克</text>
+    </view>
+  </view>
+  <view class="card">
+    <view class="line"><view class="subhead">目标能量估算</view><view class="link num">{{kcal ? kcal + ' 千卡' : '待填齐三项'}}</view></view>
+    <view class="caption">碳水和蛋白质按每克 4 千卡、脂肪按每克 9 千卡估算，仅作记录参考。</view>
+  </view>
+  <view class="dock"><view class="btn-primary pressable" bindtap="save" hover-class="pressed">保存目标</view></view>
+</view>
+<view class="empty" wx:else>无法读取目标，请返回后重试</view>

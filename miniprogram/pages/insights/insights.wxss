@@ -1,0 +1,55 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+.month-panel { border-radius: 0 0 36rpx 36rpx; background: #fff; padding: 0 26rpx 20rpx; }
+.month-top { padding: 6rpx 10rpx; }
+.month-top .heading { padding: 14rpx 0; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.calendar-grid .weekday { line-height: 60rpx; }
+.day-slot { display: flex; justify-content: center; min-height: 82rpx; }
+.cell { width: 88rpx; padding: 9rpx 0; line-height: 40rpx; border-radius: 22rpx; font-weight: 550; font-size: 29rpx; transition: background-color .17s, color .17s; }
+.cell.current { background: var(--brand-weak); color: var(--brand); }
+.cell.active { background: #1b3671; color: white; }
+.markers, .legend, .day-info, .small-links, .switches, .nutri-label { display: flex; align-items: center; }
+.markers { height: 14rpx; justify-content: center; gap: 8rpx; margin-top: 6rpx; }
+.dot { width: 12rpx; height: 12rpx; flex: none; border-radius: 50%; box-sizing: border-box; }
+.lift { background: #4275eb; }
+.plan { border: 2rpx solid #4275eb; }
+.eat { background: #0daa83; }
+.active .lift { background: #9cc6ff; }
+.active .plan { border-color: #9cc6ff; }
+.active .eat { background: #58edc0; }
+.legend { justify-content: center; font-size: 23rpx; color: var(--ink-2); margin-top: 18rpx; }
+.legend .dot { margin: 0 10rpx 0 30rpx; }
+.legend .dot:first-child { margin-left: 0; }
+.selected { padding: 6rpx 28rpx 22rpx; }
+.small-links .link { padding-left: 28rpx; line-height: 82rpx; }
+.day-info { font-size: 25rpx; color: var(--ink-2); line-height: 1.65; margin-top: 4rpx; }
+.day-info .dot { margin-right: 16rpx; }
+.switches { background: #e4eaf6; border-radius: 24rpx; padding: 7rpx; }
+.switches > view { flex: 1; text-align: center; font-weight: 600; color: var(--ink-2); line-height: 74rpx; border-radius: 18rpx; }
+.switches .on { background: white; box-shadow: var(--shadow-card); color: var(--brand); }
+.trio { font-size: 24rpx; color: var(--ink-2); text-align: center; gap: 6rpx; margin: 12rpx 0 24rpx; }
+.nutri-label { justify-content: center; }
+.stat { font-size: 39rpx; font-weight: 700; line-height: 64rpx; color: var(--ink-1); }
+.chart-controls { margin-top: 24rpx; padding-top: 18rpx; border-top: 1rpx solid var(--hairline); }
+.metric { padding: 16rpx 20rpx; font-size: 25rpx; color: var(--ink-2); border-radius: 18rpx; }
+.metric.on { color: var(--brand); font-weight: 600; background: var(--brand-weak); }
+.chart { display: flex; position: relative; height: 172rpx; margin-top: 26rpx; border-bottom: 2rpx solid var(--hairline); }
+.bars { display: flex; flex: 1; align-items: flex-end; justify-content: center; }
+.bar { width: 68%; min-height: 3rpx; border-radius: 10rpx 10rpx 0 0; opacity: .74; transition: height .24s; }
+.bar.highlight { opacity: 1; }
+.threshold { position: absolute; width: 100%; border-top: 2rpx dashed #b56c18; }
+.axis { color: var(--ink-2); font-size: 23rpx; margin-top: 12rpx; }
+.share { font-size: 26rpx; margin-top: 20rpx; }
+.share .nutri-track { margin: 0 24rpx; }
+.share-count { min-width: 84rpx; text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  .bar, .cell { transition: none; }
+}
+.result-row { padding: 22rpx 0; gap: 18rpx; border-top: 1rpx solid var(--hairline); margin-top: 16rpx; }
+.result-row + .result-row { margin-top: 0; }
+.result-row .caption { margin-top: 4rpx; }
+.result-name { font-size: 29rpx; font-weight: 600; }
+.result { text-align: right; max-width: 52%; }
+.result .link { font-size: 24rpx; margin-top: 6rpx; }
+.bottom-action { padding: 18rpx 0; }

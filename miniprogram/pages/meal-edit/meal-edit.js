@@ -1,31 +1,19 @@
 const D = require('../../utils/diary');
 const M = require('../../utils/meals');
+const Memory = require('../../utils/food-memory');
+const N = require('../../utils/nutrition');
 const { tip, failure, uid, warnOnExit } = require('../../utils/local');
 
 function formOf(row) {
-  const { food, carb, fat, protein } = row;
-  return { food, carb, fat, protein };
-}
-
-function recentMeals(date) {
-  const recent = [];
-  let scanned = 0;
-  D.visit('meals', (rows, d) => {
-    rows.slice().reverse().forEach((x) => {
-      if (recent.filter((r) => r.slot === x.slot).length >= 4) return;
-      if (!recent.some((r) => r.slot === x.slot && r.food === x.food)) {
-        recent.push({ ...x, last: d.slice(5) });
-      }
-    });
-    if (recent.length === 16 || ++scanned >= 30) return false;
-  }, date);
-  return recent;
+  const { food, carb = '', protein = '', fat = '', grams = '' } = row;
+  return { food, carb, protein, fat, grams };
 }
 
 Page({
   data: {
     slots: M.slots, macros: M.macros, id: '', slot: M.slots[0], food: '',
-    carb: '', fat: '', protein: '', date: '', mode: '', templateName: '', presets: [], recent: [],
+    carb: '', fat: '', protein: '', date: '', mode: '', templateName: '', grams: '',
+    suggestions: [], expanded: false, matchCount: 0, scaleFrom: '', kcal: '',
     saveCopy: false, ready: false,
   },
 
@@ -41,55 +29,88 @@ Page({
         const list = template || o.use ? this.presets : D.day('meals', date);
         const row = list.find((x) => x.id === (o.use || o.id));
         if (!row) return tip('记录已不存在');
-        Object.assign(patch, formOf(row), { slot: row.slot, templateName: template ? row.name : '' });
+        Object.assign(patch, this.fillValues(row), { slot: row.slot, templateName: template ? row.name : '' });
       }
-      this.recent = [];
-      if (!template && !o.id) {
-        try { this.recent = recentMeals(date); }
-        catch (err) { tip('近期记录读取失败，仍可手动填写'); }
-      }
-      this.setData({ ...patch, ...this.quick(patch.slot), ready: true });
+      this.entries = [];
+      if (!template) this.loadMemory(date, o.id);
+      this.setData({ ...patch, ...(!o.id && !o.use ? this.quick(patch.slot, '', false, date) : {}), ready: true });
       wx.setNavigationBarTitle({
         title: template ? (o.id ? '编辑餐食模板' : '新建餐食模板') : (o.id ? '编辑饮食' : '记录饮食'),
       });
     } catch (err) { failure(err); }
   },
 
-  quick(slot) {
-    const presets = this.presets.filter((x) => x.slot === slot).concat(this.presets.filter((x) => x.slot !== slot));
-    const recent = this.recent.filter((r) => r.slot === slot && !presets.some((p) => M.matches(p, r)));
-    return { presets, recent };
+  loadMemory(date, id) {
+    const result = Memory.build(this.presets, date, id);
+    this.entries = result.entries;
+    if (result.incomplete) tip('部分历史读取失败，仍可手动填写');
   },
+
+  quick(slot, food, expanded = false, date = this.data.date) {
+    return { ...Memory.suggest(this.entries, slot, food, date, expanded ? 12 : 2), expanded };
+  },
+
+  focusFood() {
+    if (this.entries.length) this.setData(this.quick(this.data.slot, this.data.food));
+  },
+
+  expand() {
+    this.setData(this.quick(this.data.slot, this.data.food, !this.data.expanded));
+  },
+
+  hideSuggestions() { this.setData({ suggestions: [], matchCount: 0 }); },
 
   selectSlot(e) {
     const slot = e.currentTarget.dataset.slot;
     if (slot === this.data.slot) return;
-    this.setData({ slot, ...this.quick(slot) });
+    this.setData({ slot, ...this.quick(slot, this.data.food) });
     if (this.data.food || this.data.id) warnOnExit(this, true);
   },
 
+  fillValues(row) {
+    const patch = formOf(row);
+    this.source = patch.grams && M.macros.some(({ key }) => patch[key] !== '') ? patch : null;
+    return { ...patch, kcal: N.energy(patch), scaleFrom: this.source ? row.grams : '', scaleError: false };
+  },
+
   use(e) {
-    const { source, index } = e.currentTarget.dataset;
-    const patch = formOf(this.data[source][index]);
+    const row = this.data.suggestions[e.currentTarget.dataset.index];
+    if (!row || this.confirming) return;
     const fill = () => {
-      this.setData(patch);
+      this.setData({ ...this.fillValues(row), suggestions: [], matchCount: 0 });
       warnOnExit(this, true);
     };
-    if (!this.data.food && M.macros.every((m) => this.data[m.key] === '')) return fill();
+    if (!this.data.grams && M.macros.every((m) => this.data[m.key] === '') && !this.data.id) return fill();
+    this.confirming = true;
     wx.showModal({
-      title: '替换当前输入？', content: '只替换食物和克数，仍记在' + this.data.slot + '。', confirmText: '替换',
+      title: '替换当前输入？', content: '食物、重量和营养将换成所选记录，仍记在' + this.data.slot + '。', confirmText: '替换',
       success: (r) => { if (r.confirm) fill(); },
+      complete: () => { this.confirming = false; },
     });
   },
 
   input(e) {
     const field = e.currentTarget.dataset.field;
     const v = e.detail.value;
-    if (M.macros.some((m) => m.key === field) && !M.validGrams(v) && !/^\d{0,5}\.$/.test(v)) {
+    const macro = M.macros.some((m) => m.key === field);
+    if ((macro || field === 'grams') && !M.validGrams(v) && !/^\d{0,5}\.$/.test(v)) {
       tip('克数最多五位整数、两位小数');
       return this.data[field];
     }
-    this.setData({ [field]: v });
+    const patch = { [field]: v };
+    if (field === 'food') Object.assign(patch, this.quick(this.data.slot, v));
+    if (macro || field === 'grams') {
+      if (macro) {
+        // 手填任一营养素后停止联动，继续修改重量也不会覆盖手填值。
+        this.source = null;
+        Object.assign(patch, { scaleFrom: '', scaleError: false });
+      } else if (this.source) {
+        const values = N.scale(this.source, v);
+        Object.assign(patch, values || {}, { scaleError: !!v && !values });
+      }
+      patch.kcal = patch.scaleError ? '' : N.energy({ ...this.data, ...patch });
+    }
+    this.setData(patch);
     warnOnExit(this, true);
   },
 
@@ -98,18 +119,25 @@ Page({
     warnOnExit(this, true);
   },
 
-  leave(delta = 1) {
+  notifySaved(id) {
+    if (this.data.mode !== 'template' && this.getOpenerEventChannel) {
+      this.getOpenerEventChannel().emit('saved', this.data.date, id || '');
+    }
+  },
+
+  leave(delta = 1, id) {
     warnOnExit(this, false);
     this.leaving = true;
-    if (this.data.mode !== 'template' && this.getOpenerEventChannel) {
-      this.getOpenerEventChannel().emit('saved', this.data.date);
-    }
+    this.notifySaved(id);
     wx.navigateBack({ delta });
   },
 
   save(e) {
     if (this.leaving || this.confirming || !this.data.ready) return;
     const { date, id, mode, saveCopy, templateName } = this.data;
+    if (this.data.scaleError || (this.data.grams && Number(this.data.grams) <= 0)) {
+      return tip('请检查食物重量和换算范围');
+    }
     const row = M.normalize(this.data);
     if (!row) return tip(!this.data.food.trim() ? '请填写吃了什么' : '克数请填非负数，最多两位小数');
     const name = templateName.trim() || row.food.slice(0, 20);
@@ -146,12 +174,13 @@ Page({
     const delta = mode === 'use' ? 2 : 1;
     try {
       const list = D.day('meals', date);
+      const savedId = id || uid();
       if (id) {
         const index = list.findIndex((r) => r.id === id);
         if (index === -1) return tip('记录已不存在');
         list[index] = { id, ...row };
       } else {
-        list.push({ id: uid(), ...row });
+        list.push({ id: savedId, ...row });
       }
       D.saveDay('meals', date, list);
       this.leaving = true;
@@ -163,18 +192,23 @@ Page({
         } catch (err) {
           wx.showModal({
             title: '饮食已记录', content: '模板保存失败，请检查本机存储。无需重复记餐。',
-            showCancel: false, success: () => this.leave(delta),
+            showCancel: false, success: () => this.leave(delta, savedId),
           });
           return;
         }
       }
       if (more) {
-        this.setData({ food: '', carb: '', fat: '', protein: '', saveCopy: false, templateName: '', ...this.quick(row.slot) });
+        this.notifySaved(savedId);
+        this.loadMemory(date);
+        this.setData({
+          ...this.fillValues({ food: '', carb: '', fat: '', protein: '' }),
+          saveCopy: false, templateName: '', ...this.quick(row.slot, ''),
+        });
         this.leaving = false;
         tip('已记入' + row.slot + '，可继续添加');
         return;
       }
-      this.leave(delta);
+      this.leave(delta, savedId);
     } catch (err) { failure(err); }
   },
 

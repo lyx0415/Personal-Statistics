@@ -1,0 +1,6 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+.goal-row { padding: 28rpx 0; border-bottom: 1rpx solid var(--hairline); }
+.goal-row:last-child { border: none; padding-bottom: 0; }
+.goal-row .field-input { width: 224rpx; margin-right: 18rpx; text-align: right; }
+.goal-row .nutri-icon { height: 60rpx; width: 60rpx; margin-right: 20rpx; }

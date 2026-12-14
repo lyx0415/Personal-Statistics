@@ -5,7 +5,7 @@
     <input value="{{name}}" class="field-input" maxlength="30" placeholder="如 周一 · 胸和肩" bindinput="nameInput"/>
     <view class="caption">{{items.length}} 个动作 · {{summary.total}} 组，留空时按上次记录补齐</view>
   </view>
-  <template is="cards" data="{{items,editPlan,hints,effect}}"/>
+  <template is="cards" data="{{items,editPlan,hints,effect,assist}}"/>
   <view class="dock actions">
     <view class="pressable btn-ghost" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 添加动作</view>
     <view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="save">保存模板</view>

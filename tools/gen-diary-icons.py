@@ -26,6 +26,13 @@ def icon(name, color, bg=None):
         line(27,11,27,23)
         line(54,11,54,23)
         line(30,49,38,56,51,43)
+    elif name == 'insights':
+        box(11,15,70,68,10)
+        line(15,30,66,30)
+        line(26,10,26,20)
+        line(55,10,55,20)
+        for x, y in [(25,51),(40,39),(55,45)]:
+            line(x,y,x,57)
     elif name == 'training':
         box(14,19,28,62,5)
         box(53,19,67,62,5)
@@ -66,7 +73,7 @@ def icon(name, color, bg=None):
         line(42,16,42,21)
     return img.resize((81,81), Image.Resampling.LANCZOS)
 
-for key in ['training','meals','profile','calendar']:
+for key in ['training','meals','profile','calendar','insights']:
     for suffix, fg in [('', '#78859a'), ('-active', '#235edc')]:
         icon(key, fg).save(out / f'tab-{key}{suffix}.png')
 

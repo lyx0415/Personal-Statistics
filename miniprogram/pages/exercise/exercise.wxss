@@ -1,1 +1,19 @@
 @import "../../styles/diary.wxss";
+.filters { padding: 22rpx; }
+.filters .pills { margin-top: 18rpx; gap: 12rpx; }
+.filters .pill { padding: 15rpx 22rpx; }
+.search-box { background: #f3f6fb; border-radius: 16rpx; }
+.clear { width: 82rpx; line-height: 82rpx; font-size: 40rpx; text-align: center; color: var(--ink-2); }
+.pick-row { padding: 0; gap: 8rpx; }
+.pick-target { min-height: 104rpx; padding: 16rpx 0; box-sizing: border-box; gap: 16rpx; }
+.pick-target .caption { margin-top: 6rpx; }
+.picked .subhead { color: var(--brand); }
+.edit-saved { padding: 26rpx 6rpx 26rpx 20rpx; }
+.remove, .bottom-action, .empty-library { padding: 28rpx 0; text-align: center; }
+.empty-library { color: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .checked { animation: date-in .16s ease-out; }
+}
+.stepper { flex: none; margin-left: 10rpx; background: #f1f5fc; border-radius: 20rpx; }
+.stepper .step { width: 82rpx; line-height: 82rpx; font-size: 34rpx; text-align: center; color: var(--brand); }
+.stepper .num { width: 70rpx; text-align: center; font-weight: 600; font-size: 26rpx; }

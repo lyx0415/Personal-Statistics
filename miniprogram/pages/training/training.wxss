@@ -47,3 +47,8 @@
   .train-actions > view { height: 80rpx; }
   .exercise { margin-top: 14rpx; }
 }
+.rest-setup { flex: none; margin: -14rpx 0 -14rpx 14rpx; padding: 18rpx 0; color: #fff; font-size: 24rpx; font-weight: 550; }
+.rest { padding-top: 8rpx; padding-bottom: calc(8rpx + env(safe-area-inset-bottom)); box-shadow: 0 -8rpx 20rpx rgba(27,56,104,.07); }
+.rest-time { font-weight: 550; color: var(--ink-2); }
+.rest-time .num { color: var(--brand); font-weight: 700; font-size: 36rpx; margin-left: 12rpx; }
+.rest .link { padding: 24rpx 14rpx; }

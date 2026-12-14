@@ -52,7 +52,7 @@ module.exports = {
   },
 
   commit(items, effect = null) {
-    const patch = { items, hints: hints(this, items), effect, ...updateSummary(this, items) };
+    const patch = { items, hints: hints(this, items), effect, assist: null, ...updateSummary(this, items) };
     try {
       if (this.data.editPlan) {
         warnOnExit(this, true);
@@ -63,6 +63,7 @@ module.exports = {
         patch.unsaved = false;
       }
       this.setData(patch);
+      if (this.afterCommit) this.afterCommit(effect);
       return true;
     } catch (err) { failure(err); return false; }
   },
@@ -93,11 +94,40 @@ module.exports = {
     });
   },
 
+  onSetFocus(e) {
+    this.chosenField = null;
+    this.showOptions(e.currentTarget.dataset);
+  },
+
+  showOptions(data, prefix) {
+    const { i, j, field } = data;
+    const set = locate(this, data);
+    if (!set || !['weight', 'reps'].includes(field)) return;
+    const item = this.data.items[i];
+    const options = T.suggestions(item, j, field, this.memory, this.inputs, prefix, this.data.items);
+    const unit = field === 'weight' ? 'kg' : item.unit;
+    this.setData({ assist: options.length ? { i, j, sid: set.id, field, unit, options } : null });
+  },
+
+  hideOptions() { this.setData({ assist: null }); },
+
+  chooseOption(e) {
+    const active = this.data.assist;
+    const { sid, value, field } = e.currentTarget.dataset;
+    if (!active || sid !== active.sid || field !== active.field || !locate(this, active)) return;
+    if (!active.options.some((x) => x.value === value)) return;
+    this.chosenField = { sid, field };
+    this.modify(active.i, (x) => {
+      x.sets[active.j] = { ...x.sets[active.j], [field]: value };
+    });
+  },
+
   onSetInput(e) {
     const data = e.currentTarget.dataset;
     const { i, j, field } = data;
     const set = locate(this, data);
     if (!set || !['weight', 'reps'].includes(field)) return;
+    this.chosenField = null;
     const item = this.data.items[i];
     const old = set[field];
     const v = e.detail.value;
@@ -110,6 +140,7 @@ module.exports = {
     if (v === old) return;
     const path = 'items[' + i + '].sets[' + j + '].' + field;
     this.setData({ [path]: v });
+    this.showOptions(data, v);
     if (set.done) this.setData({ summary: T.summary(this.data.items) });
     if (this.data.editPlan) return warnOnExit(this, true);
     this.pending = true;
@@ -121,6 +152,7 @@ module.exports = {
     const data = e.currentTarget.dataset;
     const { i, j, field } = data;
     if (!locate(this, data) || !['weight', 'reps'].includes(field)) return;
+    if (this.chosenField && this.chosenField.sid === data.sid && this.chosenField.field === field) return;
     const v = e.detail.value;
     const item = this.data.items[i];
     if (v !== '' && v !== '.' && /^\d*\.?\d*$/.test(v) && T.validNumber(String(Number(v)), field, item.unit)) {
@@ -210,7 +242,9 @@ module.exports = {
   addSet(e) {
     const i = e.currentTarget.dataset.i;
     if (this.data.items[i].sets.length >= 99) return tip('每个动作最多 99 组');
-    this.modify(i, (item) => item.sets.push(T.makeSet(item.sets[item.sets.length - 1])));
+    const sets = this.data.items[i].sets;
+    const added = T.makeSet(sets[sets.length - 1]);
+    this.modify(i, (item) => item.sets.push(added), { added: added.id });
   },
 
   removeSet(e) {

@@ -9,6 +9,17 @@
       <view>家教 · {{overview.sessions}} 节课</view><view class="num">{{overview.income}}</view>
     </view>
   </view>
+  <view class="title">个人设置</view>
+  <view class="card">
+    <view class="pressable menu" hover-class="pressed" bindtap="library">
+      <view><view class="menu-title">我的动作库</view><view class="desc">管理自建动作和默认组数</view></view>
+      <view class="link">管理 ›</view>
+    </view>
+    <view class="pressable menu" hover-class="pressed" bindtap="goals">
+      <view><view class="menu-title">每日营养目标</view><view class="desc">碳水、蛋白质、脂肪</view></view>
+      <view class="link">设置 ›</view>
+    </view>
+  </view>
   <view class="title">导出明细</view>
   <view class="card">
     <view class="pressable menu" wx:for="{{exports}}" wx:key="kind" data-index="{{index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="exportCsv">
@@ -27,5 +38,5 @@
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 2.1.0</view>
+  <view class="version">日常记录 · 2.2.0</view>
 </view>

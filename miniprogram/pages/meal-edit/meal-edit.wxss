@@ -1,16 +1,25 @@
 @import "../../styles/diary.wxss";
 @import "../../styles/nutrition.wxss";
 .segments { background: #e7edf6; border-radius: 22rpx; padding: 7rpx; }
-.segments > view { text-align: center; flex: 1; line-height: 70rpx; font-weight: 500; color: var(--ink-2); }
+.segments > view { text-align: center; flex: 1; line-height: 76rpx; font-weight: 500; color: var(--ink-2); }
 .segments .selected { border-radius: 17rpx; color: var(--brand); background: #fff; font-weight: 650; box-shadow: var(--shadow-card); }
-.food-input { box-sizing: border-box; width: 100%; height: 164rpx; padding: 18rpx 24rpx; line-height: 1.6; border-radius: 16rpx; background: #f3f6fb; }
-.quick .pill { max-width: 90%; }
-.quick-pill { background: var(--brand-weak); color: var(--brand); }
-.quick .pills { max-height: 204rpx; overflow-y: auto; }
-
+.food-input { box-sizing: border-box; width: 100%; height: 124rpx; padding: 16rpx 22rpx; line-height: 1.6; border-radius: 16rpx; background: #f3f6fb; }
+.suggestions { margin-top: 10rpx; padding: 0 18rpx; background: #f1f6ff; border-radius: 18rpx; animation: hint-in .16s ease-out; }
+.suggestion-title { font-size: 24rpx; color: var(--ink-2); }
+.suggestion-title .link { padding: 18rpx 0 18rpx 26rpx; }
+.result-list { max-height: 254rpx; }
+.result-list.expanded { height: 420rpx; max-height: 38vh; }
+.suggest-row { padding: 13rpx 0; border-top: 1rpx solid #dbe6f8; }
+.suggest-name { font-weight: 600; }
+.source, .portion { margin-left: 10rpx; font-size: 22rpx; color: var(--brand); }
+.suggest-detail { font-size: 24rpx; color: var(--ink-2); margin-top: 6rpx; }
+.portion-row { margin-top: 22rpx; }
+.portion-row .field-input { width: 192rpx; height: 76rpx; text-align: center; }
+.portion-row .field-label { margin-bottom: 0; }
+.macro-inputs { margin-top: 20rpx; }
+.macro-inputs .field-label { display: flex; align-items: center; justify-content: center; }
 @media (max-height: 560px) {
-  .food-input { height: 130rpx; }
+  .food-input { height: 100rpx; }
   .spaced { margin-top: 18rpx; }
-  .quick .pills { max-height: 146rpx; }
   .card { padding: 20rpx 24rpx; }
 }

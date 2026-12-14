@@ -2,8 +2,8 @@ const D = require('./diary');
 const slots = ['早餐', '午餐', '晚餐', '加餐'];
 const macros = [
   { key: 'carb', label: '碳水' },
-  { key: 'fat', label: '脂肪' },
   { key: 'protein', label: '蛋白质' },
+  { key: 'fat', label: '脂肪' },
 ];
 
 function validGrams(v) {
@@ -11,10 +11,16 @@ function validGrams(v) {
 }
 
 function normalize(form) {
+  if (!form || typeof form.food !== 'string') return null;
   const item = { slot: form.slot, food: form.food.trim() };
   if (!slots.includes(item.slot) || !item.food) return null;
+  if (form.grams != null && String(form.grams).trim()) {
+    const grams = String(form.grams).trim();
+    if (!validGrams(grams) || Number(grams) <= 0) return null;
+    item.grams = String(Number(grams));
+  }
   for (const m of macros) {
-    const v = String(form[m.key]).trim();
+    const v = form[m.key] == null ? '' : String(form[m.key]).trim();
     if (!validGrams(v)) return null;
     item[m.key] = v === '' ? '' : String(Number(v));
   }
@@ -27,7 +33,7 @@ function totals(list) {
     let sum = 0;
     let known = 0;
     list.forEach((row) => {
-      if (row[key] !== '' && row[key] != null) {
+      if (row[key] !== '' && row[key] != null && validGrams(row[key])) {
         sum += Math.round(Number(row[key]) * 100);
         known++;
       }
@@ -53,10 +59,9 @@ function summary(list) {
 }
 
 function matches(a, b) {
-  return a.slot === b.slot && a.food.trim() === b.food.trim() && macros.every(({ key }) => {
-    const val = (v) => v == null || v === '' ? '' : String(Number(v));
-    return val(a[key]) === val(b[key]);
-  });
+  const val = (v) => v == null || v === '' ? '' : String(Number(v));
+  return a.slot === b.slot && a.food.trim() === b.food.trim() &&
+    val(a.grams) === val(b.grams) && macros.every(({ key }) => val(a[key]) === val(b[key]));
 }
 
 // 同一天同一个餐次的多条食物一起复用。严格排除当日和未来的记录。

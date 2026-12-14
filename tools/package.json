@@ -5,13 +5,17 @@
   "private": true,
   "scripts": {
     "test": "node tests.js && node --test diary-tests.js",
-    "test:wechat": "node wechat-e2e.js"
+    "test:wechat": "node wechat-e2e.js",
+    "test:layout": "node mobile-layout.js",
+    "check": "node check-miniprogram.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "miniprogram-automator": "^0.13.0"
+    "miniprogram-automator": "^0.13.0",
+    "miniprogram-compiler": "0.2.3",
+    "playwright-core": "1.56.1"
   }
 }

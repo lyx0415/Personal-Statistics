@@ -25,12 +25,12 @@ function diary(kind) {
   const training = kind === 'training';
   const rows = [training ?
     ['日期', '部位', '动作', '组序', '重量(kg)', '次数或时长', '单位', '已完成'] :
-    ['日期', '餐次', '食物', '碳水(g)', '脂肪(g)', '蛋白质(g)']];
+    ['日期', '餐次', '食物', '碳水(g)', '蛋白质(g)', '脂肪(g)', '食物重量(g)']];
   D.visit(kind, (list, date) => list.forEach((r) => {
     if (training) r.sets.forEach((s, j) => rows.push([
       date, r.part, r.name, j + 1, s.weight, s.reps, r.unit, s.done ? '是' : '否',
     ]));
-    else rows.push([date, r.slot, r.food, r.carb, r.fat, r.protein]);
+    else rows.push([date, r.slot, r.food, r.carb, r.protein, r.fat, r.grams]);
   }));
   return rows;
 }

@@ -2,6 +2,7 @@
   "pages": [
     "pages/training/training",
     "pages/meals/meals",
+    "pages/insights/insights",
     "pages/calendar/calendar",
     "pages/profile/profile",
     "pages/day-detail/day-detail",
@@ -13,7 +14,8 @@
     "pages/routine/routine",
     "pages/meal-edit/meal-edit",
     "pages/meal-templates/meal-templates",
-    "pages/history/history"
+    "pages/history/history",
+    "pages/goals/goals"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",
@@ -39,6 +41,12 @@
         "text": "饮食",
         "iconPath": "images/tab-meals.png",
         "selectedIconPath": "images/tab-meals-active.png"
+      },
+      {
+        "pagePath": "pages/insights/insights",
+        "text": "月历",
+        "iconPath": "images/tab-insights.png",
+        "selectedIconPath": "images/tab-insights-active.png"
       },
       {
         "pagePath": "pages/calendar/calendar",

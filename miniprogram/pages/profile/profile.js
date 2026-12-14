@@ -3,7 +3,7 @@ const store = require('../../utils/store');
 const D = require('../../utils/diary');
 const T = require('../../utils/training');
 const Export = require('../../utils/export');
-const { guard, tip, failure } = require('../../utils/local');
+const { guard, tip, failure, openPage } = require('../../utils/local');
 
 Page({
   data: {
@@ -32,6 +32,9 @@ Page({
       students: students.length, sessions: sessions.length, income: format.money(income), training, meals,
     } });
   },
+
+  library() { openPage(this, { url: '/pages/exercise/exercise?manage=1' }); },
+  goals() { openPage(this, { url: '/pages/goals/goals' }); },
 
   exportCsv(e) {
     return guard(this, async () => {

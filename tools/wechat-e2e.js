@@ -6,7 +6,7 @@ const path = require('node:path');
 const { prefix } = require('./stage-wechat');
 const F = require('../miniprogram/utils/format');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const out = path.resolve(__dirname, '../docs/模拟器验收-2.1');
+const out = path.resolve(__dirname, '../docs/模拟器验收-2.2');
 fs.mkdirSync(out, { recursive: true });
 
 async function test() {
@@ -140,9 +140,13 @@ async function test() {
     await act('choosePlan'); await ready('routine');
     await act('nameInput', {}, '胸肩训练');
     await act('addExercise'); await ready('exercise');
-    await check('动作库仍可使用', (await state('list')).length, 55);
+    await check('动作库仍可使用', (await state('matches')), 232);
     await check('模板内添加动作按计划模式处理', await state('forPlan'), true);
     await act('toggle', { index: 0 }); await act('toggle', { index: 1 });
+    await act('review');
+    await act('adjustCount', { row:0, step:1 });
+    await check('复查逐项调组数', (await state('list')).map((x) => x.count), [4,3]);
+    await act('adjustCount', { row:0, step:-1 });
     await act('submit'); await ready('routine');
     await check('多选动作加入个人模板', (await state('items')).length, 2);
     await act('save'); await ready('training');
@@ -233,6 +237,14 @@ async function test() {
     await act('pick', { field: 'part', value: '核心' }); await input('reps', '45');
     await act('submit'); await ready('training');
     await check('自定义计时动作', (await state('items'))[2].sets[1].reps, '45');
+    await check('动作已独立入库', (await read('daily:training:library'))[0].name, '支撑练习');
+    await act('addExercise'); await ready('exercise');
+    await act('choosePart', { part:'自建' });
+    await check('未完成时可从自建动作查找', (await state('list'))[0].name, '支撑练习');
+    await back('training');
+    await act('onSetFocus',{ i:0, j:0, field:'weight' });
+    await check('历史重量提示', (await state('assist')).options[0].value,'32.5');
+    await act('hideOptions');
     await act('toggleSet', { i: 2, j: 0 });
     await act('showHistory'); await ready('history');
     await check('历史列表日期', (await state('days')).map((d) => d.date), [today, before]);
@@ -257,7 +269,7 @@ async function test() {
     await input('food', '米饭、鸡腿、蔬菜'); await input('carb', '68.7'); await input('fat', '15'); await input('protein', '32');
     await act('toggleCopy', {}, true); await act('save'); await ready('meals');
     await check('记餐同时存模板', (await read('daily:meals:templates')).length, 2);
-    await check('全天克数合计', (await state('values')).map((v) => v.value), ['111.2','27.8','54']);
+    await check('全天克数合计', (await state('values')).map((v) => v.value), ['111.2','54','27.8']);
     await shot('饮食');
     await act('edit', { index: 1 }); await ready('meal-edit'); await input('food', '水果'); await input('fat', '0');
     await act('save'); await ready('meals');
@@ -266,7 +278,7 @@ async function test() {
     const fruit = (await state('groups'))[1].items[1];
     await act('edit', { index: 1, id: fruit.id }); await ready('meal-edit');
     await input('protein', '0.5'); await input('carb', '10.1'); await act('save'); await ready('meals');
-    await check('补齐克数后的统计', (await state('values')).map((v) => v.value), ['121.3','27.8','54.5']);
+    await check('补齐克数后的统计', (await state('values')).map((v) => v.value), ['121.3','54.5','27.8']);
     await check('零克为有效值', await state('partial'), false);
     await act('showHistory'); await ready('history');
     await check('饮食历史', (await state('days')).length, 1);
@@ -285,7 +297,7 @@ async function test() {
       await act('repeat', { index: 1 }, null, 300);
       await check('整餐复用保留两条食物', (await state('groups'))[1].items.length, 2);
       await check('整餐复用生成独立记录', (await state('groups'))[1].items[1].id !== fruit.id, true);
-      await check('整餐营养合计', (await state('values')).map((v) => v.value), ['78.8','15','32.5']);
+      await check('整餐营养合计', (await state('values')).map((v) => v.value), ['78.8','32.5','15']);
       await check('已有记录不再整餐追加', (await state('groups'))[1].canRepeat, false);
     } finally { await m.restoreWxMethod('showModal'); }
     await act('edit', { index: 2 }); await ready('meal-edit');
@@ -296,7 +308,28 @@ async function test() {
     await act('save'); await ready('meals');
     await check('连续记餐每条只记一次', (await state('groups'))[2].items.length, 2);
     await act('goToday');
-    await check('复用不修改原日饮食', (await state('values')).map((v) => v.value), ['121.3','27.8','54.5']);
+    await check('复用不修改原日饮食', (await state('values')).map((v) => v.value), ['121.3','54.5','27.8']);
+    await act('goals'); await ready('goals');
+    for (const [key,value] of [['carb','200'],['protein','100'],['fat','60']]) await act('input',{key},value);
+    await act('save'); await ready('meals');
+    await check('三项目标热量', await state('targetKcal'), '1740');
+    await check('蛋白质余量', (await state('values'))[1].status, '还差 45.5 g');
+    await act('edit', { index: 3 }); await ready('meal-edit');
+    await input('food','水果');
+    await check('跨餐次补全匹配', (await state('suggestions'))[0].food, '水果');
+    await act('use', { index:0 });
+    await check('补全数值保留当前餐次', [await state('slot'),await state('protein')], ['加餐','0.5']);
+    await act('save'); await ready('meals');
+    await act('showMonth'); await ready('insights');
+    await check('饮食跳月历', await state('section'),'meals');
+    await check('月历日期定位', await state('date'),today);
+    await check('当天饮食汇总', (await state('food')).meals,3);
+    await check('当天训练汇总', (await state('workout')).done,2);
+    await shot('月历饮食');
+    await act('selectSection',{ section:'training' });
+    await shot('月历训练');
+    await act('open',{ kind:'training' }); await ready('training');
+    await check('月历回到训练', await state('date'),today);
     await tab('profile');
     await check('三个板块汇总', await state('overview'), { students: 1, sessions: 2, income: '¥350.63', training: 2, meals: 2 });
     await check('移除家教样例入口', await m.evaluate(() => typeof getCurrentPages().slice(-1)[0].loadDemo), 'undefined');

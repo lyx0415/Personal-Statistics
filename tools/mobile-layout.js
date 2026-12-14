@@ -1,0 +1,191 @@
+// 使用微信编译后的节点和样式在 Chromium 中检查布局。原生控件只模拟外框，
+// 实机键盘、导航、手势、EventChannel 等仍需 wechat-e2e.js / 真机验收。
+const { chromium } = require('playwright-core');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { reset, instance, event } = require('./mini-mock');
+const compiler = require('miniprogram-compiler');
+const D = require('../miniprogram/utils/diary');
+const T = require('../miniprogram/utils/training');
+const M = require('../miniprogram/utils/meals');
+const N = require('../miniprogram/utils/nutrition');
+const F = require('../miniprogram/utils/format');
+const root = path.resolve(__dirname, '../miniprogram');
+const captures = process.env.LAYOUT_OUT;
+const date = '2026-12-14';
+
+function fixtures() {
+  reset();
+  F.todayStr = () => date;
+  const meal = (id, food, slot, grams, carb, protein, fat) => ({ id, food, slot, grams, carb, protein, fat });
+  const breakfast = meal('a', '牛奶燕麦', M.slots[0], '250', '37', '13', '7');
+  const eggs = meal('b', '水煮鸡蛋', M.slots[0], '100', '1.5', '13', '9.5');
+  const lunch = meal('c', '糙米饭、煎鸡胸、时蔬', M.slots[1], '', '68', '40', '12.5');
+  const exercise = (name, part, weight, reps) => {
+    const x = T.makeExercise({ name, part, weight, reps, unit: '次' }, 3);
+    x.sets.forEach((s) => { s.done = true; });
+    return x;
+  };
+  for (let n = 1; n < 14; n++) {
+    const day = '2026-12-' + F.pad2(n);
+    if (n % 4) {
+      D.saveDay('training', day, [exercise('杠铃卧推', '胸部', String(30 + n), '10'),
+        exercise('哑铃推肩', '肩部', '12', '12')].slice(0, n % 2 + 1));
+    }
+    if (n % 5) D.saveDay('meals', day, [breakfast, eggs, lunch].slice(0, n % 3 + 1));
+  }
+  N.saveGoals({ carb: '220', protein: '120', fat: '60' });
+  D.saveDay('meals', date, [breakfast, eggs, lunch]);
+  D.saveTemplate('meals', { name: '早餐燕麦杯', ...meal('', '酸奶燕麦杯', M.slots[0], '220', '31', '11', '8') });
+  const t = instance('training'); t.changeDay(date); t.repeatLast();
+  t.toggleSet(event({ i:0, j:0 }));
+  t.onSetFocus(event({ i:0, j:1, field:'weight' }));
+  const m = instance('meals'); m.changeDay(date);
+  const g = instance('goals');
+  const history = instance('history', { kind:'meals' }); history.search(event({}, '燕麦 早餐'));
+  const plain = instance('training'); plain.changeDay('2026-12-15');
+  const rest = instance('training'); rest.changeDay(date);
+  rest.setData({ restSeconds: 90, restLeft: '1:20' });
+  const editor = instance('meal-edit', { date }); editor.input(event({ field:'food' }, '燕麦'));
+  const library = instance('exercise',{ date }); library.toggle(event({ index:0 }));
+  const custom = instance('exercise',{ date }); custom.custom();
+  const selected = instance('exercise', { date });
+  selected.toggle(event({ index:0 })); selected.toggle(event({ index:1 })); selected.review();
+  const filled = instance('meal-edit', { date });
+  filled.input(event({ field:'food' }, '燕麦'));
+  filled.use(event({ index:1 })); filled.input(event({ field:'grams' }, '120'));
+  const monthly = instance('insights'); monthly.refresh(date);
+  const diet = instance('insights'); diet.refresh(date,'meals');
+  const empty = instance('insights'); empty.refresh('2026-03-31');
+  const wide = instance('meals');
+  D.saveDay('meals','2026-12-15',[{...breakfast, food:'长名称'.repeat(100), carb:'99999.99'}]);
+  wide.changeDay('2026-12-15');
+  return { training:t, meals:m, goals:g, history, 'meal-edit':editor, exercise:library, 'exercise-selected':selected,
+    'training-empty':plain, 'training-rest':rest, 'meal-edit-filled':filled,
+    'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
+}
+
+async function render(page, name, tree, styleCode) {
+  await page.setContent(`<!doctype html><html lang="zh-CN"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+    body { margin:0; line-height:1.4; }
+    wx-page,wx-picker,wx-scroll-view,wx-view { display:block; }
+    wx-input,wx-textarea { display:flex; align-items:center; overflow:hidden; }
+    .trio wx-input,.set-cell wx-input,.portion-row wx-input { justify-content:center; }
+    .goal-row wx-input { justify-content:flex-end; }
+    wx-textarea { align-items:start; } wx-scroll-view { overflow:auto; }
+    wx-switch { display:block; width:46px;height:26px;border-radius:20px;background:#ddd; }
+    wx-switch::after { display:block;content:"";border-radius:50%;margin:2px;width:22px;height:22px;background:white; }
+    .placeholder { color:#808ca1; }
+    </style></head><body></body></html>`);
+  await page.evaluate(({ tree, name, styleCode }) => {
+    const css = new Function('global',styleCode)({});
+    css('app.wxss')('');
+    css('pages/' + name + '/' + name + '.wxss')('');
+    function node(item) {
+      if (typeof item !== 'object') return document.createTextNode(String(item));
+      const tag = item.tag;
+      const el = document.createElement(tag === 'wx-image' ? 'img' : tag);
+      const a = item.attr || {};
+      el.className = a.class || '';
+      if (a.style) el.style.cssText = a.style;
+      if (a.src) el.src = a.src;
+      if (tag === 'wx-input' || tag === 'wx-textarea') {
+        el.textContent = a.value || a.placeholder || '';
+        if (!a.value) el.classList.add('placeholder');
+      }
+      for (const child of item.children || []) el.append(node(child));
+      return el;
+    }
+    document.body.append(node(tree));
+  }, { tree, name, styleCode });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (img) => img.decode()));
+    await Promise.all(document.getAnimations().map((anim) => anim.finished));
+  });
+}
+
+async function main() {
+  if (captures) fs.mkdirSync(captures, { recursive:true });
+  const views = fixtures();
+  const compile = new Function('global','window',compiler.wxmlToJs(root))({}, {});
+  const styleCode = compiler.wxssToJs(root);
+  const executablePath = process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  const browser = await chromium.launch({ executablePath });
+  try {
+    for (const [width, height] of [[320,460],[375,660],[390,740],[430,810]]) {
+      const ctx = await browser.newContext({ viewport:{ width,height }, isMobile:true, deviceScaleFactor:2, reducedMotion:'reduce' });
+      const page = await ctx.newPage();
+      for (const [id, view] of Object.entries(views)) {
+        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest)$/, '');
+        const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
+        function embed(item) {
+          if (item.attr && item.attr.src) {
+            const file = item.attr.src;
+            const type = file.endsWith('.svg') ? 'svg+xml' : 'png';
+            item.attr.src = 'data:image/' + type + ';base64,' + fs.readFileSync(path.join(root, file)).toString('base64');
+          }
+          for (const child of item.children || []) embed(child);
+        }
+        embed(tree);
+        await render(page, name, tree, styleCode);
+        const issue = await page.evaluate(() => {
+          const rect = (el) => el.getBoundingClientRect();
+          const errors = [];
+          if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('页面溢出');
+          for (const el of document.querySelectorAll('wx-input,wx-textarea,.tick-box,.cell,.meal-top,.metric,.btn-primary,.btn-ghost,.pill,.set-cell')) {
+            const { left, width, right, height } = rect(el);
+            if (left < -1 || right > innerWidth+1 || width <= 0 || height <= 0) errors.push(el.className);
+          }
+          const first = document.querySelector('.set-input');
+          if (first && rect(first).bottom > innerHeight) errors.push('首组超出首屏 ' + rect(first).bottom);
+          for (const el of document.querySelectorAll('.more,.btn-primary,.btn-ghost,.finish-action,.small-links .link,.rest-setup,.week-arrow')) {
+            if (el.scrollHeight > el.clientHeight+1 || rect(el).height > innerWidth * .15) errors.push('按钮换行 ' + el.className);
+          }
+          const dock = document.querySelector('.dock');
+          if (dock) {
+            const controls = [...document.querySelectorAll('wx-input,wx-textarea,.pick-row,.set-input,.bottom-action,.remove,wx-switch')];
+            if (controls.some((el) => rect(el).bottom > document.documentElement.scrollHeight - rect(dock).height + 1)) {
+              errors.push('滚到底后仍被底栏遮挡');
+            }
+          }
+          if (first && dock && rect(first).bottom > rect(dock).top) errors.push('首组被计时条遮挡');
+          return errors;
+        });
+        if (captures) await page.screenshot({
+          path:path.join(captures, width+'-'+id+'.png'),
+          fullPage: !(await page.locator('.dock').count()) && !['history','exercise','meals-long'].includes(id),
+        });
+        assert.deepEqual(issue, [], id + ' @ ' + width + ': ' + issue);
+        assert.ok((await page.locator('body').innerText()).trim().length > 8, id);
+        if (id === 'training') {
+          assert.ok((await page.locator('.suggest-set .option').count()) > 0);
+          assert.equal(await page.locator('.more-dot').count(), view.data.items.length);
+          const motion = () => page.evaluate(() => ({
+            tick: getComputedStyle(document.querySelector('.tick-pop')).animationName,
+            bar: getComputedStyle(document.querySelector('.fill')).transitionDuration,
+            hint: getComputedStyle(document.querySelector('.suggest-set')).animationName,
+          }));
+          assert.deepEqual(await motion(), { tick: 'none', bar: '0s', hint: 'none' });
+          await page.emulateMedia({ reducedMotion:'no-preference' });
+          const normal = await motion();
+          assert.equal(normal.tick, 'check-in');
+          assert.equal(normal.hint, 'hint-in');
+          assert.notEqual(normal.bar, '0s');
+          await page.emulateMedia({ reducedMotion:'reduce' });
+        }
+        if (id === 'insights') {
+          assert.equal(await page.locator('.cell').count(),31);
+          assert.equal(await page.locator('.result-row').count(),2);
+          assert.equal(await page.locator('.cell.active .dot').count(),2);
+        }
+        if (id === 'meal-edit') assert.equal(await page.locator('.suggest-row').count(),2);
+        if (id === 'meal-edit-filled') assert.equal(await page.locator('.macro-inputs wx-input').first().innerText(),'17.76');
+      }
+      console.log(width, 'px', Object.keys(views).length, '个页面状态通过');
+      await ctx.close();
+    }
+  } finally { await browser.close(); }
+}
+main().catch((err) => { console.error(err); process.exitCode = 1; });

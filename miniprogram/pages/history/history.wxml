@@ -1,5 +1,13 @@
 <view class="diary">
-  <view class="card" wx:if="{{!days.length}}">
+  <view class="card history-search">
+    <view class="line">
+      <input class="field-input flexible" value="{{search}}" bindinput="search" placeholder="{{training ? '搜索动作、部位或日期' : '搜索食物、餐次或日期'}}" confirm-type="search" maxlength="60"/>
+      <view class="pressable link clear" wx:if="{{search}}" hover-class="pressed" bindtap="clear">清除</view>
+    </view>
+    <view class="caption" wx:if="{{total}}">共 {{total}} 天 · 点选日期查看或修改</view>
+  </view>
+  <view class="card" wx:if="{{search && !days.length}}">没有匹配记录，换个关键词试试</view>
+  <view class="card" wx:elif="{{!days.length}}">
     <view class="subhead">还没有{{training ? '训练' : '饮食'}}记录</view>
     <view class="caption">记录后可以在这里按日期回看。</view>
   </view>

@@ -1,10 +1,15 @@
 @import "../../styles/diary.wxss";
 @import "../../styles/nutrition.wxss";
-.nutrition { padding: 32rpx; }
-.macros { margin-top: 28rpx; text-align: center; gap: 0; }
-.macros > view + view { border-left: 1rpx solid var(--hairline); }
-.macro-label { font-size: 25rpx; color: var(--ink-2); }
-.macro-value { font-size: 42rpx; font-weight: 700; margin-top: 8rpx; }
+.nutrition { padding: 10rpx 28rpx 0; }
+.goal-link, .month-link { line-height: 80rpx; padding-left: 18rpx; }
+.macros { margin: 10rpx -12rpx 0; text-align: center; gap: 0; align-items: flex-start; }
+.macro-tile + .macro-tile { border-left: 1rpx solid var(--hairline); }
+.macro-label { display: flex; justify-content: center; align-items: center; font-size: 26rpx; color: var(--ink-2); }
+.macro-value { font-size: 43rpx; font-weight: 700; line-height: 60rpx; margin: 8rpx 0 2rpx; }
+.nutri-track { margin: 14rpx 18rpx; }
+.goal-status { color: var(--ink-2); font-size: 23rpx; }
+.goal-status.over { color: #a75b0a; }
+.nutrition-foot { margin-top: 24rpx; border-top: 1rpx solid var(--hairline); font-size: 25rpx; color: var(--ink-2); }
 .meal { padding: 12rpx 28rpx; margin-top: 16rpx; margin-bottom: 16rpx; }
 .meal-top { min-height: 100rpx; }
 .slot { font-size: 31rpx; font-weight: 650; }
@@ -16,4 +21,11 @@
 .subtotal { background: #f3f7ff; padding: 16rpx; font-size: 24rpx; color: var(--brand); border-radius: 14rpx; margin-bottom: 12rpx; }
 
 .repeat-food { padding: 20rpx 24rpx; font-size: 26rpx; color: var(--brand); }
-.long-value { font-size: 30rpx; line-height: 52rpx; }
+.long-value { font-size: 30rpx; }
+@media (prefers-reduced-motion: no-preference) {
+  .meal-row.just-saved { animation: meal-saved 1.1s ease-out; }
+}
+@keyframes meal-saved {
+  0%, 28% { background-color: #e1f8ee; }
+  100% { background-color: transparent; }
+}

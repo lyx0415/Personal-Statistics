@@ -17,7 +17,7 @@ Page({
   use(e) {
     openPage(this, {
       url: '/pages/meal-edit/meal-edit?mode=use&date=' + this.data.date + '&use=' + e.currentTarget.dataset.id,
-      events: { saved: (date) => this.getOpenerEventChannel().emit('saved', date) },
+      events: { saved: (date, id) => this.getOpenerEventChannel().emit('saved', date, id) },
     });
   },
 });

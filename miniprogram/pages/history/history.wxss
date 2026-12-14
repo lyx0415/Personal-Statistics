@@ -1,1 +1,3 @@
 @import "../../styles/diary.wxss";
+.history-search { padding: 20rpx; }
+.clear { padding: 20rpx 6rpx 20rpx 20rpx; }

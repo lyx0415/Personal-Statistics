@@ -1,5 +1,6 @@
 const D = require('../../utils/diary');
 const T = require('../../utils/training');
+const F = require('../../utils/format');
 const editor = require('../../utils/training-editor');
 const { tip, failure, warnOnExit } = require('../../utils/local');
 
@@ -8,7 +9,9 @@ Page(Object.assign({}, editor, {
 
   onLoad(options) {
     try {
-      this.referenceDate = options.date || options.reference;
+      this.referenceDate = options.date || options.reference || F.todayStr();
+      try { this.inputs = T.history(this.referenceDate).inputs; }
+      catch (error) { tip('历史读取失败，仍可手动填写'); }
       const plan = options.id ? D.templates('training').find((t) => t.id === options.id) : {
         name: '', items: options.date ? D.day('training', options.date) : [],
       };

@@ -1,6 +1,8 @@
 .exercise { padding: 14rpx 22rpx 12rpx; border: 2rpx solid transparent; transition: border-color .22s; }
 .ex-title { font-size: 31rpx; font-weight: 650; flex: 1; min-width: 0; }
-.more { width: 80rpx; text-align: center; line-height: 78rpx; letter-spacing: 4rpx; color: var(--ink-2); margin-right: -12rpx; }
+.more { flex: none; width: 84rpx; height: 84rpx; display: flex; align-items: center; justify-content: center; margin-right: -12rpx; }
+.more-dot { width: 8rpx; height: 8rpx; border-radius: 50%; background: var(--ink-2); box-shadow: -14rpx 0 var(--ink-2), 14rpx 0 var(--ink-2); }
+.set-input { text-align: center; }
 .finish-action { margin-left: 12rpx; font-size: 25rpx; color: var(--brand); padding: 20rpx 8rpx; font-weight: 600; }
 .ex-complete { border-color: #a9e7d5; }
 .ex-complete .finish-action { color: #087b56; }
@@ -46,4 +48,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tick-pop, .tick-pop::after, .celebrate { animation: none; }
+}
+
+.suggest-set { margin: 10rpx 0 18rpx 60rpx; gap: 10rpx; animation: hint-in .16s ease-out; }
+.option { flex: 1; min-width: 0; max-width: 33%; text-align: center; padding: 8rpx 0; border-radius: 16rpx; background: var(--brand-weak); color: var(--brand); }
+.option-value { font-size: 27rpx; font-weight: 650; }
+.option-source, .option-value text { font-size: 21rpx; font-weight: 450; }
+.dismiss { width: 72rpx; margin-left: auto; text-align: center; font-size: 36rpx; color: var(--ink-2); line-height: 80rpx; }
+.added-set { animation: hint-in .22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .suggest-set, .added-set { animation: none; }
+  .exercise, .set-input, .tick-box .tick { transition: none; }
 }

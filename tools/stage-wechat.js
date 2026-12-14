@@ -3,8 +3,8 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const src = path.resolve(__dirname, '../miniprogram');
-const qa = path.join(os.tmpdir(), 'personal-statistics-qa-v21');
-const prefix = 'qa-diary-v21:';
+const qa = path.join(os.tmpdir(), 'personal-statistics-qa-v22');
+const prefix = 'qa-diary-v22:';
 if (require.main === module) {
   fs.mkdirSync(qa, { recursive: true });
   for (const entry of fs.readdirSync(src)) {
@@ -23,7 +23,7 @@ if (require.main === module) {
     const p = path.join(qa, file);
     if (!fs.existsSync(p)) continue;
     const cfg = JSON.parse(fs.readFileSync(p, 'utf8'));
-    cfg.projectname = '日常记录 QA 2.1';
+    cfg.projectname = '日常记录 QA 2.2';
     cfg.setting.compileHotReLoad = false;
     fs.writeFileSync(p, JSON.stringify(cfg, null, 2));
   }

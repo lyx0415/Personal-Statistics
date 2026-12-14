@@ -1,12 +1,12 @@
 <view class="diary with-dock">
   <view class="line section" wx:if="{{!editing}}">
-    <view class="heading">{{custom ? '自定义动作' : '动作库'}}</view>
-    <view class="pressable link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="custom">{{custom ? '返回动作库' : '＋ 自定义动作'}}</view>
+    <view class="heading">{{custom ? (libraryId && !retry ? '编辑自建动作' : '自建动作') : review ? '已选动作' : manage ? '我的自建动作' : '动作库'}}</view>
+    <view class="pressable link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="custom" wx:if="{{!review}}">{{custom ? '返回动作库' : '＋ 新建动作'}}</view>
   </view>
   <view class="card" wx:if="{{custom}}">
     <view class="field">
       <view class="field-label">动作名称</view>
-      <input class="field-input" value="{{name}}" maxlength="30" data-field="name" bindinput="input" placeholder="输入动作名称"/>
+      <input class="field-input" value="{{name}}" maxlength="30" data-field="name" bindinput="input" placeholder="输入动作名称" cursor-spacing="64"/>
     </view>
     <view class="field-label">训练部位</view>
     <view class="pills">
@@ -18,30 +18,57 @@
         <view wx:for="{{units}}" wx:key="*this" class="pressable pill {{item === unit ? 'active' : ''}}" data-field="unit" data-value="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="pick">{{item}}</view>
       </view>
       <view class="trio spaced">
-        <view><view class="field-label">组数</view><input class="field-input" type="number" data-field="count" value="{{count}}" maxlength="2" bindinput="input"/></view>
-        <view><view class="field-label">重量 kg</view><input class="field-input" type="digit" data-field="weight" value="{{weight}}" maxlength="8" bindinput="input" placeholder="可选"/></view>
-        <view><view class="field-label">每组{{unit === '次' ? '次数' : unit}}</view><input class="field-input" type="{{unit === '分钟' ? 'digit' : 'number'}}" data-field="reps" value="{{reps}}" maxlength="8" bindinput="input" placeholder="可选"/></view>
+        <view><view class="field-label">组数</view><input class="field-input" type="number" cursor-spacing="90" data-field="count" value="{{count}}" maxlength="2" bindinput="input"/></view>
+        <view><view class="field-label">重量 kg</view><input class="field-input" type="digit" cursor-spacing="90" data-field="weight" value="{{weight}}" maxlength="8" bindinput="input" placeholder="可选"/></view>
+        <view><view class="field-label">每组{{unit === '次' ? '次数' : unit}}</view><input class="field-input" type="{{unit === '分钟' ? 'digit' : 'number'}}" cursor-spacing="90" data-field="reps" value="{{reps}}" maxlength="8" bindinput="input" placeholder="可选"/></view>
       </view>
+      <view class="caption">保存默认组数和数值。下次从动作库开练时，优先使用最近完成的组。</view>
+      <view wx:if="{{libraryId && !retry}}" class="danger-link pressable remove" bindtap="removeSaved" hover-class="pressed">移出自建动作</view>
     </block>
   </view>
   <block wx:else>
-    <view class="card">
-      <input class="field-input" value="{{search}}" data-field="search" placeholder="搜索动作，如 卧推" maxlength="30" bindinput="input"/>
-      <view class="pills spaced">
-        <view wx:for="{{filters}}" wx:key="*this" class="pressable pill {{filter === item ? 'active' : ''}}" data-part="{{item}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="choosePart">{{item}}</view>
+    <view wx:if="{{!review}}" class="card filters">
+      <view class="line search-box">
+        <input class="field-input flexible" value="{{search}}" data-field="search" placeholder="{{manage ? '搜索自建动作' : '搜索名称或别名，如 卧推、RDL'}}" maxlength="30" bindinput="input" confirm-type="search"/>
+        <view wx:if="{{search}}" class="clear pressable" bindtap="clearSearch" hover-class="pressed" aria-label="清除搜索">×</view>
+      </view>
+      <view class="pills" wx:if="{{!manage}}">
+        <view wx:for="{{filters}}" wx:key="*this" class="pressable pill {{filter === item ? 'active' : ''}}" data-part="{{item}}" hover-class="pressed" bindtap="choosePart">{{item}}</view>
       </view>
     </view>
-    <view class="card">
-      <view class="caption" wx:if="{{list.length && list[0].last}}">{{forPlan ? '沿用上次组数，空白项在开练时填入' : '最近练过的排在前面，加入时带入上次完成的组'}}</view>
-      <view class="pressable caption" wx:if="{{!list.length}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="custom">没有找到，点此自定义动作 ›</view>
-      <view class="pressable line pick-row" wx:for="{{list}}" wx:key="index" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="toggle" data-index="{{item.index}}">
-        <view class="flexible">
-          <view class="subhead"><text class="part-tag">{{item.part}}</text>{{item.name}}<text class="unit" wx:if="{{item.unit !== '次'}}"> · {{item.unit}}</text></view>
-          <view class="caption truncate" wx:if="{{item.last}}">{{item.last}}</view>
+    <view class="card library">
+      <view class="caption" wx:if="{{review}}">调整本次组数，点动作名移除。按选择顺序加入。</view>
+      <view class="caption" wx:elif="{{manage}}">共 {{matches}} 个 · 修改默认值不会影响已保存的训练或模板。</view>
+      <view class="caption" wx:else>{{matches}} 项 · {{forPlan ? '常练动作带入组数，开练时再补齐' : '优先带入最近完成的组，可多选'}}</view>
+      <view class="pressable empty-library" wx:if="{{!list.length}}" hover-class="pressed" bindtap="custom">{{search ? '没找到，使用这个名称新建 ›' : '这里还没有动作，点此新建 ›'}}</view>
+      <view class="line pick-row {{item.order ? 'picked' : ''}}" wx:for="{{list}}" wx:key="index">
+        <view class="line flexible pick-target pressable" hover-class="pressed" bindtap="toggle" data-index="{{item.index}}">
+          <view class="flexible">
+            <view class="subhead"><text class="part-tag">{{item.part}}</text>{{item.name}}<text class="unit" wx:if="{{item.unit !== '次'}}"> · {{item.unit}}</text></view>
+            <view class="caption truncate" wx:if="{{item.detail}}">{{item.detail}}</view>
+          </view>
+          <view wx:if="{{!manage && !review}}" class="tick {{item.order ? 'checked' : ''}}">{{item.order || ''}}</view>
         </view>
-        <view class="tick {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+        <view wx:if="{{review}}" class="line stepper">
+          <view class="pressable step" hover-class="pressed" bindtap="adjustCount" data-row="{{index}}" data-step="-1" aria-label="减少一组">−</view>
+          <view class="num">{{item.count}} 组</view>
+          <view class="pressable step" hover-class="pressed" bindtap="adjustCount" data-row="{{index}}" data-step="1" aria-label="增加一组">＋</view>
+        </view>
+        <view wx:elif="{{item.saved}}" class="pressable link edit-saved" hover-class="pressed" bindtap="editSaved" data-index="{{item.index}}">编辑</view>
       </view>
+      <view wx:if="{{list.length < matches}}" class="bottom-action pressable" hover-class="pressed" bindtap="more">查看更多（{{list.length}} / {{matches}}）</view>
     </view>
   </block>
-  <view class="dock"><view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="submit">{{editing ? '保存修改' : custom ? (selected.length ? '加入自定义及所选动作' : '加入动作') : '加入所选动作（' + selected.length + '）'}}</view></view>
+  <view class="dock actions">
+    <block wx:if="{{editing}}"><view class="pressable btn-primary" hover-class="pressed" bindtap="submit">保存修改</view></block>
+    <block wx:elif="{{custom}}">
+      <view class="pressable {{(libraryId && !retry) || manage ? 'btn-primary' : 'btn-ghost'}}" hover-class="pressed" bindtap="saveOnly">{{libraryId && !retry ? '保存修改' : manage ? '保存至动作库' : '仅存入库'}}</view>
+      <view wx:if="{{(!libraryId || retry) && !manage}}" class="pressable btn-primary" hover-class="pressed" bindtap="submit">保存并加入{{selected.length ? ' ' + (selected.length + 1) + ' 项' : ''}}</view>
+    </block>
+    <view wx:elif="{{manage}}" class="pressable btn-primary" hover-class="pressed" bindtap="custom">＋ 新建动作</view>
+    <block wx:else>
+      <view wx:if="{{selected.length}}" class="pressable btn-ghost" hover-class="pressed" bindtap="review">{{review ? '继续选择' : '查看已选 ' + selected.length}}</view>
+      <view class="pressable btn-primary {{selected.length ? '' : 'btn-disabled'}}" hover-class="pressed" bindtap="submit">{{selected.length ? '加入 ' + selected.length + ' 个动作' : '请选择动作'}}</view>
+    </block>
+  </view>
 </view>

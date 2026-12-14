@@ -1,25 +1,7 @@
 const D = require('./diary');
 const { uid } = require('./local');
 
-const library = {
-  胸部: ['杠铃卧推', '上斜哑铃卧推', '哑铃卧推', '器械推胸', '俯卧撑', '绳索夹胸', '哑铃飞鸟'],
-  背部: ['引体向上', '高位下拉', '杠铃划船', '坐姿划船', '单臂哑铃划船', '直臂下压', '硬拉'],
-  腿部: ['深蹲', '腿举', '保加利亚分腿蹲', '腿屈伸', '腿弯举', '提踵', '弓步蹲'],
-  臀部: ['臀推', '臀桥', '罗马尼亚硬拉', '髋外展', '绳索后踢腿'],
-  肩部: ['哑铃推肩', '侧平举', '面拉', '反向飞鸟', '杠铃推举', '前平举'],
-  手臂: ['哑铃弯举', '杠铃弯举', '锤式弯举', '绳索下压', '臂屈伸', '仰卧臂屈伸'],
-  核心: ['卷腹', '平板支撑', '俄罗斯转体', '悬垂举腿', '死虫式', '侧桥'],
-  有氧: ['慢跑', '快走', '骑行', '跳绳', '游泳', '椭圆机', '划船机'],
-  全身: ['波比跳', '开合跳', '壶铃摆动', '登山跑'],
-  其他: [],
-};
-const parts = Object.keys(library);
-const units = ['次', '秒', '分钟'];
-const exercises = [];
-parts.forEach((part) => library[part].forEach((name) => {
-  const unit = part === '有氧' ? '分钟' : ['平板支撑', '侧桥'].includes(name) ? '秒' : '次';
-  exercises.push({ name, part, unit });
-}));
+const { parts, units, exercises } = require('./exercise-catalog');
 
 function makeSet(source) {
   const s = source || {};
@@ -77,9 +59,25 @@ function completed(items) {
 }
 
 function history(date) {
+  return D.past('training', date, buildHistory);
+}
+
+function buildHistory(date) {
   const byExercise = new Map();
+  const inputs = new Map();
   let last = null;
   D.visit('training', (items, d) => {
+    // 未勾选的手填数值可以作为有来源的建议，但不作为已完成记录自动回填。
+    for (const item of items) {
+      const key = keyOf(item);
+      if (!inputs.has(key)) inputs.set(key, { weight: [], reps: [] });
+      const choices = inputs.get(key);
+      for (const s of item.sets) {
+        const source = s.done ? d.slice(5) : '计划';
+        addOption(choices.weight, s.weight, source);
+        addOption(choices.reps, s.reps, source);
+      }
+    }
     const done = completed(items);
     if (!done.length) return;
     if (!last) last = { date: d, items: done };
@@ -94,7 +92,31 @@ function history(date) {
       }
     }
   }, date);
-  return { byExercise, last };
+  return { byExercise, last, inputs };
+}
+
+function addOption(options, raw, source) {
+  if (options.length >= 10 || raw == null || raw === '' || !Number.isFinite(Number(raw))) return;
+  const value = String(Number(raw));
+  if (!options.some((x) => x.value === value)) options.push({ value, source });
+}
+
+function suggestions(item, j, field, previous, inputs, prefix = '', items = []) {
+  const options = [];
+  const key = keyOf(item);
+  const last = previous && previous.get(key);
+  const records = inputs && inputs.get(key);
+  if (j > 0) addOption(options, item.sets[j - 1][field], '上组');
+  const i = items.indexOf(item);
+  for (let k = i - 1; k >= 0 && options.length < 10; k--) {
+    const other = items[k];
+    if (keyOf(other) !== key) continue;
+    if (other.sets[j]) addOption(options, other.sets[j][field], '同日');
+    for (const set of other.sets) addOption(options, set[field], '同日');
+  }
+  if (last && last.item.sets[j]) addOption(options, last.item.sets[j][field], '上次');
+  if (records) records[field].forEach((x) => addOption(options, x.value, x.source));
+  return options.filter((x) => validNumber(x.value, field, item.unit) && x.value.startsWith(prefix)).slice(0, 3);
 }
 
 function formatSet(s, unit) {
@@ -147,6 +169,6 @@ function planCard(plan) {
 }
 
 module.exports = {
-  parts, units, exercises, makeSet, makeExercise, copyPlan, validNumber, summary, describe,
-  keyOf, history, remember, planCard, weekStats,
+  parts, units, exercises, makeSet, makeExercise, copyPlan, validNumber, summary, describe, formatSet,
+  keyOf, history, suggestions, remember, planCard, weekStats,
 };

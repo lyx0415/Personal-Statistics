@@ -1,6 +1,6 @@
 <import src="../../templates/week.wxml"/>
 <import src="../../templates/exercises.wxml"/>
-<view class="{{inactive ? 'tab-away' : ''}} diary training">
+<view class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}}">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view wx:if="{{!items.length}}" class="card train-summary week-overview line">
     <view>
@@ -27,19 +27,23 @@
       </view>
     </view>
     <view class="track"><view class="fill" style="width: {{summary.percent}}%"></view></view>
-    <view class="parts">{{summary.body || '做完一组，点右侧的勾'}}</view>
+    <view class="line">
+      <view class="parts flexible">{{summary.body || '做完一组，点右侧的勾'}}</view>
+      <view wx:if="{{date === today}}" class="pressable rest-setup" bindtap="configureRest" hover-class="pressed">组间休息 {{restSeconds ? restSeconds + 's' : '关'}} ›</view>
+    </view>
   </view>
   <view wx:if="{{unsaved}}" class="pressable save-error card" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="flush">修改未保存，点此重试</view>
   <view class="section line">
     <view class="heading">{{items.length ? '训练动作' : '开始训练'}}</view>
     <view class="line links">
       <view class="pressable" wx:if="{{items.length}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="saveAsPlan">存为模板</view>
-      <view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="showHistory">历史记录 ›</view>
+      <view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="showHistory">历史</view>
+      <view class="pressable" hover-class="pressed" bindtap="showMonth">月历统计 ›</view>
     </view>
   </view>
   <view class="actions train-actions">
-    <view class="pressable {{items.length ? 'btn-ghost' : 'btn-primary'}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="choosePlan">{{planCount || items.length ? '我的模板' : '新建模板'}}</view>
-    <view class="pressable {{items.length ? 'btn-primary' : 'btn-ghost'}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 添加动作</view>
+    <view class="pressable btn-ghost" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="choosePlan">{{planCount || items.length ? '我的模板' : '新建模板'}}</view>
+    <view class="pressable btn-primary" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 添加动作</view>
   </view>
   <block wx:if="{{!items.length}}">
     <view wx:if="{{quick.length}}" class="card template-list">
@@ -56,20 +60,25 @@
       </view>
       <view class="pressable all-plans" wx:if="{{planCount > quick.length}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="choosePlan">查看全部 {{planCount}} 个模板 ›</view>
     </view>
-    <view wx:else class="card">
-      <view class="subhead">按自己的计划训练</view>
-      <view class="caption">先建模板，排好动作和组数。也可以直接添加动作，练完再存成模板。</view>
+    <view wx:elif="{{!last}}" class="card">
+      <view class="subhead">从一个动作开始</view>
+      <view class="caption">在动作库多选或新建动作，点「查看已选」调整组数。做完一组就打勾，下次练会带入这次的记录。</view>
     </view>
     <view wx:if="{{last}}" class="pressable card line repeat" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="repeatLast">
       <view class="flexible"><view class="subhead">再练一次</view><view class="caption">{{last.date}} · {{last.body}}</view></view>
       <view class="link start-btn">复用上次 ›</view>
     </view>
   </block>
-  <template is="cards" data="{{items,editPlan,hints,effect}}"/>
+  <template is="cards" data="{{items,editPlan,hints,effect,assist}}"/>
   <block wx:if="{{items.length}}">
     <view class="pressable card bottom-action" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 继续添加动作</view>
     <view wx:if="{{unsaved}}" class="pressable save-error card" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="flush">修改未保存，点此重试</view>
     <view wx:else class="footnote">自动保存在本机 · 仅统计已完成组</view>
     <view class="footnote" wx:if="{{summary.volume}}">训练容量按各组负重 × 次数相加</view>
   </block>
+  <view class="dock line rest" wx:if="{{restLeft}}">
+    <view class="rest-time">组间休息 <text class="num">{{restLeft}}</text></view>
+    <view class="pressable link" bindtap="addRest" hover-class="pressed">＋15 秒</view>
+    <view class="pressable link" bindtap="skipRest" hover-class="pressed">跳过</view>
+  </view>
 </view>

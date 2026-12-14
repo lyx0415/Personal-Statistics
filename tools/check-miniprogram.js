@@ -21,7 +21,7 @@ parse('.js').forEach((p) => {
 });
 assert.equal(new Set(app.pages).size, app.pages.length);
 const tabs = app.tabBar.list;
-assert.deepEqual(tabs.map((t) => t.text), ['训练', '饮食', '家教', '我的']);
+assert.deepEqual(tabs.map((t) => t.text), ['训练', '饮食', '月历', '家教', '我的']);
 assert.equal(app.pages[0], 'pages/training/training');
 assert.equal(app.pages[0], tabs[0].pagePath);
 assert.equal(fs.existsSync('utils/demo.js'), false);
@@ -52,7 +52,14 @@ for (const page of app.pages) {
 const ide = process.env.WECHAT_IDE || 'D:/Program Files (x86)/Tencent/微信web开发者工具';
 const compiler = path.join(ide, 'code/package.nw/node_modules/wcc-exec');
 function compile(name, args) {
-  const result = execFileSync(path.join(compiler, name + '.exe'), args, { maxBuffer: 64 * 1024 * 1024 });
+  let executable = path.join(compiler, name + '.exe');
+  if (!fs.existsSync(executable) && !process.env.WECHAT_IDE) {
+    const os = { win32: 'windows', darwin: 'mac', linux: 'linux' }[process.platform];
+    executable = path.join(path.dirname(require.resolve('miniprogram-compiler')), 'bin', os,
+      name + (os === 'windows' ? '.exe' : ''));
+    if (os !== 'windows') fs.chmodSync(executable, 0o700);
+  }
+  const result = execFileSync(executable, args, { maxBuffer: 64 * 1024 * 1024 });
   assert.ok(result.length > 1000);
   console.log(name, 'OK', result.length, 'bytes');
 }

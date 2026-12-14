@@ -8,45 +8,11 @@ const E = require('../miniprogram/utils/export');
 const S = require('../miniprogram/utils/store');
 const F = require('../miniprogram/utils/format');
 const Stats = require('../miniprogram/utils/stats');
-const mem = new Map();
-const toasts = [];
-let page;
-global.Page = (definition) => { page = definition; };
-
-function instance(name, options = {}) {
-  const p = require.resolve('../miniprogram/pages/' + name + '/' + name + '.js');
-  delete require.cache[p];
-  require(p);
-  const obj = Object.assign({}, page, {
-    data: structuredClone(page.data),
-    setData(patch) {
-      for (const [key, value] of Object.entries(patch)) {
-        const keys = key.split(/[.\[\]]/).filter(Boolean);
-        const field = keys.pop();
-        keys.reduce((target, k) => target[k], this.data)[field] = value;
-      }
-    },
-  });
-  if (obj.onLoad) obj.onLoad(options);
-  return obj;
-}
-const event = (dataset, value) => ({ currentTarget: { dataset }, detail: { value } });
+const { reset, mem, toasts, instance, event } = require('./mini-mock');
+beforeEach(reset);
 const day = '2026-12-13';
 const workout = (start = 0) => T.exercises.slice(start, start + 4).map((x) => T.makeExercise(x, 3));
 const food = { food: '食物 A', slot: '早餐', carb: '0.1', fat: '0', protein: '' };
-beforeEach(() => {
-  mem.clear();
-  toasts.length = 0;
-  global.wx = {
-    getStorageSync: (k) => structuredClone(mem.get(k)),
-    setStorageSync: (k, v) => mem.set(k, structuredClone(v)),
-    getStorageInfoSync: () => ({ keys: [...mem.keys()] }),
-    showToast: (o) => toasts.push(o.title),
-    showModal: (o) => { o.success({ confirm: true }); if (o.complete) o.complete(); },
-    setNavigationBarTitle: () => {},
-    navigateBack: () => {},
-  };
-});
 
 test('跨年周一到周日按本地日期显示，两个板块独立', () => {
   D.saveDay('meals', '2027-01-01', [food]);
@@ -76,7 +42,7 @@ test('历史倒序、日期上界、提前停止，删除某天不影响其他�
 });
 
 test('动作库保留原有动作，首次进入没有预制计划，可直接新建模板', () => {
-  assert.equal(new Set(T.exercises.map((e) => e.name)).size, 55);
+  assert.equal(new Set(T.exercises.map((e) => e.name)).size, 232);
   assert.ok(T.exercises.every((x) => T.parts.includes(x.part) && T.units.includes(x.unit)));
   const page = instance('plans', { date: day });
   page.onShow();
@@ -148,7 +114,7 @@ test('计划追加不覆盖原训练，再练一次仅复用已完成内容', ()
 
 test('克数精度，空白与零区分，允许先只记食物', () => {
   const summary = M.summary([food, { ...food, carb: '0.2', slot: '加餐' }]);
-  assert.deepEqual(summary.values.map((m) => m.value), ['0.3', '0', '—']);
+  assert.deepEqual(summary.values.map((m) => m.value), ['0.3', '—', '0']);
   assert.equal(summary.partial, true);
   assert.equal(summary.mealCount, 2);
   assert.equal(M.normalize({ ...food, fat: '', carb: '' }).food, '食物 A');
@@ -164,9 +130,9 @@ test('记录、模板、最近同餐互相独立，双击保存只增加一条',
   assert.equal(D.day('meals', day).length, 1);
   const tpl = D.templates('meals')[0];
   const next = instance('meal-edit', { slot: 0, date: '2026-12-14' });
-  assert.equal(next.data.recent.length, 0, '同一餐食与模板完全相同只显示一次');
-  assert.equal(next.data.presets.length, 1);
-  next.use(event({ source: 'presets', index: 0 }));
+  assert.equal(next.data.suggestions.length, 1, '同一餐食与模板完全相同只显示一次');
+  assert.equal(next.data.suggestions[0].name, tpl.name);
+  next.use(event({ index: 0 }));
   next.setData({ carb: '15' }); next.save();
   assert.equal(D.day('meals', '2026-12-14')[0].carb, '15');
   assert.equal(D.templates('meals')[0].carb, '0.1');
@@ -456,8 +422,8 @@ test('复用最近整餐会排除当天和未来，跨月同餐多条都保留�
   assert.equal(results.length, 2);
   assert.notEqual(results[0].id, first.id);
   assert.equal(p.data.values[0].value, '2.1');
-  assert.equal(p.data.values[1].value, '0');
-  assert.equal(p.data.values[2].value, '—');
+  assert.equal(p.data.values[1].value, '—');
+  assert.equal(p.data.values[2].value, '0');
   assert.deepEqual(D.day('meals','2026-11-30'),[first,second]);
 });
 
@@ -465,14 +431,16 @@ test('录入时切餐次不被模板带偏，放弃替换保留内容，近期�
   D.saveTemplate('meals', { ...food, name: '常用' });
   D.saveDay('meals','2026-12-12',[{ ...food, food: '另一餐', slot: '午餐' }]);
   const p = instance('meal-edit', { date: day, slot: 1 });
-  assert.equal(p.data.recent.length, 1);
-  p.use(event({ source: 'recent', index: 0 }));
+  assert.equal(p.data.suggestions[0].food, '另一餐');
+  p.use(event({ index: 0 }));
+  p.input(event({ field: 'food' }, '常用'));
   const confirm = wx.showModal;
-  wx.showModal = (o) => o.success({ confirm: false });
-  p.use(event({ source: 'presets', index: 0 }));
-  assert.equal(p.data.food, '另一餐');
+  wx.showModal = (o) => { o.success({ confirm: false }); o.complete(); };
+  p.use(event({ index: 0 }));
+  assert.equal(p.data.food, '常用');
+  assert.equal(p.data.suggestions[0].food, food.food);
   wx.showModal = confirm;
-  p.use(event({ source: 'presets', index: 0 }));
+  p.use(event({ index: 0 }));
   assert.equal(p.data.slot, '午餐');
   p.save();
   assert.equal(D.day('meals',day)[0].slot, '午餐');
@@ -615,4 +583,444 @@ test('模板与餐食有修改才提示退出，保存失败不撤销退出保�
   wx.setStorageSync = write;
   p.save();
   assert.equal(disabled, 1);
+});
+
+const N = require('../miniprogram/utils/nutrition');
+test('营养目标可逐项设置、清空，未填与明确零区分，进度封顶且不隐瞒超额', () => {
+  const p = instance('goals');
+  assert.equal(p.data.kcal, '');
+  for (const [key, value] of Object.entries({ carb: '100', protein: '60', fat: '50' })) p.input(event({ key }, value));
+  assert.equal(p.data.kcal, '1090');
+  p.save();
+  const page = instance('meals');
+  D.saveDay('meals', day, [{ ...food, carb: '100.01', protein: '60', fat: '0' }]);
+  page.changeDay(day);
+  assert.deepEqual(page.data.values.map((x) => x.status), ['超出 0.01 g', '已达目标', '还差 50 g']);
+  assert.deepEqual(page.data.values.map((x) => x.percent), [100,100,0]);
+  assert.equal(page.data.kcal, '640');
+  D.saveDay('meals', day, [food, { ...food, protein: '60' }]);
+  page.changeDay(day);
+  assert.equal(page.data.values[1].status, '部分未填');
+  assert.equal(page.data.kcal, '');
+  assert.equal(N.saveGoals({ carb: '0' }), false);
+  assert.equal(N.goals().carb, '100');
+  assert.ok(N.saveGoals({ carb: '.5' }));
+  assert.equal(N.goals().protein, '');
+  assert.ok(N.saveGoals({}));
+  page.changeDay(day);
+  assert.equal(page.data.hasGoals, false);
+  assert.equal(D.day('meals', day).length, 2);
+});
+
+test('输入提示跨月查找、去重并保留不同份量，排除未来，仅打开时扫描', () => {
+  const a = { ...food, food: '燕麦片', grams: '100', carb: '61.25', id: 'a' };
+  D.saveDay('meals', '2025-03-01', [a]);
+  D.saveDay('meals', '2026-11-28', [a, { ...a, id: 'b', grams: '50', carb: '30' }]);
+  D.saveDay('meals', '2026-12-12', [{ ...food, food: '燕麦粥', slot: '加餐', id: 'c' }]);
+  D.saveDay('meals', '2026-12-14', [{ ...food, food: '燕麦布丁', id: 'd' }]);
+  const p = instance('meal-edit', { date: day });
+  wx.getStorageSync = () => { throw Error('输入时不应读盘'); };
+  p.input(event({ field: 'food' }, '燕 麦'));
+  p.expand();
+  assert.equal(p.data.matchCount, 3);
+  assert.deepEqual(p.data.suggestions.map((x) => x.id), ['a', 'b', 'c']);
+  p.use(event({ index: 0 }));
+  p.input(event({ field: 'grams' }, '60'));
+  assert.deepEqual([p.data.carb, p.data.protein, p.data.fat], ['36.75', '', '0']);
+  p.input(event({ field: 'grams' }, '100'));
+  assert.equal(p.data.carb, '61.25');
+  p.input(event({ field: 'carb' }, '42'));
+  p.input(event({ field: 'grams' }, '80'));
+  assert.equal(p.data.carb, '42');
+});
+
+test('连续记餐能跨餐次使用刚记过的食物，模板与历史不会被换算覆盖', () => {
+  const p = instance('meal-edit', { date: day });
+  p.setData({ ...food, grams: '125', protein: '12.5', saveCopy: true });
+  p.save(event({ more: true }));
+  p.selectSlot(event({ slot: '午餐' }));
+  p.use(event({ index: 0 }));
+  p.input(event({ field: 'grams' }, '250'));
+  p.save();
+  const rows = D.day('meals', day);
+  assert.deepEqual(rows.map((x) => x.protein), ['12.5','25']);
+  assert.equal(D.templates('meals')[0].grams, '125');
+  assert.deepEqual(E.diary('meals')[2].slice(3), ['0.2', '25', '0', '250']);
+});
+
+const R = require('../miniprogram/utils/month-report');
+test('月历按周一开始，月末夹取，跨年、闰日与六周月份', () => {
+  assert.equal(R.move('2028-01-31', 1), '2028-02-29');
+  assert.equal(R.move('2026-01-31', 1), '2026-02-28');
+  assert.equal(R.move('2026-12-31', 1), '2027-01-31');
+  assert.equal(R.move('2026-01-01', -1), '2025-12-01');
+  const p = instance('insights');
+  p.refresh('2026-03-31');
+  assert.equal(p.data.cells.length, 42);
+  assert.equal(p.data.cells[6].day, 1);
+  p.pickMonth(event({}, '2028-02'));
+  assert.equal(p.data.date, '2028-02-29');
+  assert.equal(p.data.cells.filter((x) => x.day).length, 29);
+  p.shift(event({ step: -1 }));
+  assert.equal(p.data.date, '2028-01-29');
+});
+
+test('月统计区分计划和训练，计时不计容量，饮食按单项完整日均值', () => {
+  const t = recorded('深蹲', [['22.25','8'],['55','5',false]], '腿部');
+  const timed = recorded('支撑', [['5','30']], '核心','秒');
+  const run = recorded('跑步', [['','4.5']], '有氧','分钟');
+  D.saveDay('training', day, [t, timed, run]);
+  D.saveDay('training','2026-12-03',workout());
+  D.saveDay('training','2026-11-30',[t]);
+  D.saveDay('meals', day, [food, { ...food, protein:'10' }]);
+  D.saveDay('meals','2026-12-31',[{ ...food, protein: '20', carb: '0.3', fat: '5' }]);
+  N.saveGoals({ carb: '1' });
+  const p = instance('insights');
+  p.refresh(day);
+  assert.deepEqual(p.data.training, { days:1, done:3, total:16, volume:178, minutes:5 });
+  assert.equal(p.data.distribution.length, 3);
+  assert.equal(p.data.cells.find((x) => x.id === '2026-12-03').planned, true);
+  assert.equal(p.data.cells.find((x) => x.id === day).trained, true);
+  assert.equal(p.data.cells.find((x) => x.id === day).ate, true);
+  assert.deepEqual(p.data.meals, { days:2, complete:1, foods:3, meals:2 });
+  assert.deepEqual(p.data.averages.map((x) => [x.average,x.known]), [['0.25',2],['20',1],['2.5',2]]);
+  wx.getStorageSync = () => { throw Error('切换统计项不应重新读盘'); };
+  p.selectSection(event({ section:'meals' }));
+  assert.equal(p.data.chart.goalLine, 100);
+  p.selectMetric(event({ index: 1 }));
+  assert.equal(p.data.chart.bars[12].known, false);
+  assert.equal(p.data.chart.peak, 20);
+  p.pick(event({ date: '2026-12-31' }));
+  assert.equal(p.data.food.partial, false);
+});
+
+test('月历和日记双向定位，明细保存后回月历实时刷新，某板块损坏不阻断另一个', () => {
+  wx.switchTab = (o) => o.complete();
+  const meals = instance('meals'); meals.changeDay(day);
+  meals.showMonth();
+  const p = instance('insights'); p.onShow();
+  assert.equal(p.data.section, 'meals');
+  assert.equal(p.data.date, day);
+  p.pick(event({ date: '2026-12-01' }));
+  p.open(event({ kind: 'training' }));
+  const t = instance('training'); t.onShow();
+  assert.equal(t.data.date, '2026-12-01');
+  t.apply(workout()); t.toggleSet(event({ i:0, j:0 }));
+  t.showMonth(); p.onShow();
+  assert.equal(p.data.workout.done, 1);
+  assert.equal(p.data.section,'training');
+  mem.set('daily:meals:2026-12', { [day]: 'broken' });
+  p.onShow();
+  assert.equal(p.data.meals, null);
+  assert.equal(p.data.training.days, 1);
+  wx.switchTab = (o) => { o.fail(); o.complete(); };
+  p.open(event({ kind: 'meals' }));
+  assert.equal(D.takeTarget('meals'), null);
+});
+
+const L = require('../miniprogram/utils/exercise-library');
+const custom = { name: '我的支撑', part: '核心', unit: '秒', count: '2', weight: '2.5', reps: '45' };
+test('动作库别名、组合搜索、加载更多和跨分类多选，复查时只移除指定动作', () => {
+  const p = instance('exercise', { date: day });
+  assert.equal(p.data.matches, 232);
+  assert.ok(p.data.list.length < p.data.matches);
+  const size = p.data.list.length;
+  p.onReachBottom();
+  assert.ok(p.data.list.length > size);
+  p.input(event({ field: 'search' }, 'RDL'));
+  assert.equal(p.data.list[0].name, '罗马尼亚硬拉');
+  p.toggle(event({ index: p.data.list[0].index }));
+  p.choosePart(event({ part: '腿部' }));
+  p.input(event({ field: 'search' }, '腿 倒蹬'));
+  p.toggle(event({ index: p.data.list[0].index }));
+  p.review();
+  assert.deepEqual(p.data.list.map((x) => x.name), ['罗马尼亚硬拉','腿举']);
+  p.toggle(event({ index: p.data.list[0].index }));
+  assert.deepEqual(p.data.list.map((x) => x.name), ['腿举']);
+});
+
+test('自建动作仅存入库即可跨页面复用，验证去重、默认值、编辑和删除的独立性', () => {
+  const p = instance('exercise', { manage: '1' });
+  p.custom(); p.setData(custom); p.saveOnly();
+  assert.equal(p.data.list.length, 1);
+  assert.equal(D.day('training', day).length, 0);
+  assert.ok(L.save({ ...custom, name:' 我的支撑 ' }).error);
+  assert.ok(L.save({ ...custom, name: '平板支撑' }).error);
+  assert.ok(L.save({ ...custom, count:'0' }).error);
+  const q = instance('exercise', { date: day });
+  q.choosePart(event({ part: '自建' }));
+  let result;
+  q.getOpenerEventChannel = () => ({ emit: (_, items) => { result = items; } });
+  q.toggle(event({ index: q.data.list[0].index }));
+  q.submit();
+  assert.equal(result[0].sets.length, 2);
+  assert.equal(result[0].sets[1].reps, '45');
+  D.saveTemplate('training', { name: '计划', items:result });
+  result[0].sets[0].done = true;
+  result[0].sets[0].weight = '12';
+  D.saveDay('training', day, result);
+  const r = instance('exercise', { date: '2026-12-14' });
+  assert.equal(r.data.list.filter((x) => x.name === custom.name).length, 1);
+  assert.ok(r.data.list[0].saved);
+  r.editSaved(event({ index: 0 }));
+  r.input(event({ field:'name' }, '另一支撑'));
+  r.saveOnly();
+  assert.equal(L.read().length, 1);
+  assert.equal(L.read()[0].name, '另一支撑');
+  r.editSaved(event({ index: r.data.list[0].index }));
+  r.removeSaved();
+  assert.deepEqual(L.read(), []);
+  assert.equal(D.templates('training')[0].items[0].name, custom.name);
+  assert.equal(D.day('training', day)[0].sets[0].weight, '12');
+});
+
+test('自建动作新增时不改变已选动作，写入失败后可以原地重试', (t) => {
+  t.mock.method(console, 'error', () => {});
+  const p = instance('exercise',{ date:day });
+  p.toggle(event({ index:0 })); p.custom(); p.setData(custom);
+  const write = wx.setStorageSync;
+  let emitted = 0;
+  p.getOpenerEventChannel = () => ({ emit: (_, items) => {
+    emitted++;
+    assert.deepEqual(items.map((x) => x.name), ['杠铃卧推',custom.name]);
+  } });
+  wx.setStorageSync = () => { throw Error('full'); };
+  p.submit();
+  assert.equal(emitted,0);
+  assert.equal(p.data.name,custom.name);
+  wx.setStorageSync = write; p.submit(); p.submit();
+  assert.equal(emitted,1);
+  assert.equal(L.read().length,1);
+});
+
+test('输入候选按动作、部位和单位匹配，区分上组、历史与未完成计划，迟到失焦不覆盖选择', () => {
+  const old = recorded('推举',[['30','8'],['32','6']]);
+  D.saveDay('training', '2026-11-12', [old]);
+  D.saveDay('training', '2026-12-12', [
+    recorded('推举', [['45','10',false]]), recorded('推举',[['99','11']],'腿部'),
+  ]);
+  const p = instance('training'); p.changeDay(day);
+  p.apply([old]);
+  const ex = p.data.items[0];
+  const field = { i:0, j:1, sid:ex.sets[1].id, field:'weight' };
+  p.onSetFocus(event(field));
+  assert.deepEqual(p.data.assist.options.map((x) => x.value), ['30','32','45']);
+  assert.equal(p.data.assist.options[2].source, '计划');
+  p.onSetInput(event(field,'4'));
+  assert.deepEqual(p.data.assist.options.map((x) => x.value), ['45']);
+  p.chooseOption(event({ ...field, value:'45' }));
+  p.onSetBlur(event(field,'4'));
+  assert.equal(p.data.items[0].sets[1].weight,'45');
+  assert.equal(p.data.items[0].sets[1].reps,'6');
+  assert.equal(D.day('training',day)[0].sets[1].done,false);
+  p.onSetFocus(event(field)); p.removeSet(event(field));
+  p.chooseOption(event({ ...field, value:'32' }));
+  assert.equal(p.data.items[0].sets.length,1);
+  p.changeDay('2026-12-14');
+  assert.equal(p.data.assist,null);
+});
+
+test('带入已完成的最近数据优先于自建默认值，明确零和计时补全不混用', () => {
+  L.save(custom);
+  const t = recorded(custom.name, [['0','30']], custom.part, custom.unit);
+  D.saveDay('training', '2026-12-01', [t]);
+  const p = instance('exercise', { date: day });
+  let added;
+  p.getOpenerEventChannel = () => ({emit: (_, items) => { added = items; }});
+  p.toggle(event({ index: 0 })); p.submit();
+  assert.equal(added[0].sets[0].weight,'0');
+  assert.equal(added[0].sets[0].reps,'30');
+  const routine = instance('routine', { reference:day });
+  routine.commit([T.makeExercise(custom)]);
+  routine.onSetFocus(event({ i:0,j:0,field:'reps' }));
+  assert.equal(routine.data.assist.unit,'秒');
+  assert.equal(routine.data.assist.options[0].value,'30');
+});
+
+test('组间休息按真实时间校正，可延长、跳过、撤销，计划日不启动', (t) => {
+  t.mock.timers.enable({ apis:['Date','setTimeout'], now: new Date(2026,11,14,12).getTime() });
+  const p = instance('training');
+  p.onShow();
+  assert.equal(p.data.restSeconds, 0);
+  wx.showActionSheet = (o) => o.success({ tapIndex:2 });
+  p.configureRest(); p.apply(workout());
+  p.toggleSet(event({ i:0,j:0 }));
+  assert.equal(p.data.restLeft, '1:00');
+  p.addRest(); p.onHide();
+  t.mock.timers.tick(17000);
+  p.onShow();
+  assert.equal(p.data.restLeft,'0:58');
+  p.toggleSet(event({ i:0,j:0 }));
+  assert.equal(p.data.restLeft,'');
+  p.toggleSet(event({ i:0,j:0 }));
+  p.skipRest();
+  assert.equal(p.data.restLeft,'');
+  p.toggleSet(event({ i:0,j:1 }));
+  t.mock.timers.tick(61000);
+  assert.equal(p.data.restLeft,'');
+  assert.equal(toasts.at(-1),'休息结束');
+  p.changeDay(day); p.apply(workout()); p.toggleSet(event({ i:0,j:0 }));
+  assert.equal(p.data.restLeft,'');
+  const again = instance('training'); again.onShow();
+  assert.equal(again.data.restSeconds,60);
+  assert.equal(again.data.restLeft,'');
+});
+
+test('历史摘要减少重复读盘，当日无需重建，跨月补记和删除立即生效', () => {
+  const older = '2026-11-30';
+  const x = recorded('引体向上', [['10','6']], '背部');
+  for (let i = 1; i < 25; i++) {
+    const d = R.move(day, -i);
+    D.saveDay('training', d, [x]);
+    D.saveDay('meals', d, [{ ...food, food: '餐食' + i, id:'m' + i }]);
+  }
+  const read = wx.getStorageSync;
+  let reads = 0;
+  wx.getStorageSync = (k) => { reads++; return read(k); };
+  const open = (name) => { reads = 0; return instance(name, { date:day }); };
+  open('exercise');
+  assert.ok(reads >= 24);
+  open('meal-edit');
+  assert.ok(reads >= 24);
+  D.saveDay('training', day, workout());
+  D.saveDay('meals', day, [food]);
+  open('exercise'); assert.equal(reads,1);
+  const next = open('meal-edit'); assert.equal(reads,2);
+  assert.equal(next.data.suggestions[0].food, food.food);
+  D.saveDay('training',older,[recorded('引体向上', [['20','7']], '背部')]);
+  D.saveDay('meals',older,[{ ...food, food:'旧日补录' }]);
+  assert.ok(open('exercise').data.list[0].detail.includes('20kg'));
+  assert.equal(open('meal-edit').data.suggestions[1].food,'旧日补录');
+  D.saveDay('training',older,[]);
+  D.saveDay('meals',older,[]);
+  assert.ok(open('exercise').data.list[0].detail.includes('10kg'));
+  assert.equal(open('meal-edit').data.suggestions[1].food,'餐食1');
+  D.clearHistoryCache();
+  open('meal-edit'); assert.ok(reads >= 24);
+});
+
+test('本月动作表现合并同日重复动作，不合并单位，最大负重同重比较次数', () => {
+  const d1 = '2026-12-01';
+  const a = recorded('划船', [['32','8'], ['65','4',false]], '背部');
+  const b = recorded('划船', [['32','12']], '背部');
+  const c = recorded('划船', [['30','15']], '背部');
+  const d = recorded('划船', [['10','35'], ['20','25']], '背部','秒');
+  const e = recorded('引体向上', [['','6'],['0','10']], '背部');
+  D.saveDay('training',d1,[a,b]); D.saveDay('training',day,[c,d,e]);
+  const report = R.trainingReport(D.month('training',day));
+  assert.deepEqual(report.exercises.map((x) => x.result), ['32 kg × 12 次','35 秒','10 次']);
+  assert.deepEqual(report.exercises.map((x) => x.days),[2,1,1]);
+  assert.equal(report.exercises[0].date,d1);
+  assert.equal(report.exercises[0].sets,3);
+  assert.equal(report.counts.volume,1090);
+  assert.equal(report.counts.minutes,1);
+});
+
+test('同日重复训练能从之前输入中选择重量，重复点选只改变目标字段', () => {
+  const a = recorded('深蹲', [['25','10']], '腿部');
+  const b = recorded('深蹲', [['','12']], '腿部');
+  const p = instance('training'); p.changeDay(day); p.apply([a,b]);
+  const data = { i:1,j:0,sid:p.data.items[1].sets[0].id,field:'weight' };
+  p.onSetFocus(event(data));
+  assert.deepEqual(p.data.assist.options,[{ value:'25',source:'同日' }]);
+  p.chooseOption(event({ ...data, value:'25' }));
+  p.chooseOption(event({ ...data, value:'25' }));
+  assert.equal(p.data.items[1].sets[0].reps,'12');
+  assert.equal(p.data.items[1].sets[0].weight,'25');
+  assert.equal(p.data.summary.done,0);
+});
+
+test('连续记餐返回高亮最新条目，屏内不滚动，屏外才定位', () => {
+  const p = instance('meals'); p.changeDay(day);
+  let route;
+  wx.navigateTo = (o) => { route = o; o.complete(); };
+  p.edit(event({ index:0 }));
+  const edit = instance('meal-edit',{ date:day });
+  edit.getOpenerEventChannel = () => ({ emit:(type, ...args) => route.events[type](...args) });
+  edit.setData(food); edit.save(event({ more:true }));
+  edit.setData({ ...food, food:'小米粥' }); edit.save();
+  const id = D.day('meals',day)[1].id;
+  const calls = [];
+  wx.pageScrollTo = (o) => calls.push(o.selector);
+  wx.getWindowInfo = () => ({ windowHeight:600 });
+  let rect = { top:450, bottom:510 };
+  wx.createSelectorQuery = () => ({
+    in() { return this; }, select() { return this; }, boundingClientRect(fn) { fn(rect); return this; }, exec() {},
+  });
+  p.onShow();
+  assert.equal(p.data.highlight,id);
+  assert.equal(calls.length,0);
+  rect = { top:570,bottom:650 };
+  p.reveal(id);
+  assert.deepEqual(calls,['#food-'+id]);
+  p.changeDay('2026-12-15');
+  assert.equal(p.data.highlight,'');
+});
+
+test('复查时逐个调整组数，历史多出的组留空，切回筛选不丢失，临时调整不改库或上次记录', () => {
+  const old = recorded('上斜哑铃卧推', [['20','10'], ['25','8']]);
+  D.saveDay('training','2026-12-02',[old]);
+  const p = instance('exercise',{ date:day });
+  p.toggle(event({ index:0 })); p.toggle(event({ index:1 }));
+  p.review();
+  p.adjustCount(event({ row:0,step:1 })); p.adjustCount(event({ row:1,step:-1 }));
+  p.review(); p.review();
+  assert.deepEqual(p.data.list.map((x) => x.count),[3,2]);
+  let result;
+  p.getOpenerEventChannel = () => ({emit: (_,items) => { result = items; }});
+  p.submit();
+  assert.deepEqual(result[0].sets.map((x) => x.weight),['20','25','']);
+  assert.equal(result[1].sets.length,2);
+  assert.deepEqual(D.day('training','2026-12-02'),[old]);
+  assert.deepEqual(L.read(),[]);
+});
+
+test('新增和编辑目标失败保留输入，历史模板和目标与家教清理互相独立', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const p = instance('goals');
+  p.input(event({ key:'protein' }, '100'));
+  const write = wx.setStorageSync;
+  wx.setStorageSync = () => { throw Error('full'); };
+  p.save();
+  assert.equal(p.dirty,true);
+  assert.equal(p.data.form.protein,'100');
+  assert.equal(N.goals().protein,'');
+  wx.setStorageSync = write;
+  p.save(); L.save(custom);
+  await S.clearAll();
+  assert.equal(N.goals().protein,'100');
+  assert.equal(L.read()[0].name,custom.name);
+  assert.equal(E.diary('training').length,1);
+  assert.equal(E.diary('meals').length,1);
+});
+
+test('历史检索覆盖全部分页和被截断的长名称，跨月搜索不改记录', () => {
+  D.saveDay('meals','2025-09-09',[{ ...food, food:'菜'.repeat(120)+'燕麦' }]);
+  for (let i = 1; i <= 31; i++) D.saveDay('meals','2026-01-'+F.pad2(i),[food]);
+  const p = instance('history',{ kind:'meals' });
+  assert.equal(p.data.days.length,30);
+  assert.ok(p.data.hasMore);
+  p.search(event({}, '早餐 燕麦 2025'));
+  assert.equal(p.data.days[0].date, '2025-09-09');
+  assert.equal(p.data.hasMore, false);
+  p.search(event({},'午餐'));
+  assert.equal(p.data.total,0);
+  p.clear(); p.more();
+  assert.equal(p.data.days.length,32);
+  D.saveDay('training',day,[recorded('T 杠划船',[['0','10']], '背部')]);
+  const t = instance('history',{ kind:'training' });
+  t.search(event({}, '背部 t 杠'));
+  assert.equal(t.data.total,1);
+  assert.equal(t.data.days[0].date,day);
+});
+
+test('旧餐食缺少营养字段或某项异常时，按未填处理，不污染热量和月均值', () => {
+  const legacy = { food:'旧记录', slot:'晚餐', carb:'0' };
+  assert.deepEqual(M.normalize(legacy), { ...legacy, protein:'', fat:'' });
+  const info = M.summary([{ ...legacy, fat:'错误' }]);
+  assert.deepEqual(info.values.map((x) => x.value), ['0','—','—']);
+  assert.equal(N.dashboard(info.values,{}).kcal,'');
+  assert.equal(N.energy({ carb:'100000', protein:'0', fat:'0' }), '400000');
+  assert.throws(() => D.savePreferences('training','2026-12',[]));
+  assert.throws(() => D.savePreferences('meals','templates',[]));
 });

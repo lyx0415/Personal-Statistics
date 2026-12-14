@@ -6,7 +6,7 @@
   </view>
   <view class="card" wx:for="{{templates}}" wx:key="id">
     <view class="subhead"><text class="part-tag">{{item.slot}}</text>{{item.name}}</view>
-    <view class="caption">{{item.food}}</view>
+    <view class="caption">{{item.food}}{{item.grams ? " · " + item.grams + " g" : ""}}</view>
     <view class="caption num">{{item.label}}</view>
     <view class="line row-btns">
       <view class="pressable link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit" data-id="{{item.id}}">编辑模板</view>

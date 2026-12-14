@@ -2,3 +2,9 @@
 .carb { background: #3374ea; }
 .fat { background: #f2a035; }
 .protein { background: #0ba17a; }
+.nutri-icon { width: 44rpx; height: 44rpx; margin-right: 10rpx; vertical-align: middle; }
+.nutri-track { height: 12rpx; background: #ecf0f6; overflow: hidden; border-radius: 16rpx; }
+.nutri-fill { height: 100%; border-radius: 16rpx; transition: width .28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .nutri-fill { transition: none; }
+}

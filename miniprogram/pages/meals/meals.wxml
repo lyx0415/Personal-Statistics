@@ -3,16 +3,25 @@
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view class="card nutrition">
     <view class="line">
-      <view class="subhead">全天摄入 <text class="unit">克</text></view>
-      <view class="count">已记 {{mealCount}} 餐 · 本周 {{loggedDays}} 天</view>
+      <view class="subhead">{{date === today ? '今日' : '全天'}}摄入 <text class="unit">克</text></view>
+      <view class="pressable link goal-link" bindtap="goals" hover-class="pressed">{{hasGoals ? '调整目标' : '设置每日目标'}} ›</view>
     </view>
     <view class="trio macros">
-      <view wx:for="{{values}}" wx:key="key">
-        <view class="macro-label"><text class="swatch {{item.key}}"></text>{{item.label}}</view>
+      <view wx:for="{{values}}" wx:key="key" class="macro-tile">
+        <view class="macro-label"><image class="nutri-icon" src="/images/{{item.key}}.svg"/>{{item.label}}</view>
         <view class="macro-value num {{item.value.length > 6 ? 'long-value' : ''}}">{{item.value}}</view>
+        <block wx:if="{{hasGoals}}">
+          <view class="unit num">{{item.target ? '目标 ' + item.target : '未设目标'}}</view>
+          <view class="nutri-track"><view class="nutri-fill {{item.key}}" style="width: {{item.percent}}%"></view></view>
+          <view class="goal-status num {{item.over ? 'over' : ''}}">{{item.status || '—'}}</view>
+        </block>
       </view>
     </view>
-    <view class="caption" wx:if="{{partial}}">部分克数未填，仅合计已填数据</view>
+    <view class="caption" wx:if="{{partial}}">部分克数未填，仅合计已填数据，暂不估算全天能量。</view>
+    <view class="line nutrition-foot">
+      <view class="flexible num">{{kcal ? '约 ' + kcal + (targetKcal ? ' / ' + targetKcal : '') + ' 千卡' : '本周已记 ' + loggedDays + ' 天'}} · {{mealCount}} 餐</view>
+      <view class="pressable link month-link" hover-class="pressed" bindtap="showMonth">月历统计 ›</view>
+    </view>
   </view>
   <view class="section line">
     <view class="heading">餐食记录</view>
@@ -26,9 +35,9 @@
         <view class="add-food">{{group.items.length ? '＋ 添加' : '＋ 记录'}}</view>
       </view>
     </view>
-    <view class="pressable meal-row line" wx:for="{{group.items}}" wx:key="id" data-id="{{item.id}}" data-index="{{group.index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">
+    <view id="food-{{item.id}}" class="pressable meal-row line {{highlight === item.id ? 'just-saved' : ''}}" wx:for="{{group.items}}" wx:key="id" data-id="{{item.id}}" data-index="{{group.index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="edit">
       <view class="flexible">
-        <view class="food">{{item.food}}</view>
+        <view class="food">{{item.food}}<text class="unit" wx:if="{{item.grams}}"> · {{item.grams}} g</text></view>
         <view class="caption num">{{item.detail}}</view>
       </view>
       <view class="chevron">›</view>

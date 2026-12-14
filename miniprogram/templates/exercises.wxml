@@ -5,7 +5,7 @@
       <view wx:if="{{!editPlan}}" class="pressable finish-action {{effect.exercise === ex.id ? 'celebrate' : ''}}" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="finishExercise" aria-label="{{hints[i].complete ? '撤销全部完成' : '完成剩余组'}}">
         {{hints[i].complete ? '✓ 已完成' : '完成动作'}}
       </view>
-      <view class="pressable more" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="exerciseMenu" aria-label="动作选项">•••</view>
+      <view class="pressable more" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="exerciseMenu" aria-label="动作选项"><view class="more-dot"></view></view>
     </view>
     <view class="line memory" wx:if="{{!editPlan && hints[i].label}}">
       <view class="flexible">上次 {{hints[i].label}}</view>
@@ -18,15 +18,24 @@
       <view class="tick-box" wx:if="{{!editPlan}}">完成</view>
       <view class="minus-box"></view>
     </view>
-    <view wx:for="{{ex.sets}}" wx:key="id" wx:for-item="s" wx:for-index="j" class="set-line {{s.done ? 'finished' : ''}}">
+    <block wx:for="{{ex.sets}}" wx:key="id" wx:for-item="s" wx:for-index="j">
+    <view class="set-line {{effect.added === s.id ? 'added-set' : ''}} {{s.done ? 'finished' : ''}}">
       <view class="set-index num">{{j+1}}</view>
-      <view class="set-cell"><input class="set-input num" type="digit" maxlength="8" placeholder="—" value="{{s.weight}}" data-field="weight" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="74" aria-label="第{{j+1}}组重量，千克"/></view>
-      <view class="set-cell"><input class="set-input num" type="{{ex.unit === '分钟' ? 'digit' : 'number'}}" maxlength="8" placeholder="—" value="{{s.reps}}" data-field="reps" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="74" aria-label="第{{j+1}}组，{{ex.unit}}"/></view>
+      <view class="set-cell"><input class="set-input num" type="digit" maxlength="8" placeholder="—" value="{{s.weight}}" data-field="weight" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" bindfocus="onSetFocus" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="100" aria-label="第{{j+1}}组重量，千克"/></view>
+      <view class="set-cell"><input class="set-input num" type="{{ex.unit === '分钟' ? 'digit' : 'number'}}" maxlength="8" placeholder="—" value="{{s.reps}}" data-field="reps" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" bindfocus="onSetFocus" bindinput="onSetInput" bindblur="onSetBlur" cursor-spacing="100" aria-label="第{{j+1}}组，{{ex.unit}}"/></view>
       <view class="pressable tick-box" wx:if="{{!editPlan}}" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="toggleSet" aria-label="{{s.done ? '撤销完成' : '完成此组'}}">
         <view class="tick {{effect.set === s.id ? 'tick-pop' : ''}}">{{s.done ? '✓' : ''}}</view>
       </view>
       <view class="pressable minus-box" data-i="{{i}}" data-j="{{j}}" data-sid="{{s.id}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="removeSet" aria-label="删除本组">−</view>
     </view>
+    <view wx:if="{{assist.sid === s.id}}" class="line suggest-set">
+      <view class="pressable option" wx:for="{{assist.options}}" wx:key="value" data-sid="{{s.id}}" data-field="{{assist.field}}" data-value="{{item.value}}" bindtap="chooseOption" hover-class="pressed">
+        <view class="option-value num">{{item.value}} <text>{{assist.unit}}</text></view>
+        <view class="option-source">{{item.source}}</view>
+      </view>
+      <view class="pressable dismiss" hover-class="pressed" bindtap="hideOptions" aria-label="关闭输入建议">×</view>
+    </view>
+    </block>
     <view class="add-set">
       <view class="pressable" wx:if="{{ex.sets.length > 1}}" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="fillSets">补齐空格</view>
       <view class="pressable" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addSet">＋ 添加一组</view>

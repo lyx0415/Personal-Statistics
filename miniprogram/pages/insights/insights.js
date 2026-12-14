@@ -1,0 +1,84 @@
+const F = require('../../utils/format');
+const D = require('../../utils/diary');
+const M = require('../../utils/meals');
+const N = require('../../utils/nutrition');
+const R = require('../../utils/month-report');
+const { tip } = require('../../utils/local');
+
+const metrics = {
+  training: [{ key: 'done', label: '组数', unit: '组' }, { key: 'volume', label: '容量', unit: 'kg' }],
+  meals: M.macros.map((m) => ({ ...m, unit: 'g' })),
+};
+
+Page({
+  data: {
+    week: ['一', '二', '三', '四', '五', '六', '日'],
+    cells: [], date: '', today: '', section: 'training', metric: 0,
+    training: null, meals: null, distribution: [], averages: [], chart: null,
+  },
+
+  onShow() {
+    const target = D.takeTarget('insights');
+    const date = target ? target.date : (!this.data.date || this.data.date === this.data.today ? F.todayStr() : this.data.date);
+    this.refresh(date, target ? target.section : this.data.section);
+    if (target && wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+
+  refresh(date, section = this.data.section) {
+    if (!D.dateOK(date)) return tip('请选择有效日期');
+    // 某个板块读取失败时，另一个板块仍可使用。失败的一侧不能伪装成空记录。
+    try { this.training = R.trainingReport(D.month('training', date)); }
+    catch (err) { this.training = null; }
+    try { this.meals = R.mealsReport(D.month('meals', date)); }
+    catch (err) { this.meals = null; }
+    try { this.goals = N.goals(); }
+    catch (err) { this.goals = {}; tip('营养目标读取失败'); }
+    const ym = date.slice(0, 7);
+    this.setData({
+      today: F.todayStr(), ym, title: F.fmtMonth(ym),
+      cells: R.cells(date, this.training, this.meals),
+      training: this.training && this.training.counts, meals: this.meals && this.meals.counts,
+      distribution: this.training ? this.training.distribution : [],
+      exercises: this.training ? this.training.exercises.slice(0, 3) : [],
+      exerciseCount: this.training ? this.training.exercises.length : 0,
+      averages: this.meals ? this.meals.averages : [],
+      ...this.selected(date), ...this.chart(section, this.data.section === section ? this.data.metric : 0),
+    });
+  },
+
+  selected(date) {
+    const d = F.parseDateStr(date);
+    const i = d.getDate() - 1;
+    return {
+      date, label: F.fmtDay(d) + ' · ' + F.fmtWeekday(d),
+      workout: this.training && this.training.daily[i], food: this.meals && this.meals.daily[i],
+    };
+  },
+
+  chart(section, metric) {
+    const { key, unit } = metrics[section][metric];
+    return { section, metrics: metrics[section], metric, unit, chart: R.trend(this[section], key, this.goals[key]) };
+  },
+  selectSection(e) {
+    const section = e.currentTarget.dataset.section;
+    if (section !== this.data.section) this.setData(this.chart(section, 0));
+  },
+  selectMetric(e) { this.setData(this.chart(this.data.section, Number(e.currentTarget.dataset.index))); },
+  moreExercises() {
+    const count = this.data.exercises.length + 20;
+    this.setData({ exercises: this.training.exercises.slice(0, count) });
+  },
+  openWorkout(e) { D.switchDay(this, 'training', e.currentTarget.dataset.date); },
+  pick(e) {
+    const date = e.currentTarget.dataset.date;
+    if (date && date.slice(0, 7) === this.data.ym) this.setData(this.selected(date));
+  },
+  pickMonth(e) {
+    const [year, month] = e.detail.value.split('-').map(Number);
+    const d = F.parseDateStr(this.data.date);
+    this.refresh(R.move(this.data.date, (year - d.getFullYear()) * 12 + month - 1 - d.getMonth()));
+  },
+  shift(e) { this.refresh(R.move(this.data.date, Number(e.currentTarget.dataset.step))); },
+  today() { this.refresh(F.todayStr()); },
+  open(e) { D.switchDay(this, e.currentTarget.dataset.kind, this.data.date); },
+});
