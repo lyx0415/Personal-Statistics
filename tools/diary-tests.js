@@ -1024,3 +1024,50 @@ test('旧餐食缺少营养字段或某项异常时，按未填处理，不污�
   assert.throws(() => D.savePreferences('training','2026-12',[]));
   assert.throws(() => D.savePreferences('meals','templates',[]));
 });
+
+test('分享给朋友使用固定入口和封面，不带页面信息；朋友圈只用于五个独立主页面', () => {
+  const app = require('../miniprogram/app.json');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const title = '个人统计助手 · 记训练、饮食和家教课时';
+  const card = { title, path: '/' + app.pages[0], imageUrl: '/images/share-card.jpg' };
+  const timeline = { title, query: 'from=timeline', imageUrl: '/images/share-icon.jpg' };
+  for (const { imageUrl } of [card, timeline]) {
+    const bytes = fs.readFileSync(path.join(__dirname, '../miniprogram', imageUrl));
+    assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    assert.equal(bytes.readUInt16BE(bytes.length - 2), 0xffd9);
+  }
+  for (const route of app.pages) {
+    const page = instance(route.split('/')[1], { date: day, kind: 'meals' });
+    page.options = { id: 'private-id', date: day };
+    page.data.studentName = '私人记录';
+    for (const from of ['button', 'menu']) {
+      assert.deepEqual(page.onShareAppMessage({ from, target: { dataset: page.options } }), card, route);
+    }
+    if (app.tabBar.list.some((t) => t.pagePath === route)) {
+      assert.deepEqual(page.onShareTimeline(), timeline, route);
+    } else assert.equal(page.onShareTimeline, undefined, route);
+  }
+});
+
+test('朋友圈单页模式只展示说明，不访问个人存储；正常进入时恢复业务界面', () => {
+  const { tabBar } = require('../miniprogram/app.json');
+  wx.getEnterOptionsSync = () => ({ scene: 1154 });
+  const reject = () => { throw Error('不应访问个人数据'); };
+  wx.getStorageInfoSync = wx.getStorageSync = wx.setStorageSync = reject;
+  for (const { pagePath } of tabBar.list) {
+    const page = instance(pagePath.split('/')[1]);
+    page.onShow();
+    assert.equal(page.data.sharePreview, true, pagePath);
+  }
+  assert.deepEqual(toasts, []);
+  reset();
+  wx.getLaunchOptionsSync = () => ({ scene: 1154 });
+  const page = instance('training');
+  page.onShow();
+  assert.equal(page.data.sharePreview, true);
+  wx.getEnterOptionsSync = () => ({ scene: 1001 });
+  page.onShow();
+  assert.equal(page.data.sharePreview, false);
+  assert.equal(page.data.date, F.todayStr());
+});

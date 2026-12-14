@@ -1,3 +1,4 @@
+const share = require('../../utils/share');
 const T = require('../../utils/training');
 const D = require('../../utils/diary');
 const editor = require('../../utils/training-editor');
@@ -5,6 +6,8 @@ const Rest = require('../../utils/rest-timer');
 const { tip, failure, openPage } = require('../../utils/local');
 
 Page(Object.assign({}, D.navigation, editor, Rest.actions, {
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   kind: 'training',
   data: {
     editPlan: false, date: '', items: [], hints: [], days: [], summary: T.summary([]),
@@ -13,6 +16,7 @@ Page(Object.assign({}, D.navigation, editor, Rest.actions, {
   },
 
   onShow() {
+    if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.changeDay(D.showDate(this));
     Rest.resume(this);

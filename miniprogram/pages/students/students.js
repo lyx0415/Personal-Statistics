@@ -4,6 +4,7 @@ const store = require('../../utils/store');
 const { failure, guard, openPage } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     items: [],
   },

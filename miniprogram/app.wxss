@@ -143,3 +143,7 @@ page {
   .pressable, .fill, .tick, .set-line { transition: none; }
   .pressed { transform: none; }
 }
+
+.share-preview { color: var(--ink-2); line-height: 1.65; padding: 12rpx 0 40rpx; }
+.share-cover { display: block; margin: 16rpx auto; width: 640rpx; height: 512rpx; border-radius: 32rpx; }
+.share-note { color: var(--ink-3); font-size: 25rpx; margin: 24rpx 40rpx; }

@@ -3,6 +3,7 @@ const N = require('../../utils/nutrition');
 const { tip, failure, warnOnExit } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: { macros: M.macros, form: {}, kcal: '', ready: false },
   onLoad() {
     try {

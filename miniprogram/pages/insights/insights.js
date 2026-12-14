@@ -1,3 +1,4 @@
+const share = require('../../utils/share');
 const F = require('../../utils/format');
 const D = require('../../utils/diary');
 const M = require('../../utils/meals');
@@ -11,6 +12,8 @@ const metrics = {
 };
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     week: ['一', '二', '三', '四', '五', '六', '日'],
     cells: [], date: '', today: '', section: 'training', metric: 0,
@@ -18,6 +21,7 @@ Page({
   },
 
   onShow() {
+    if (share.showPreview(this)) return;
     const target = D.takeTarget('insights');
     const date = target ? target.date : (!this.data.date || this.data.date === this.data.today ? F.todayStr() : this.data.date);
     this.refresh(date, target ? target.section : this.data.section);

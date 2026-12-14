@@ -334,6 +334,19 @@ async function test() {
     await check('三个板块汇总', await state('overview'), { students: 1, sessions: 2, income: '¥350.63', training: 2, meals: 2 });
     await check('移除家教样例入口', await m.evaluate(() => typeof getCurrentPages().slice(-1)[0].loadDemo), 'undefined');
     await shot('我的');
+    // 只读取分享回调结果，绝不选择收件人或实际发送。
+    for (const name of ['profile', 'training', 'meals', 'insights', 'calendar']) {
+      if (name !== 'profile') await tab(name);
+      const payload = await m.evaluate(() => {
+        const page = getCurrentPages().slice(-1)[0];
+        return [page.onShareAppMessage({ from: 'menu' }), page.onShareTimeline()];
+      });
+      const title = '个人统计助手 · 记训练、饮食和家教课时';
+      await check(name + ' 分享不包含当前记录或页面参数', payload, [
+        { title, path: '/pages/training/training', imageUrl: '/images/share-card.jpg' },
+        { title, query: 'from=timeline', imageUrl: '/images/share-icon.jpg' },
+      ]);
+    }
     await check('原始账本仍在', (await read('jiajiao:sessions'))[0].amount, 200);
     if (errors.length) console.error(errors);
     await check('未捕获异常', errors.length, 0);

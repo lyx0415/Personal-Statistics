@@ -5,6 +5,7 @@ const F = require('../../utils/format');
 const { failure } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: { days: [], hasMore: false, training: false, search: '', total: 0 },
 
   onLoad(o) {

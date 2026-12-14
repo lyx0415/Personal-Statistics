@@ -1,5 +1,7 @@
 <import src="../../templates/week.wxml"/>
-<view class="{{inactive ? 'tab-away' : ''}} diary meals">
+<import src="../../templates/share.wxml"/>
+<template wx:if="{{sharePreview}}" is="sharePreview"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary meals">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view class="card nutrition">
     <view class="line">

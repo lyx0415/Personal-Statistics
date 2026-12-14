@@ -1,4 +1,6 @@
-<view class="{{inactive ? 'tab-away' : ''}} page">
+<import src="../../templates/share.wxml"/>
+<template wx:if="{{sharePreview}}" is="sharePreview"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} page">
   <view class="card overview">
     <view class="total">累计记录</view>
     <view class="stats">
@@ -19,6 +21,10 @@
       <view><view class="menu-title">每日营养目标</view><view class="desc">碳水、蛋白质、脂肪</view></view>
       <view class="link">设置 ›</view>
     </view>
+    <button class="menu share-button pressable" open-type="share" hover-class="pressed">
+      <view><view class="menu-title">分享小程序给朋友</view><view class="desc">只分享小程序，不含个人记录</view></view>
+      <view class="link">转发 ›</view>
+    </button>
   </view>
   <view class="title">导出明细</view>
   <view class="card">
@@ -38,5 +44,5 @@
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 2.2.0</view>
+  <view class="version">日常记录 · 2.2.1</view>
 </view>

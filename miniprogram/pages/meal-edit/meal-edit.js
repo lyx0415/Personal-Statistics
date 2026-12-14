@@ -10,6 +10,7 @@ function formOf(row) {
 }
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     slots: M.slots, macros: M.macros, id: '', slot: M.slots[0], food: '',
     carb: '', fat: '', protein: '', date: '', mode: '', templateName: '', grams: '',

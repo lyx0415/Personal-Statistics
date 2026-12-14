@@ -61,7 +61,8 @@ function fixtures() {
   const wide = instance('meals');
   D.saveDay('meals','2026-12-15',[{...breakfast, food:'长名称'.repeat(100), carb:'99999.99'}]);
   wide.changeDay('2026-12-15');
-  return { training:t, meals:m, goals:g, history, 'meal-edit':editor, exercise:library, 'exercise-selected':selected,
+  return { profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
+    training:t, meals:m, goals:g, history, 'meal-edit':editor, exercise:library, 'exercise-selected':selected,
     'training-empty':plain, 'training-rest':rest, 'meal-edit-filled':filled,
     'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
 }
@@ -118,12 +119,12 @@ async function main() {
       const ctx = await browser.newContext({ viewport:{ width,height }, isMobile:true, deviceScaleFactor:2, reducedMotion:'reduce' });
       const page = await ctx.newPage();
       for (const [id, view] of Object.entries(views)) {
-        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest)$/, '');
+        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
         function embed(item) {
           if (item.attr && item.attr.src) {
             const file = item.attr.src;
-            const type = file.endsWith('.svg') ? 'svg+xml' : 'png';
+            const type = file.endsWith('.svg') ? 'svg+xml' : file.endsWith('.jpg') ? 'jpeg' : 'png';
             item.attr.src = 'data:image/' + type + ';base64,' + fs.readFileSync(path.join(root, file)).toString('base64');
           }
           for (const child of item.children || []) embed(child);
@@ -159,6 +160,14 @@ async function main() {
         });
         assert.deepEqual(issue, [], id + ' @ ' + width + ': ' + issue);
         assert.ok((await page.locator('body').innerText()).trim().length > 8, id);
+        if (id === 'profile') {
+          assert.equal(await page.locator('.share-button').count(),1);
+          assert.ok((await page.locator('.share-button').innerText()).includes('不含个人记录'));
+        }
+        if (id === 'training-preview') {
+          assert.equal(await page.locator('.share-cover').count(),1);
+          assert.equal(await page.locator('.training,.set-input,.week').count(),0);
+        }
         if (id === 'training') {
           assert.ok((await page.locator('.suggest-set .option').count()) > 0);
           assert.equal(await page.locator('.more-dot').count(), view.data.items.length);

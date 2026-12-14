@@ -3,6 +3,7 @@ const D = require('../../utils/diary');
 const { failure, openPage, tip } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: { date: '', plans: [], append: false },
 
   onLoad(options) { this.setData({ date: options.date || '', append: options.append === '1' }); },

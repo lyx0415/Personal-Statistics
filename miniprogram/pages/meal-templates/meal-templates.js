@@ -3,6 +3,7 @@ const M = require('../../utils/meals');
 const { failure, openPage } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: { date: '', templates: [] },
   onLoad(o) { this.setData({ date: o.date }); },
   onShow() {

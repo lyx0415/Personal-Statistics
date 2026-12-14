@@ -1,13 +1,17 @@
+const share = require('../../utils/share');
 const D = require('../../utils/diary');
 const N = require('../../utils/nutrition');
 const M = require('../../utils/meals');
 const { failure, openPage, tip, uid } = require('../../utils/local');
 
 Page(Object.assign({}, D.navigation, {
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   kind: 'meals',
   data: { date: '', days: [], groups: [], values: [], loggedDays: 0, partial: false, mealCount: 0 },
 
   onShow() {
+    if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.changeDay(D.showDate(this));
   },

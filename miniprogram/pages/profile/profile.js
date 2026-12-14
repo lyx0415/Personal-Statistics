@@ -1,3 +1,4 @@
+const share = require('../../utils/share');
 const format = require('../../utils/format');
 const store = require('../../utils/store');
 const D = require('../../utils/diary');
@@ -6,6 +7,8 @@ const Export = require('../../utils/export');
 const { guard, tip, failure, openPage } = require('../../utils/local');
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     overview: { students: 0, sessions: 0, income: '¥0', training: 0, meals: 0 },
     exports: [
@@ -16,6 +19,7 @@ Page({
   },
 
   onShow() {
+    if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.refresh().catch(failure);
   },

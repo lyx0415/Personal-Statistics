@@ -18,3 +18,10 @@
 .notice { padding: 22rpx 0; margin: 0; }
 .version { text-align: center; margin-top: 36rpx; }
 .danger { color: var(--danger); }
+
+button.share-button {
+  display: flex; width: 100%; margin: 0; padding: 24rpx 0;
+  text-align: left; line-height: 1.4; font-weight: 400;
+  color: inherit; background: transparent; border-radius: 0;
+}
+button.share-button::after { border: none; }

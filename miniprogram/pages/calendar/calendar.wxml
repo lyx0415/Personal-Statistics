@@ -1,4 +1,6 @@
-<view class="{{inactive ? 'tab-away' : ''}} page">
+<import src="../../templates/share.wxml"/>
+<template wx:if="{{sharePreview}}" is="sharePreview"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} page">
   <view class="hero card">
     <view class="hero-top">
       <view>

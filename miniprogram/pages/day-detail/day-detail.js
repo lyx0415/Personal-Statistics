@@ -5,6 +5,7 @@ const { failure, guard, tip, openPage } = require('../../utils/local');
 const { dateOK } = require('../../utils/diary');
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     date: '',
     dayTitle: '',

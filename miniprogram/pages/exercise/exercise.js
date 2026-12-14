@@ -8,6 +8,7 @@ const batch = 28;
 const initial = { name: '', part: '胸部', unit: '次', count: '1', weight: '', reps: '', libraryId: '', retry: false };
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     ...initial, parts: T.parts, units: T.units, filters: ['全部', '最近', '自建', ...T.parts],
     filter: '全部', search: '', editing: false, selected: [], list: [], matches: 0,

@@ -1,3 +1,4 @@
+const share = require('../../utils/share');
 // pages/calendar/calendar.js 家教账本：月历 + 本月概览 + 今日课程提醒
 const format = require('../../utils/format');
 const store = require('../../utils/store');
@@ -9,6 +10,8 @@ function compact(v) {
 }
 
 Page({
+  onShareAppMessage: share.onShareAppMessage,
+  onShareTimeline: share.onShareTimeline,
   data: {
     weekdays: ['日', '一', '二', '三', '四', '五', '六'],
     year: 0,
@@ -31,6 +34,7 @@ Page({
   },
 
   onShow() {
+    if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.refresh().catch(failure);
   },

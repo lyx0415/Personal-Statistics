@@ -1,6 +1,8 @@
 <import src="../../templates/week.wxml"/>
 <import src="../../templates/exercises.wxml"/>
-<view class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}}">
+<import src="../../templates/share.wxml"/>
+<template wx:if="{{sharePreview}}" is="sharePreview"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}}">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view wx:if="{{!items.length}}" class="card train-summary week-overview line">
     <view>

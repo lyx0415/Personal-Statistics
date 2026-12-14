@@ -1,4 +1,6 @@
-<view class="diary insights">
+<import src="../../templates/share.wxml"/>
+<template wx:if="{{sharePreview}}" is="sharePreview"/>
+<view wx:else class="diary insights">
   <view class="month-panel">
     <view class="line month-top">
       <picker mode="date" fields="month" value="{{ym}}" bindchange="pickMonth">

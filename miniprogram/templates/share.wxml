@@ -1,0 +1,18 @@
+<template name="sharePreview">
+  <view class="share-preview">
+    <image class="share-cover" src="/images/share-card.jpg" mode="aspectFit" alt="个人统计助手"/>
+    <view class="card">
+      <view class="card-title">训练日志</view>
+      选好动作和组数，逐组记录重量、次数或时长。下次训练可沿用上次完成的数值。
+    </view>
+    <view class="card">
+      <view class="card-title">饮食日记</view>
+      按餐记录食物和营养素，复用常吃的餐食，在月历查看每天的摄入和训练情况。
+    </view>
+    <view class="card">
+      <view class="card-title">家教账本</view>
+      按学生登记课时和费率，按周或按月汇总收入。
+    </view>
+    <view class="share-note">记录只保存在各自的设备上，分享不包含个人数据。</view>
+  </view>
+</template>

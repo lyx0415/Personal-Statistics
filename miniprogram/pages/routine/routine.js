@@ -5,6 +5,7 @@ const editor = require('../../utils/training-editor');
 const { tip, failure, warnOnExit } = require('../../utils/local');
 
 Page(Object.assign({}, editor, {
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: { editPlan: true, id: '', name: '', items: [], summary: T.summary([]), hints: [], effect: null, ready: false },
 
   onLoad(options) {

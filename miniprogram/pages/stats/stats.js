@@ -17,6 +17,7 @@ function compact(v) {
 }
 
 Page({
+  onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     ranges: [
       { key: '7d', label: '近7天' },
