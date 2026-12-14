@@ -1,7 +1,7 @@
 <template name="cards">
   <view id="movement-{{ex.id}}" class="card exercise {{!editPlan && hints[i].complete ? 'ex-complete' : ''}}" wx:for="{{items}}" wx:key="id" wx:for-item="ex" wx:for-index="i">
     <view class="line">
-      <view class="ex-title"><text class="part-tag">{{ex.part}}</text>{{ex.name}}</view>
+      <view class="ex-title" bindtap="progress" data-i="{{i}}"><text class="part-tag">{{ex.part}}</text>{{ex.name}}<text class="view-progress" wx:if="{{!editPlan}}"> ↗</text></view>
       <view wx:if="{{!editPlan}}" class="pressable finish-action {{effect.exercise === ex.id ? 'celebrate' : ''}}" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="finishExercise" aria-label="{{hints[i].complete ? '撤销全部完成' : '完成剩余组'}}">
         {{hints[i].complete ? '✓ 已完成' : '完成动作'}}
       </view>

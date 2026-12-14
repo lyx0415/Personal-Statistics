@@ -15,7 +15,9 @@
     "pages/meal-edit/meal-edit",
     "pages/meal-templates/meal-templates",
     "pages/history/history",
-    "pages/goals/goals"
+    "pages/goals/goals",
+    "pages/progress/progress",
+    "pages/restore/restore"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",

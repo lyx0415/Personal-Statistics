@@ -30,6 +30,7 @@ function reset() {
   global.wx = {
     getStorageSync: (k) => structuredClone(mem.get(k)),
     setStorageSync: (k, v) => mem.set(k, structuredClone(v)),
+    removeStorageSync: (k) => mem.delete(k),
     getStorageInfoSync: () => ({ keys: [...mem.keys()] }),
     showToast: (o) => toasts.push(o.title),
     showModal: (o) => { o.success({ confirm: true }); if (o.complete) o.complete(); },

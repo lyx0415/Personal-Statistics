@@ -2,12 +2,38 @@
 const F = require('./format');
 const M = require('./meals');
 const T = require('./training');
+const N = require('./nutrition');
 
 function move(date, offset) {
   const d = F.parseDateStr(date);
   const last = new Date(d.getFullYear(), d.getMonth() + offset + 1, 0);
   last.setDate(Math.min(last.getDate(), d.getDate()));
   return F.toDateStr(last);
+}
+
+const badges = {
+  胸部:['胸','chest'], 肩部:['肩','shoulder'], 背部:['背','back'], 腿部:['腿','leg'],
+  臀部:['臀','hip'], 核心:['核','core'], 手臂:['臂','arm'], 全身:['全','all'],
+  有氧:['氧','aerobic'], 拉伸:['伸','stretch'], 其他:['练','other'],
+};
+
+const primary = new Set(['胸部', '肩部', '背部', '腿部']);
+
+function bodyTags(counts) {
+  return Array.from(counts, ([part, sets]) => {
+    const [label, tone] = badges[part] || badges.其他;
+    return { part, label, tone, sets };
+  }).sort((a, b) => b.sets - a.sets || Number(primary.has(b.part)) - Number(primary.has(a.part)));
+}
+
+// 按日期保存当日最大负重，月内的变化与趋势页「最高重量」使用相同口径。
+function weightChange(weights) {
+  if (weights.size < 2) return null;
+  const values = Array.from(weights.values());
+  if (!values.some((w) => w > 0)) return null;
+  const first = values[0], last = values[values.length - 1];
+  const delta = Math.round((last - first) * 100) / 100;
+  return { first, last, delta, label:delta ? (delta > 0 ? '+' : '') + delta + ' kg' : '持平' };
 }
 
 function trainingReport(days) {
@@ -17,6 +43,7 @@ function trainingReport(days) {
   let volume = 0, seconds = 0;
   const daily = days.map(({ date, items }) => {
     const info = T.summary(items);
+    const byPart = new Map();
     counts.total += info.total;
     counts.done += info.done;
     if (info.done) counts.days++;
@@ -25,10 +52,11 @@ function trainingReport(days) {
       const key = T.keyOf(item);
       for (const set of item.sets) {
         if (!set.done) continue;
+        byPart.set(item.part, (byPart.get(item.part) || 0) + 1);
         parts.set(item.part, (parts.get(item.part) || 0) + 1);
         let movement = movements.get(key);
         if (!movement) {
-          movement = { id: movements.size, name: item.name, part: item.part, unit: item.unit, sets: 0, days: 0 };
+          movement = { id: movements.size, name: item.name, part: item.part, unit: item.unit, sets: 0, days: 0, weights: new Map() };
           movements.set(key, movement);
         }
         if (movement.latest !== date) movement.days++;
@@ -37,6 +65,9 @@ function trainingReport(days) {
         // 负重动作看单组最大重量，同重看次数；徒手和计时动作按单组次数或时长。
         const weight = item.unit === '次' ? Number(set.weight) : 0;
         const reps = Number(set.reps);
+        if (set.weight !== '' && set.weight != null) {
+          movement.weights.set(date, Math.max(movement.weights.get(date) || 0, Number(set.weight)));
+        }
         if (!movement.best || weight > movement.best.weight ||
             (weight === movement.best.weight && reps >= movement.best.reps)) {
           movement.best = { weight, reps, date };
@@ -46,17 +77,17 @@ function trainingReport(days) {
       }
     }
     return {
-      date, done: info.done, total: info.total, volume: info.volume,
+      date, tags:bodyTags(byPart), done: info.done, total: info.total, volume: info.volume,
       names: items.map((x) => x.name).join('、').slice(0, 120),
     };
   });
   counts.volume = volume / 100;
   counts.minutes = Math.round(seconds * 100 / 60) / 100;
   const distribution = Array.from(parts, ([name, value]) => ({
-    name, value, percent: Math.round(value / counts.done * 1000) / 10,
+    name, value, tone:(badges[name] || badges.其他)[1], percent: Math.round(value / counts.done * 1000) / 10,
   })).sort((a, b) => b.value - a.value);
-  const exercises = Array.from(movements.values(), ({ id, name, part, unit, sets, days, best }) => ({
-    id, name, part, sets, days, date: best.date,
+  const exercises = Array.from(movements.values(), ({ id, name, part, unit, sets, days, best, weights }) => ({
+    id, name, part, unit, sets, days, date: best.date, change: weightChange(weights),
     result: best.weight ? best.weight + ' kg' + (best.reps ? ' × ' + best.reps + ' 次' : '') :
       best.reps ? best.reps + ' ' + unit : '仅记组数',
   })).sort((a, b) => b.sets - a.sets || b.days - a.days);
@@ -65,6 +96,7 @@ function trainingReport(days) {
 
 function mealsReport(days) {
   const counts = { days: 0, meals: 0, complete: 0, foods: 0 };
+  let totalKcal = 0;
   const sums = M.macros.map((m) => ({ ...m, known: 0, sum: 0 }));
   const daily = days.map(({ date, items }) => {
     const info = M.summary(items);
@@ -83,15 +115,21 @@ function mealsReport(days) {
         values[m.key] = Number(m.value);
       }
     });
+    const kcal = N.energy(values);
+    if (kcal !== '') {
+      values.kcal = Number(kcal);
+      totalKcal += values.kcal;
+    }
     return {
       date, meals: info.mealCount, values, partial: info.partial,
-      detail: items.length ? M.describe(items) : '',
+      macros: info.values, kcal,
     };
   });
   const averages = sums.map(({ key, label, sum, known }) => ({
     key, label, known, average: known ? String(Math.round(sum / known) / 100) : '—',
   }));
-  return { counts, averages, daily };
+  const averageKcal = counts.complete ? String(Math.round(totalKcal / counts.complete)) : '';
+  return { counts, averages, daily, averageKcal };
 }
 
 function cells(date, training, meals) {
@@ -106,7 +144,8 @@ function cells(date, training, meals) {
     const m = meals && meals.daily[day - 1];
     const id = date.slice(0, 8) + F.pad2(day);
     return {
-      day, id, trained: !!(t && t.done), planned: !!(t && t.total && !t.done), ate: !!(m && m.meals),
+      day, id, tags:t ? t.tags.slice(0, 2) : [], extra:!!(t && t.tags.length > 2),
+      body:t ? t.tags.map((x) => x.part).join('、') : '', trained: !!(t && t.done), planned: !!(t && t.total && !t.done), ate: !!(m && m.meals),
     };
   });
 }
@@ -125,7 +164,7 @@ function trend(report, key, goal) {
   return {
     peak, goal: goal || '', goalLine: goal ? Number(goal) / max * 100 : 0,
     bars: series.map((value, i) => ({
-      date: report.daily[i].date, known: value !== null, height: value / max * 100,
+      date: report.daily[i].date, value, known: value !== null, height: value / max * 100,
     })),
   };
 }

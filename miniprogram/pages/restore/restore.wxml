@@ -1,0 +1,51 @@
+<view class="diary restore">
+  <block wx:if="{{!summaries.length}}">
+    <view class="card">
+      <view class="heading">导入记录</view>
+      <view class="hint">训练、饮食和家教，每类可选一份 CSV。先预览，确认后才写入本机。</view>
+      <block wx:if="{{pasting}}">
+        <textarea class="paste" maxlength="-1" placeholder="在此粘贴一份 CSV，包含第一行表头" bindinput="input" cursor-spacing="96"/>
+        <view class="btn-primary pressable" bindtap="inspect" hover-class="pressed">预览内容</view>
+        <view class="bottom-action" bindtap="reset">返回选择文件</view>
+      </block>
+      <block wx:else>
+        <view class="btn-primary pressable choose" bindtap="choose" hover-class="pressed">{{busy ? '正在读取…' : '从微信聊天选择 CSV'}}</view>
+        <view wx:if="{{!busy}}" class="bottom-action" bindtap="paste">粘贴 CSV 内容</view>
+      </block>
+      <view wx:if="{{error}}" class="problem">{{error}}</view>
+    </view>
+    <view class="card">
+      <view class="subhead">换机恢复</view>
+      <view class="hint">在旧手机的「我的」分别导出明细，发给自己的文件传输助手。新手机打开这里，选择原文件。</view>
+      <view class="hint">支持 2.0 起的原始 CSV，合计最多 6 MB，每份最多 4 万行。请妥善保管含个人信息的文件。</view>
+      <view class="hint">仅恢复明细和有课时的学生基本信息。模板、动作库、营养目标及学生地址等不会随文件导入。</view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="card overview">
+      <view class="subhead">{{done ? '已导入本机' : '导入预览'}}</view>
+      <view class="num big">{{added}}<text> 条{{done ? '新增记录' : '可新增'}}</text></view>
+      <view class="note">{{skipped}} 条重复 · {{conflicts}} 条冲突 · 保留本机记录</view>
+    </view>
+    <view class="card" wx:for="{{summaries}}" wx:key="kind">
+      <view class="line">
+        <view class="subhead">{{item.name}}</view>
+        <view class="result num">＋{{item.added}} {{item.unit}}</view>
+      </view>
+      <view class="hint num">{{item.first}}{{item.first === item.last ? '' : ' 至 ' + item.last}}</view>
+      <view class="hint" wx:if="{{item.sets}}">含 {{item.sets}} 组，保留完成状态</view>
+      <view class="hint" wx:if="{{item.students}}">新增 {{item.students}} 位学生，仅恢复课时中的基本信息</view>
+      <view class="hint" wx:if="{{item.legacy}}">旧文件按内容和出现次数去重，修改过的记录可能重复。</view>
+      <view class="hint" wx:if="{{item.skipped || item.conflicts}}">跳过 {{item.skipped}} 条重复、{{item.conflicts}} 条编号相同但内容不同的记录</view>
+    </view>
+    <view class="outside" wx:if="{{!done}}">
+      <view class="btn-primary pressable confirm" hover-class="pressed" wx:if="{{added}}" bindtap="confirm">导入 {{added}} 条记录</view>
+      <view class="hint center" wx:else>没有可新增的记录，本机数据未变。</view>
+      <view class="bottom-action" bindtap="reset">取消并重新选择</view>
+    </view>
+    <view class="outside" wx:else>
+      <view class="btn-primary pressable" hover-class="pressed" bindtap="finish">完成</view>
+      <view class="bottom-action" bindtap="reset">继续导入</view>
+    </view>
+  </block>
+</view>

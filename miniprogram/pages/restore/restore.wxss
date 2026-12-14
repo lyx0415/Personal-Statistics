@@ -1,0 +1,12 @@
+@import "../../styles/diary.wxss";
+.overview { background: linear-gradient(120deg,#153780,#215cda); color: white; }
+.hint, .note, .problem { margin-top: 14rpx; color: var(--ink-2); font-size: 27rpx; line-height: 1.65; }
+.note { color: #eaf1ff; }
+.problem { color: #9b3a10; background: #fff4e6; border-radius: 16rpx; padding: 22rpx; }
+.paste { margin-top: 26rpx; padding: 18rpx; width: 100%; height: 310rpx; box-sizing: border-box; background: #f3f6fb; border-radius: 16rpx; font-size: 25rpx; }
+.big { margin-top: 14rpx; font-size: 56rpx; font-weight: 700; }
+.big text { font-size: 27rpx; font-weight: 500; }
+.result { font-size: 30rpx; color: #047a58; font-weight: 650; }
+.btn-primary { margin-top: 28rpx; }
+.bottom-action { padding: 28rpx 0 12rpx; }
+.center { text-align: center; }

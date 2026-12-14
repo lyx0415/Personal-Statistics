@@ -6,7 +6,7 @@ const path = require('node:path');
 const { prefix } = require('./stage-wechat');
 const F = require('../miniprogram/utils/format');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const out = path.resolve(__dirname, '../docs/模拟器验收-2.2');
+const out = path.resolve(__dirname, '../docs/模拟器验收-2.3');
 fs.mkdirSync(out, { recursive: true });
 
 async function test() {
@@ -252,6 +252,9 @@ async function test() {
     await check('历史定位且另一日修改不影响原日', (await state('summary')).volume, 780);
     await act('goToday');
     await check('回到今天保留打勾', (await state('summary')).done, 2);
+    await act('progress', { i:2 }); await ready('progress');
+    await check('点训练动作进入对应计时趋势', [await state('name'),await state('suffix'),(await state('current')).value], ['支撑练习','秒',45]);
+    await back('training');
     await tab('meals');
     await check('默认早中晚和加餐', (await state('groups')).length, 4);
     await act('templates'); await ready('meal-templates');
@@ -307,33 +310,150 @@ async function test() {
     await input('food', '牛奶'); await input('protein', '8');
     await act('save'); await ready('meals');
     await check('连续记餐每条只记一次', (await state('groups'))[2].items.length, 2);
+    await act('edit', { index:1 }); await ready('meal-edit');
+    await act('shelf',{id:'previous'});
+    await check('前一天同餐含今天复用过的记录', (await state('suggestions')).length, 2);
+    await act('shelf',{id:'frequent'});
+    await check('常吃按餐次统计', (await state('suggestions')).map((x) => x.frequency), [2,2]);
+    await shot('常吃');
+    await back('meals');
     await act('goToday');
     await check('复用不修改原日饮食', (await state('values')).map((v) => v.value), ['121.3','54.5','27.8']);
     await act('goals'); await ready('goals');
     for (const [key,value] of [['carb','200'],['protein','100'],['fat','60']]) await act('input',{key},value);
     await act('save'); await ready('meals');
     await check('三项目标热量', await state('targetKcal'), '1740');
-    await check('蛋白质余量', (await state('values'))[1].status, '还差 45.5 g');
+    const protein = (await state('values'))[1];
+    await check('摄入和目标保留，未达目标时不显示差额', [protein.value,protein.target,protein.status],['54.5','100','']);
     await act('edit', { index: 3 }); await ready('meal-edit');
     await input('food','水果');
     await check('跨餐次补全匹配', (await state('suggestions'))[0].food, '水果');
     await act('use', { index:0 });
     await check('补全数值保留当前餐次', [await state('slot'),await state('protein')], ['加餐','0.5']);
     await act('save'); await ready('meals');
+    await m.evaluate(() => {
+      wx.pageScrollTo({scrollTop:0,duration:0});
+      const page = getCurrentPages().slice(-1)[0];
+      const q = wx.createSelectorQuery().in(page);
+      getApp().goalLayout = null;
+      q.selectAll('.goal-target').boundingClientRect();
+      q.selectAll('.nutri-fill').boundingClientRect();
+      q.selectAll('.goal-status').boundingClientRect();
+      q.exec(([targets,bars,statuses]) => { getApp().goalLayout = [targets.length,bars.length,statuses.length]; });
+    });
+    await until(() => m.evaluate(() => !!getApp().goalLayout),'读取目标布局');
+    await check('三项目标和进度条可见，差额行已移除',await m.evaluate(() => getApp().goalLayout),[3,3,0]);
+    await shot('每日目标');
     await act('showMonth'); await ready('insights');
     await check('饮食跳月历', await state('section'),'meals');
     await check('月历日期定位', await state('date'),today);
     await check('当天饮食汇总', (await state('food')).meals,3);
     await check('当天训练汇总', (await state('workout')).done,2);
+    await act('selectMetric',{index:3});
+    await check('月历热量目标与日期摄入', [(await state('chart')).goal, (await state('chart')).bars[await state('dayIndex')].value], ['1740',996]);
     await shot('月历饮食');
     await act('selectSection',{ section:'training' });
     await shot('月历训练');
+    await check('月历混合训练显示两个部位', (await state('cells')).find((x) => x.id === today).tags.map((x) => x.label).sort(),['核','胸']);
+    await act('progress',{part:'胸部'}); await ready('progress');
+    await check('胸部汇总不混合比较动作重量', [await state('group'),await state('metricKey')],[true,'volume']);
+    await act('metric',{key:'totalReps'});
+    await check('胸部按天统计总次数', (await state('current')).value, 10);
+    await back('insights');
+    const movement = (await state('exercises')).findIndex((x) => x.name === '杠铃卧推');
+    if (today.slice(0,7) === before.slice(0,7)) {
+      await check('月内变化与跨月曲线同口径', (await state('exercises'))[movement].change.delta,2.5);
+    }
+    await act('progress',{index:movement}); await ready('progress');
+    const graph = await state('chart');
+    await check('卧推按训练日比较最高重量', [graph.count,graph.first.value,graph.last.value,graph.delta],[2,32.5,35,2.5]);
+    await shot('动作趋势');
+    await m.evaluate(() => {
+      const p = getCurrentPages().slice(-1)[0];
+      const q = wx.createSelectorQuery().in(p);
+      q.select('.plot').boundingClientRect();
+      q.select('.stroke').boundingClientRect();
+      q.exec(([box, line]) => {
+        getApp().lineWidth = line && line.width;
+        p.inspect({detail:{x:box.left}});
+      });
+    });
+    await until(async () => (await state('current')).date === before,'点选前次重量');
+    await check('趋势连线可见', await m.evaluate(() => getApp().lineWidth > 100), true);
+    await act('metric',{key:'volume'});
+    await check('切换到容量趋势', (await state('chart')).delta, -430);
+    await act('period',{index:3});
+    await check('全部历史范围', await state('start'), before);
+    await back('insights');
     await act('open',{ kind:'training' }); await ready('training');
     await check('月历回到训练', await state('date'),today);
+    await act('progress',{i:0}); await ready('progress');
+    await act('openDay',{date:before}); await ready('training');
+    await check('趋势明细跳回相应训练日', await state('date'),before);
+    await act('goToday');
     await tab('profile');
     await check('三个板块汇总', await state('overview'), { students: 1, sessions: 2, income: '¥350.63', training: 2, meals: 2 });
     await check('移除家教样例入口', await m.evaluate(() => typeof getCurrentPages().slice(-1)[0].loadDemo), 'undefined');
     await shot('我的');
+    await act('restore'); await ready('restore');
+    const { headers, csv } = require('../miniprogram/utils/export');
+    const samples = [
+      csv([headers.training,
+        ['2020-01-01','腿部','深蹲',1,'40','8','次','是','id_test1'],
+        ['2020-01-01','腿部','深蹲',2,'45','4','次','是','id_test1'],
+        ['2020-01-01','腿部','深蹲',3,'42.5','12','次','是','id_test1'],
+        ['2020-01-01','腿部','深蹲',4,'55','1','次','否','id_test1'],
+      ]),
+      csv([headers.meals,['2020-01-01','早餐','燕麦,牛奶','40','12','6','250','id_test2']]),
+      csv([headers.tutoring,['2020-01-01','学生 A','数学','上午','09:00','10:00','1','100','100','备注','id_test3','id_qa001']]),
+    ];
+    const tempFiles = await m.evaluate((p, rows) => {
+      if (getApp().globalData.qaPrefix !== p) throw Error('非隔离目录');
+      const fs = wx.getFileSystemManager();
+      return rows.map((text, i) => {
+        const name = 'qa-v23-' + Date.now() + '-' + i + '.csv';
+        const path = wx.env.USER_DATA_PATH + '/' + name;
+        fs.writeFileSync(path, text, 'utf8');
+        return { path, name, size:text.length * 3, type:'file' };
+      });
+    },prefix,samples);
+    try {
+      await m.mockWxMethod('chooseMessageFile', { tempFiles });
+      await act('choose');
+      await until(async () => !await state('busy'),'读取沙箱 CSV');
+      await check('三文件预览', [await state('added'),await state('error')],[3,'']);
+      await shot('导入预览');
+      await m.mockWxMethod('showModal',{confirm:false,cancel:true});
+      await act('confirm');
+      await check('取消导入不写入', (await read('jiajiao:sessions')).length, 2);
+      await m.mockWxMethod('showModal',{confirm:true,cancel:false});
+      await act('confirm');
+      await check('导入三类记录完成', [await state('done'),await state('error')],[true,'']);
+      await check('课时关联原有学生', (await read('jiajiao:students')).length, 1);
+      await check('课时金额保留', (await read('jiajiao:sessions'))[2].amount,100);
+      await check('训练组状态保留', (await read('daily:training:2020-01'))['2020-01-01'][0].sets[0].done,true);
+      await check('含逗号食物名保留', (await read('daily:meals:2020-01'))['2020-01-01'][0].food,'燕麦,牛奶');
+      await act('reset');
+      await act('paste');
+      await act('input',{},samples[1]);
+      await act('inspect');
+      await check('粘贴后识别重复文件', [await state('added'),await state('skipped')],[0,1]);
+    } finally {
+      await m.restoreWxMethod('showModal');
+      await m.restoreWxMethod('chooseMessageFile');
+      await m.evaluate((files) => {
+        const fs = wx.getFileSystemManager();
+        files.forEach((file) => fs.unlinkSync(file.path));
+      },tempFiles);
+    }
+    await back('profile');
+    await check('返回后刷新本机汇总', await state('overview'), { students:1, sessions:3, income:'¥450.63', training:3, meals:3 });
+    await tab('training');
+    await act('pickDay', { date:'2020-01-01' });
+    await check('CSV 恢复训练组次顺序', (await state('items'))[0].sets.map((x) => x.weight),['40','45','42.5','55']);
+    await act('progress',{i:0}); await ready('progress');
+    await check('40、45、42.5 取最重的 45，忽略未完成的 55', [(await state('current')).value,(await state('current')).detail],[45,'4 次 · 3 组']);
+    await tab('profile');
     // 只读取分享回调结果，绝不选择收件人或实际发送。
     for (const name of ['profile', 'training', 'meals', 'insights', 'calendar']) {
       if (name !== 'profile') await tab(name);

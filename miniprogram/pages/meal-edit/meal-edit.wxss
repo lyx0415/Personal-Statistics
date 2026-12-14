@@ -10,9 +10,15 @@
 .result-list { max-height: 254rpx; }
 .result-list.expanded { height: 420rpx; max-height: 38vh; }
 .suggest-row { padding: 13rpx 0; border-top: 1rpx solid #dbe6f8; }
-.suggest-name { font-weight: 600; }
+.suggest-name { font-weight: 650; }
 .source, .portion { margin-left: 10rpx; font-size: 22rpx; color: var(--brand); }
-.suggest-detail { font-size: 24rpx; color: var(--ink-2); margin-top: 6rpx; }
+.suggest-detail { font-size: 25rpx; color: #344869; font-weight: 550; margin-top: 6rpx; }
+.suggest-filters { display: flex; gap: 6rpx; }
+.suggest-filters > view { padding: 16rpx 12rpx; color: var(--ink-2); font-size: 25rpx; }
+.suggest-filters .chosen { color: var(--brand); font-weight: 700; border-bottom: 4rpx solid var(--brand); }
+.field-label { font-weight: 600; color: var(--ink-1); }
+.field-input.num, .food-input { font-size: 31rpx; font-weight: 600; }
+.entry-kcal { font-size: 30rpx; font-weight: 650; color: var(--brand); }
 .portion-row { margin-top: 22rpx; }
 .portion-row .field-input { width: 192rpx; height: 76rpx; text-align: center; }
 .portion-row .field-label { margin-bottom: 0; }

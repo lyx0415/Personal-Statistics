@@ -1,0 +1,93 @@
+<view class="diary progress">
+  <view class="card" wx:if="{{error}}">训练记录读取失败，请检查本机数据后重试。</view>
+  <view class="card empty-progress" wx:elif="{{loaded && !name}}">
+    <view class="heading">还没有完成的训练</view>
+    <view class="caption">截至 {{end}}。完成一组并勾选，就能在这里查看。</view>
+    <view class="link" data-date="{{end}}" bindtap="openDay">去记训练 ›</view>
+  </view>
+  <block wx:elif="{{name}}">
+    <view class="card selector">
+      <view class="line pressable" hover-class="pressed" bindtap="toggle">
+        <view class="flexible">
+          <view class="heading">{{name}}</view>
+          <view wx:if="{{!unmatched}}" class="subtitle">{{group ? '部位汇总' : part + (unit === '次' ? '' : ' · ' + unit)}}　练过 {{count}} 天</view>
+        </view>
+        <view class="link select-link">{{choosing ? '收起 ⌃' : '切换动作 ▾'}}</view>
+      </view>
+      <view class="caption" wx:if="{{unmatched}}">还没完成这个动作。勾选训练组后再来看，或切换动作。</view>
+      <block wx:if="{{choosing}}">
+        <input class="field-input spaced" value="{{search}}" placeholder="搜索动作或部位" maxlength="40" bindinput="search" confirm-type="search"/>
+        <view class="pills" wx:if="{{!search}}">
+          <view wx:for="{{groups}}" wx:key="index" data-index="{{item.index}}" bindtap="select" class="pill {{item.index === indexSelected ? 'active' : ''}}">{{item.part}}汇总</view>
+        </view>
+        <scroll-view scroll-y class="choices">
+          <view class="line choose-row pressable" hover-class="pressed" wx:for="{{list}}" wx:key="index" data-index="{{item.index}}" bindtap="select">
+            <view class="flexible">{{item.name}} <text class="unit">{{item.part}}{{item.unit === '次' ? '' : ' · ' + item.unit}}</text></view>
+            <view class="link">{{item.count}} 天 ›</view>
+          </view>
+          <view class="bottom-action" wx:if="{{total > list.length}}" bindtap="moreChoices">更多动作</view>
+          <view class="caption" wx:if="{{!total}}">没有匹配的已练动作</view>
+        </scroll-view>
+      </block>
+    </view>
+    <block wx:if="{{!choosing && !unmatched}}">
+      <view class="line outside ranges">
+        <view wx:for="{{ranges}}" wx:key="*this" data-index="{{index}}" bindtap="period" class="{{range === index ? 'chosen' : ''}}">{{item}}</view>
+      </view>
+      <view class="card graph">
+        <view class="line tabs">
+          <view wx:for="{{metrics}}" wx:key="key" data-key="{{item.key}}" bindtap="metric" class="{{metricKey === item.key ? 'chosen' : ''}}">{{item.label}}</view>
+        </view>
+        <view class="caption num">{{start}} 至 {{end}}</view>
+        <block wx:if="{{chart}}">
+          <view class="line trend-head">
+            <view class="flexible">
+              <view class="subtitle">最新 · {{metricLabel}}</view>
+              <view class="hero-number num {{chart.last.value >= 100000 ? 'compact' : ''}}">{{chart.last.value}}<text> {{suffix}}</text></view>
+            </view>
+            <view class="comparison">
+              <view class="subtitle">{{chart.count > 1 ? '较首次 ' + chart.first.value + ' ' + suffix : '本期'}}</view>
+              <view class="delta num {{chart.delta > 0 ? 'up' : chart.delta < 0 ? 'down' : ''}}">{{chart.change}}{{chart.delta ? ' ' + suffix : ''}}</view>
+            </view>
+          </view>
+          <view class="chart-space num">
+            <view class="plot" bindtap="inspect">
+              <view class="guide top"><text>{{chart.top}}</text></view>
+              <view class="guide middle"></view>
+              <view class="guide base"><text>{{chart.floor}}</text></view>
+              <view class="cursor" style="left: {{current.x}}%"></view>
+              <block wx:for="{{chart.steps}}" wx:key="date">
+                <view wx:if="{{item.length}}" class="stroke" style="left:{{item.x}}%;top:{{item.y}}%;width:{{item.length}}%;transform:rotate({{item.angle}}deg)"></view>
+                <view wx:if="{{chart.count <= 32}}" class="node" style="left:{{item.x}}%;top:{{item.y}}%"></view>
+              </block>
+              <view class="node active" style="left:{{current.x}}%;top:{{current.y}}%"></view>
+            </view>
+            <view class="line scale"><text>{{chart.first.date}}</text><text wx:if="{{chart.count > 1}}">{{chart.last.date}}</text></view>
+          </view>
+          <view class="line picked pressable" data-date="{{current.date}}" bindtap="openDay" hover-class="pressed">
+            <view class="flexible">
+              <view class="picked-number num">{{current.value}} {{suffix}}<text wx:if="{{current.detail}}"> · {{current.detail}}</text></view>
+              <view class="subtitle">{{current.date}}</view>
+            </view>
+            <view class="link">看训练 ›</view>
+          </view>
+          <view class="caption">{{chart.count > 1 ? '点曲线看当天数据' : '再记录一天即可比较'}} · {{metricKey === 'weight' ? '每天取最重一组' : metricKey === 'volume' ? '仅计负重和次数都已填的组' : metricKey === 'totalReps' ? '不含计时组' : metricKey === 'sets' ? '只计已完成组' : '每天取单组最高值'}}</view>
+        </block>
+        <view wx:else class="blank">
+          <view>这段时间没有{{metricLabel}}记录</view>
+          <view class="link" wx:if="{{range !== 3}}" data-index="3" bindtap="period">查看全部历史 ›</view>
+        </view>
+      </view>
+      <view class="card history-card" wx:if="{{chart}}">
+        <view class="line"><view class="subhead">训练明细</view><view class="unit">{{chart.count}} 天 · 最高 {{chart.high}} {{suffix}}</view></view>
+        <view class="line row-header"><text>日期</text><text>{{metricLabel}} ({{suffix}})</text><text>较上次</text></view>
+        <view wx:for="{{points}}" wx:key="date" class="line detail-row num pressable" data-date="{{item.date}}" bindtap="openDay" hover-class="pressed">
+          <view>{{item.date}}</view>
+          <view class="value">{{item.value}}<view class="subtitle">{{item.detail}}</view></view>
+          <view class="change {{item.diff > 0 ? 'up' : item.diff < 0 ? 'down' : ''}}">{{item.change}} ›</view>
+        </view>
+        <view wx:if="{{points.length < chart.count}}" class="bottom-action" bindtap="more">更早记录</view>
+      </view>
+    </block>
+  </block>
+</view>

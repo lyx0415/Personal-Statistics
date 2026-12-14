@@ -4,7 +4,7 @@
   "description": "",
   "private": true,
   "scripts": {
-    "test": "node tests.js && node --test diary-tests.js",
+    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js",
     "test:wechat": "node wechat-e2e.js",
     "test:layout": "node mobile-layout.js",
     "check": "node check-miniprogram.js"

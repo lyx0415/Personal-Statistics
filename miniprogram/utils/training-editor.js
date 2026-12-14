@@ -269,6 +269,11 @@ module.exports = {
     });
   },
 
+  progress(e) {
+    const item = this.data.items[e.currentTarget.dataset.i];
+    if (!this.data.editPlan && item && this.data.date) require('./progress').open(this, this.data.date, T.keyOf(item), item.name);
+  },
+
   exerciseMenu(e) {
     if (!this.flush()) return;
     const i = Number(e.currentTarget.dataset.i);

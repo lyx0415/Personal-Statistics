@@ -47,6 +47,7 @@ function fixtures() {
   const plain = instance('training'); plain.changeDay('2026-12-15');
   const rest = instance('training'); rest.changeDay(date);
   rest.setData({ restSeconds: 90, restLeft: '1:20' });
+  const previous = instance('meal-edit', {date}); previous.shelf(event({id:'previous'}));
   const editor = instance('meal-edit', { date }); editor.input(event({ field:'food' }, '燕麦'));
   const library = instance('exercise',{ date }); library.toggle(event({ index:0 }));
   const custom = instance('exercise',{ date }); custom.custom();
@@ -55,14 +56,36 @@ function fixtures() {
   const filled = instance('meal-edit', { date });
   filled.input(event({ field:'food' }, '燕麦'));
   filled.use(event({ index:1 })); filled.input(event({ field:'grams' }, '120'));
+  for (let n = 1; n < 14; n++) {
+    const date = '2026-12-' + F.pad2(n);
+    const rotation = [[], [['杠铃卧推','胸部']], [['高位下拉','背部']], [['深蹲','腿部']], [['哑铃推肩','肩部']]];
+    const session = rotation[n % 5].map(([name,part]) => exercise(name,part,String(45 + n), '8'));
+    if (n === 6) session.push(exercise('哑铃推肩','肩部','20','12'),exercise('弯举','手臂','10','12'));
+    D.saveDay('training',date,session);
+  }
+  D.saveDay('training', '2026-12-16', [T.makeExercise(T.exercises[0], 3)]);
+  for (const [i,weight] of [37.5,40,40,42.5,45,42.5,47.5,50].entries()) {
+    const d = F.toDateStr(F.addDays(F.parseDateStr('2026-10-12'),i*7));
+    D.saveDay('training',d,[exercise('杠铃卧推','胸部',String(weight),'10')]);
+  }
+  const progress = instance('progress',{date});
+  const chooser = instance('progress',{date}); chooser.toggle();
   const monthly = instance('insights'); monthly.refresh(date);
-  const diet = instance('insights'); diet.refresh(date,'meals');
+  const diet = instance('insights'); diet.refresh(date,'meals'); diet.selectMetric(event({index:3}));
   const empty = instance('insights'); empty.refresh('2026-03-31');
+  const restore = instance('restore');
+  const importing = instance('restore');
+  const E = require('../miniprogram/utils/export');
+  importing.preview([
+    E.csv([E.headers.training,['2026-10-01','腿部','深蹲',1,'40','8','次','是','id_squat']]),
+    E.csv([E.headers.meals,['2026-10-01','早餐','牛奶燕麦','37','13','7','250','id_food']]),
+    E.csv([E.headers.tutoring,['2026-10-01','学生 A','数学','上午','09:00','10:00','1','100','100','','id_course','id_student']]),
+  ]);
   const wide = instance('meals');
   D.saveDay('meals','2026-12-15',[{...breakfast, food:'长名称'.repeat(100), carb:'99999.99'}]);
   wide.changeDay('2026-12-15');
-  return { profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
-    training:t, meals:m, goals:g, history, 'meal-edit':editor, exercise:library, 'exercise-selected':selected,
+  return { restore, 'restore-preview':importing, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
+    training:t, meals:m, goals:g, history, 'meal-edit':editor, 'meal-edit-previous':previous, exercise:library, 'exercise-selected':selected,
     'training-empty':plain, 'training-rest':rest, 'meal-edit-filled':filled,
     'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
 }
@@ -119,7 +142,7 @@ async function main() {
       const ctx = await browser.newContext({ viewport:{ width,height }, isMobile:true, deviceScaleFactor:2, reducedMotion:'reduce' });
       const page = await ctx.newPage();
       for (const [id, view] of Object.entries(views)) {
-        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview)$/, '');
+        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
         function embed(item) {
           if (item.attr && item.attr.src) {
@@ -160,6 +183,16 @@ async function main() {
         });
         assert.deepEqual(issue, [], id + ' @ ' + width + ': ' + issue);
         assert.ok((await page.locator('body').innerText()).trim().length > 8, id);
+        if (id === 'restore-preview') {
+          assert.equal((await page.locator('.result').count()), 3);
+          assert.ok((await page.locator('.confirm').innerText()).includes('3 条'));
+        }
+        if (id === 'progress') {
+          assert.ok((await page.locator('.plot .stroke').count()) >= 8);
+          assert.ok((await page.locator('.stroke').first().boundingBox()).width > 5);
+          assert.ok((await page.locator('.guide wx-text').first().boundingBox()).height < 25);
+          assert.ok((await page.locator('.detail-row').count()) >= 8);
+        }
         if (id === 'profile') {
           assert.equal(await page.locator('.share-button').count(),1);
           assert.ok((await page.locator('.share-button').innerText()).includes('不含个人记录'));
@@ -184,10 +217,31 @@ async function main() {
           assert.notEqual(normal.bar, '0s');
           await page.emulateMedia({ reducedMotion:'reduce' });
         }
+        if (id === 'insights-meals') {
+          assert.equal(await page.locator('.metric').count(),4);
+          assert.ok((await page.locator('.summary-kcal').innerText()).includes('千卡'));
+          assert.ok((await page.locator('.picked-metric').innerText()).includes('951 千卡'));
+        }
         if (id === 'insights') {
           assert.equal(await page.locator('.cell').count(),31);
-          assert.equal(await page.locator('.result-row').count(),2);
-          assert.equal(await page.locator('.cell.active .dot').count(),2);
+          assert.equal(await page.locator('.result-row').count(),3);
+          assert.ok((await page.locator('.month-change').count()) >= 2);
+          assert.equal(await page.locator('.cell.active .dot.eat').count(),1);
+          assert.equal(await page.locator('.cell.active .badge').count(),1);
+          assert.equal(await page.locator('.markers .extra').count(),1);
+          assert.equal(await page.locator('.markers .planned').count(),1);
+        }
+        if (id === 'meal-edit-previous') {
+          assert.equal(await page.locator('.suggest-filters > wx-view').count(),4);
+          assert.equal(await page.locator('.suggest-filters .chosen').innerText(),'昨天');
+        }
+        if (id === 'meals') {
+          assert.equal(await page.locator('.goal-status').count(),0);
+          assert.equal(await page.locator('.goal-target').count(),3);
+          assert.equal(await page.locator('.nutri-fill').count(),3);
+          assert.ok(!(await page.locator('.macros').innerText()).includes('还差'));
+          assert.equal(await page.locator('.amount').count(),9);
+          assert.equal(await page.locator('.meal-energy').count(),2);
         }
         if (id === 'meal-edit') assert.equal(await page.locator('.suggest-row').count(),2);
         if (id === 'meal-edit-filled') assert.equal(await page.locator('.macro-inputs wx-input').first().innerText(),'17.76');

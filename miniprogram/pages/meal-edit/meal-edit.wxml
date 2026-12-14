@@ -11,13 +11,16 @@
     <textarea class="food-input" value="{{food}}" maxlength="300" data-field="food" bindfocus="focusFood" bindinput="input" placeholder="输入食物名，如 燕麦、牛奶" cursor-spacing="130"/>
     <view class="suggestions" wx:if="{{suggestions.length}}">
       <view class="line suggestion-title">
-        <text>{{food ? '匹配记录' : '常吃与最近'}} · 点选填入</text>
+        <view class="suggest-filters" wx:if="{{tabs.length}}">
+          <view wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" class="pressable {{shelf === item.id ? 'chosen' : ''}}" hover-class="pressed" bindtap="shelf">{{item.label}}</view>
+        </view>
+        <text wx:else>匹配 {{matchCount}} 条 · 点选填入</text>
         <view class="line">
           <view wx:if="{{matchCount > 2}}" class="link pressable" bindtap="expand" hover-class="pressed">{{expanded ? '收起' : '更多'}}</view>
           <view class="link pressable" bindtap="hideSuggestions" hover-class="pressed">关闭</view>
         </view>
       </view>
-      <scroll-view scroll-y class="result-list {{expanded ? 'expanded' : ''}}">
+      <scroll-view scroll-y bindscrolltolower="more" class="result-list {{expanded ? 'expanded' : ''}}">
         <view class="suggest-row pressable" wx:for="{{suggestions}}" wx:key="id" bindtap="use" data-index="{{index}}" hover-class="pressed">
           <view class="line">
             <view class="flexible truncate suggest-name">{{item.title}}</view>
@@ -26,16 +29,17 @@
           </view>
           <view class="suggest-detail num">{{item.detail}}</view>
         </view>
+        <view class="bottom-action" wx:if="{{expanded && suggestions.length < matchCount}}" bindtap="more">更多记录</view>
       </scroll-view>
     </view>
     <view class="line portion-row">
       <view class="field-label">食物重量 <text class="unit">克 · 可选</text></view>
       <input class="field-input num" type="digit" data-field="grams" value="{{grams}}" bindinput="input" maxlength="8" placeholder="—" cursor-spacing="128" aria-label="食物重量，克"/>
     </view>
-    <view class="caption" wx:if="{{scaleFrom}}">{{scaleError ? '请检查重量，暂时无法换算' : '按原记录 ' + scaleFrom + ' g 自动换算，手填营养后停止联动'}}</view>
+    <view class="caption" wx:if="{{scaleFrom}}">{{scaleError ? '请检查重量，暂时无法换算' : '按 ' + scaleFrom + ' g 换算，手填营养后停止联动'}}</view>
     <view class="line spaced">
       <view class="subhead">本条营养 <text class="unit">克 · 可选</text></view>
-      <view class="count" wx:if="{{kcal}}">约 {{kcal}} 千卡</view>
+      <view class="entry-kcal num" wx:if="{{kcal}}">约 {{kcal}} 千卡</view>
     </view>
     <view class="trio macro-inputs">
       <view wx:for="{{macros}}" wx:key="key">
@@ -43,7 +47,7 @@
         <input type="digit" class="field-input num" value="{{item.key === 'carb' ? carb : item.key === 'protein' ? protein : fat}}" maxlength="8" data-field="{{item.key}}" bindinput="input" placeholder="—" cursor-spacing="80" aria-label="{{item.label}}克数"/>
       </view>
     </view>
-    <view class="caption">填写这份食物的总营养，未知留空，零摄入填 0。</view>
+    <view class="caption">按本份填写。未知留空，零摄入填 0。</view>
     <view wx:if="{{mode !== 'template'}}" class="line spaced"><view>同时存为常用模板</view><switch checked="{{saveCopy}}" color="#235edc" bindchange="toggleCopy"/></view>
     <view class="spaced" wx:if="{{mode === 'template' || saveCopy}}">
       <view class="field-label">模板名称</view>

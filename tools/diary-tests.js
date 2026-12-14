@@ -595,7 +595,7 @@ test('营养目标可逐项设置、清空，未填与明确零区分，进度�
   const page = instance('meals');
   D.saveDay('meals', day, [{ ...food, carb: '100.01', protein: '60', fat: '0' }]);
   page.changeDay(day);
-  assert.deepEqual(page.data.values.map((x) => x.status), ['超出 0.01 g', '已达目标', '还差 50 g']);
+  assert.deepEqual(page.data.values.map((x) => x.status), ['超出 0.01 g', '已达目标', '']);
   assert.deepEqual(page.data.values.map((x) => x.percent), [100,100,0]);
   assert.equal(page.data.kcal, '640');
   D.saveDay('meals', day, [food, { ...food, protein: '60' }]);
@@ -645,7 +645,7 @@ test('连续记餐能跨餐次使用刚记过的食物，模板与历史不会�
   const rows = D.day('meals', day);
   assert.deepEqual(rows.map((x) => x.protein), ['12.5','25']);
   assert.equal(D.templates('meals')[0].grams, '125');
-  assert.deepEqual(E.diary('meals')[2].slice(3), ['0.2', '25', '0', '250']);
+  assert.deepEqual(E.diary('meals')[2].slice(3, 7), ['0.2', '25', '0', '250']);
 });
 
 const R = require('../miniprogram/utils/month-report');

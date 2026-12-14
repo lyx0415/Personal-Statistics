@@ -4,21 +4,30 @@
 .goal-link, .month-link { line-height: 80rpx; padding-left: 18rpx; }
 .macros { margin: 10rpx -12rpx 0; text-align: center; gap: 0; align-items: flex-start; }
 .macro-tile + .macro-tile { border-left: 1rpx solid var(--hairline); }
-.macro-label { display: flex; justify-content: center; align-items: center; font-size: 26rpx; color: var(--ink-2); }
-.macro-value { font-size: 43rpx; font-weight: 700; line-height: 60rpx; margin: 8rpx 0 2rpx; }
-.nutri-track { margin: 14rpx 18rpx; }
-.goal-status { color: var(--ink-2); font-size: 23rpx; }
+.macro-label { display: flex; justify-content: center; align-items: center; font-size: 30rpx; font-weight: 650; }
+.macro-value { font-size: 48rpx; font-weight: 700; line-height: 60rpx; margin: 8rpx 0 2rpx; }
+.goal-target { font-size: 25rpx; color: var(--ink-2); }
+.goal-target text { font-size: 29rpx; font-weight: 650; color: var(--ink-1); }
+.nutri-track { margin: 14rpx 18rpx 6rpx; }
+.goal-status { margin-top: 10rpx; color: var(--ink-2); font-size: 25rpx; font-weight: 550; }
 .goal-status.over { color: #a75b0a; }
 .nutrition-foot { margin-top: 24rpx; border-top: 1rpx solid var(--hairline); font-size: 25rpx; color: var(--ink-2); }
+.energy { padding: 12rpx 0; font-size: 26rpx; }
+.kcal { font-size: 42rpx; color: var(--ink-1); font-weight: 700; }
+.target-kcal { font-size: 30rpx; font-weight: 600; }
 .meal { padding: 12rpx 28rpx; margin-top: 16rpx; margin-bottom: 16rpx; }
 .meal-top { min-height: 100rpx; }
-.slot { font-size: 31rpx; font-weight: 650; }
+.slot { font-size: 33rpx; font-weight: 700; min-width: 0; flex-wrap: wrap; }
+.meal-energy { font-size: 26rpx; color: var(--ink-2); font-weight: 600; margin-left: 16rpx; }
 .slot-icon { width: 66rpx; height: 66rpx; margin-right: 18rpx; }
 .meal-row { padding: 20rpx 0; border-top: 1rpx solid var(--hairline); }
-.meal-row .caption { margin-top: 6rpx; }
-.food { font-size: 28rpx; line-height: 1.5; white-space: pre-wrap; }
+.macro-row { display: flex; flex-wrap: wrap; gap: 6rpx 28rpx; margin-top: 8rpx; }
+.nutrient { font-size: 25rpx; color: var(--ink-2); white-space: nowrap; }
+.amount { font-size: 30rpx; font-weight: 700; color: var(--ink-1); margin-left: 4rpx; }
+.portion { font-size: 26rpx; color: var(--ink-2); font-weight: 550; margin-left: 10rpx; }
+.food { font-size: 32rpx; font-weight: 650; line-height: 1.5; white-space: pre-wrap; }
 .chevron { color: #a0adc1; font-size: 40rpx; padding-left: 20rpx; }
-.subtotal { background: #f3f7ff; padding: 16rpx; font-size: 24rpx; color: var(--brand); border-radius: 14rpx; margin-bottom: 12rpx; }
+.subtotal { background: #f3f7ff; padding: 16rpx; font-size: 25rpx; font-weight: 600; color: #254586; border-radius: 14rpx; margin-bottom: 12rpx; }
 
 .repeat-food { padding: 20rpx 24rpx; font-size: 26rpx; color: var(--brand); }
 .long-value { font-size: 30rpx; }

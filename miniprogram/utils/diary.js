@@ -196,6 +196,6 @@ const navigation = {
 };
 
 module.exports = {
-  dateOK, day, month, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
+  dateOK, day, month, monthKey, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
   visit, week, past, clearHistoryCache, preferences, savePreferences, navigation, switchDay, takeTarget, showDate,
 };

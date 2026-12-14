@@ -44,9 +44,8 @@ function dashboard(totals, targets) {
     if (target) {
       if (!known) status = '未记录';
       else if (m.partial) status = '部分未填';
-      else if (diff > 0) status = '还差 ' + diff + ' g';
       else if (diff < 0) status = '超出 ' + (-diff) + ' g';
-      else status = '已达目标';
+      else if (diff === 0) status = '已达目标';
     }
     return { ...m, target, percent, status, over: !!target && known && !m.partial && diff < 0 };
   });

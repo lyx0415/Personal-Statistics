@@ -14,7 +14,7 @@ Page({
   data: {
     slots: M.slots, macros: M.macros, id: '', slot: M.slots[0], food: '',
     carb: '', fat: '', protein: '', date: '', mode: '', templateName: '', grams: '',
-    suggestions: [], expanded: false, matchCount: 0, scaleFrom: '', kcal: '',
+    suggestions: [], tabs: [], shelf: '', expanded: false, matchCount: 0, scaleFrom: '', kcal: '',
     saveCopy: false, ready: false,
   },
 
@@ -44,11 +44,34 @@ Page({
   loadMemory(date, id) {
     const result = Memory.build(this.presets, date, id);
     this.entries = result.entries;
+    this.shelfSlot = null;
     if (result.incomplete) tip('部分历史读取失败，仍可手动填写');
   },
 
-  quick(slot, food, expanded = false, date = this.data.date) {
-    return { ...Memory.suggest(this.entries, slot, food, date, expanded ? 12 : 2), expanded };
+  quick(slot, food, expanded = false, date = this.data.date, mode, limit = 12) {
+    if (!this.entries.length) return { tabs:[], shelf:'', suggestions:[], matchCount:0, expanded:false };
+    if (this.shelfSlot !== slot) {
+      this.shelves = Memory.shelves(this.entries, slot, date);
+      this.shelfSlot = slot;
+    }
+    const tabs = food.trim() ? [] : this.shelves.map(({ id, label }) => ({ id, label }));
+    const list = tabs.length && (this.shelves.find((x) => x.id === mode) || this.shelves[0]);
+    return {
+      ...Memory.suggest(this.entries, slot, food, date, expanded ? limit : 2, list),
+      expanded, tabs, shelf:list ? list.id : '',
+    };
+  },
+
+  shelf(e) {
+    const { slot, date } = this.data;
+    this.setData(this.quick(slot, '', false, date, e.currentTarget.dataset.id));
+  },
+
+  more() {
+    const { slot, food, expanded, shelf, date, suggestions, matchCount } = this.data;
+    if (expanded && suggestions.length < matchCount) {
+      this.setData(this.quick(slot, food, true, date, shelf, suggestions.length + 12));
+    }
   },
 
   focusFood() {
@@ -56,7 +79,7 @@ Page({
   },
 
   expand() {
-    this.setData(this.quick(this.data.slot, this.data.food, !this.data.expanded));
+    this.setData(this.quick(this.data.slot, this.data.food, !this.data.expanded, this.data.date, this.data.shelf));
   },
 
   hideSuggestions() { this.setData({ suggestions: [], matchCount: 0 }); },

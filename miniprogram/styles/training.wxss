@@ -1,18 +1,19 @@
 .exercise { padding: 14rpx 22rpx 12rpx; border: 2rpx solid transparent; transition: border-color .22s; }
-.ex-title { font-size: 31rpx; font-weight: 650; flex: 1; min-width: 0; }
+.view-progress { color: var(--brand); font-size: 26rpx; }
+.ex-title { font-size: 34rpx; font-weight: 700; color: #112340; padding: 12rpx 0; flex: 1; min-width: 0; }
 .more { flex: none; width: 84rpx; height: 84rpx; display: flex; align-items: center; justify-content: center; margin-right: -12rpx; }
 .more-dot { width: 8rpx; height: 8rpx; border-radius: 50%; background: var(--ink-2); box-shadow: -14rpx 0 var(--ink-2), 14rpx 0 var(--ink-2); }
 .set-input { text-align: center; }
 .finish-action { margin-left: 12rpx; font-size: 25rpx; color: var(--brand); padding: 20rpx 8rpx; font-weight: 600; }
 .ex-complete { border-color: #a9e7d5; }
 .ex-complete .finish-action { color: #087b56; }
-.memory { font-size: 24rpx; line-height: 1.6; color: var(--ink-2); background: #f3f7fe; border-radius: 14rpx; margin-bottom: 8rpx; padding: 10rpx 16rpx; }
+.memory { font-size: 26rpx; font-weight: 550; line-height: 1.6; color: var(--ink-2); background: #f3f7fe; border-radius: 14rpx; margin-bottom: 8rpx; padding: 10rpx 16rpx; }
 .memory-use { color: var(--brand); padding: 8rpx 0 8rpx 18rpx; font-weight: 600; }
 .set-line { min-height: 88rpx; border-radius: 14rpx; margin: 6rpx 0; text-align: center; transition: background-color .2s, color .2s; }
-.set-label { color: var(--ink-3); font-size: 23rpx; min-height: 46rpx; }
+.set-label { color: var(--ink-2); font-size: 25rpx; font-weight: 550; min-height: 46rpx; }
 .set-index { width: 62rpx; }
 .set-cell { flex: 1; min-width: 0; margin: 0 9rpx; }
-.set-input { width: 100%; background: #f2f5fa; height: 76rpx; border-radius: 14rpx; font-size: 32rpx; font-weight: 600; transition: background-color .18s; }
+.set-input { width: 100%; background: #f2f5fa; height: 76rpx; border-radius: 14rpx; font-size: 35rpx; font-weight: 700; transition: background-color .18s; }
 .tick-box, .minus-box { display: flex; align-items: center; justify-content: center; }
 .tick-box { width: 106rpx; }
 .minus-box { width: 68rpx; color: #72839e; font-size: 38rpx; }

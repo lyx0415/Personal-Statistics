@@ -13,6 +13,7 @@ Page(Object.assign({}, D.navigation, {
   onShow() {
     if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
+    this.lastDate = null;
     this.changeDay(D.showDate(this));
   },
 
@@ -31,7 +32,8 @@ Page(Object.assign({}, D.navigation, {
         this.lastDate = date;
       }
       summary.groups.forEach((g) => {
-        g.items = g.items.map((row) => ({ ...row, detail: M.describe([row]) }));
+        g.kcal = N.dashboard(M.totals(g.items), {}).kcal;
+        g.items = g.items.map((row) => ({ ...row, macros: M.totals([row]) }));
         g.canRepeat = !g.items.length && this.previous.has(g.slot);
       });
       let targets = {};

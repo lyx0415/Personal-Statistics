@@ -3,12 +3,14 @@ const F = require('../../utils/format');
 const D = require('../../utils/diary');
 const M = require('../../utils/meals');
 const N = require('../../utils/nutrition');
+const P = require('../../utils/progress');
+const T = require('../../utils/training');
 const R = require('../../utils/month-report');
 const { tip } = require('../../utils/local');
 
 const metrics = {
   training: [{ key: 'done', label: '组数', unit: '组' }, { key: 'volume', label: '容量', unit: 'kg' }],
-  meals: M.macros.map((m) => ({ ...m, unit: 'g' })),
+  meals: M.macros.map((m) => ({ ...m, unit: 'g' })).concat({ key:'kcal', label:'热量', unit:'千卡' }),
 };
 
 Page({
@@ -35,7 +37,7 @@ Page({
     catch (err) { this.training = null; }
     try { this.meals = R.mealsReport(D.month('meals', date)); }
     catch (err) { this.meals = null; }
-    try { this.goals = N.goals(); }
+    try { this.goals = N.goals(); this.goals.kcal = N.energy(this.goals); }
     catch (err) { this.goals = {}; tip('营养目标读取失败'); }
     const ym = date.slice(0, 7);
     this.setData({
@@ -45,6 +47,7 @@ Page({
       distribution: this.training ? this.training.distribution : [],
       exercises: this.training ? this.training.exercises.slice(0, 3) : [],
       exerciseCount: this.training ? this.training.exercises.length : 0,
+      averageKcal: this.meals ? this.meals.averageKcal : '',
       averages: this.meals ? this.meals.averages : [],
       ...this.selected(date), ...this.chart(section, this.data.section === section ? this.data.metric : 0),
     });
@@ -54,7 +57,7 @@ Page({
     const d = F.parseDateStr(date);
     const i = d.getDate() - 1;
     return {
-      date, label: F.fmtDay(d) + ' · ' + F.fmtWeekday(d),
+      date, dayIndex:i, label: F.fmtDay(d) + ' · ' + F.fmtWeekday(d),
       workout: this.training && this.training.daily[i], food: this.meals && this.meals.daily[i],
     };
   },
@@ -71,6 +74,11 @@ Page({
   moreExercises() {
     const count = this.data.exercises.length + 20;
     this.setData({ exercises: this.training.exercises.slice(0, count) });
+  },
+  progress(e) {
+    const { part, index } = e.currentTarget.dataset;
+    const item = this.data.exercises[index];
+    P.open(this, this.data.date, part || (item && T.keyOf(item)), part || (item && item.name));
   },
   openWorkout(e) { D.switchDay(this, 'training', e.currentTarget.dataset.date); },
   pick(e) {

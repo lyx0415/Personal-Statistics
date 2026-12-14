@@ -15,19 +15,20 @@
     <view class="calendar-grid">
       <view class="weekday" wx:for="{{week}}" wx:key="*this">{{item}}</view>
       <view wx:for="{{cells}}" wx:key="id" class="day-slot">
-        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.trained ? ' 已训练' : item.planned ? ' 已计划' : ''}}{{item.ate ? ' 已记饮食' : ''}}">
-          <view>{{item.day}}</view>
+        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.trained ? item.body : item.planned ? ' 已计划' : ''}}{{item.ate ? ' 已记饮食' : ''}}">
+          <view class="day-no">{{item.day}}<view wx:if="{{item.ate}}" class="dot eat"></view></view>
           <view class="markers">
-            <view wx:if="{{item.trained || item.planned}}" class="dot {{item.trained ? 'lift' : 'plan'}}"></view>
-            <view wx:if="{{item.ate}}" class="dot eat"></view>
+            <view wx:if="{{item.planned}}" class="planned">计划</view>
+            <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="part" class="badge {{tag.tone}}">{{tag.label}}</view>
+            <text wx:if="{{item.extra}}" class="extra">+</text>
           </view>
         </view>
       </view>
     </view>
     <view class="legend">
-      <view class="dot lift"></view>已训练
-      <view class="dot plan"></view>仅计划
-      <view class="dot eat"></view>有饮食
+      <text class="badge chest">胸</text><text class="badge shoulder">肩</text><text class="badge back">背</text><text class="badge leg">腿</text>
+      <text class="legend-note">按完成组数排列</text>
+      <view class="dot eat"></view>已记餐
     </view>
   </view>
   <view class="card selected">
@@ -38,6 +39,9 @@
         <view class="link pressable" data-kind="meals" bindtap="open" hover-class="pressed">{{food.meals ? '看饮食' : '记饮食'}} ›</view>
       </view>
     </view>
+    <view wx:if="{{workout.tags.length}}" class="part-list">
+      <view wx:for="{{workout.tags}}" wx:key="part" class="tag {{item.tone}}" bindtap="progress" data-part="{{item.part}}">{{item.part}} {{item.sets}} 组</view>
+    </view>
     <view class="day-info">
       <view class="dot lift"></view>
       <view wx:if="{{!workout}}" class="danger-link">训练读取失败</view>
@@ -47,13 +51,35 @@
     <view class="day-info">
       <view class="dot eat"></view>
       <view wx:if="{{!food}}" class="danger-link">饮食读取失败</view>
-      <view wx:elif="{{food.meals}}" class="flexible">{{food.meals}} 餐 · {{food.detail}}{{food.partial ? '（部分未填）' : ''}}</view>
+      <view wx:elif="{{food.meals}}" class="flexible day-macros num">
+        <text>{{food.meals}} 餐{{food.kcal ? ' · 约 ' + food.kcal + ' 千卡' : ''}}</text>
+        <text wx:for="{{food.macros}}" wx:key="key">{{item.label}} {{item.value}}{{item.value === '—' ? '' : 'g'}}</text>
+        <text wx:if="{{food.partial}}" class="unit">部分未填</text>
+      </view>
       <view wx:else>暂无饮食</view>
     </view>
   </view>
   <view class="outside switches">
     <view class="pressable {{section === 'training' ? 'on' : ''}}" bindtap="selectSection" data-section="training" hover-class="pressed">月训练 {{training ? training.days + ' 天' : ''}}</view>
     <view class="pressable {{section === 'meals' ? 'on' : ''}}" bindtap="selectSection" data-section="meals" hover-class="pressed">月饮食 {{meals ? meals.days + ' 天' : ''}}</view>
+  </view>
+  <view class="card" wx:if="{{section === 'training' && training}}">
+    <view class="line"><view class="subhead">动作趋势</view><view class="link pressable all-progress" bindtap="progress" hover-class="pressed">全部历史 ›</view></view>
+    <view class="caption">{{exerciseCount ? '首次 → 最近 · 右侧为最佳单组' : '本月还没有完成的动作'}}</view>
+    <view class="line result-row pressable" wx:for="{{exercises}}" wx:key="id" data-index="{{index}}" bindtap="progress" hover-class="pressed">
+      <view class="flexible">
+        <view class="result-name">{{item.name}} <text class="jump">↗</text></view>
+        <view class="caption">{{item.part}} · {{item.days}} 天 · {{item.sets}} 组</view>
+        <view wx:if="{{item.change}}" class="month-change num">{{item.change.first}} → {{item.change.last}} kg
+          <text class="{{item.change.delta > 0 ? 'gain' : item.change.delta < 0 ? 'drop' : ''}}">{{item.change.label}}</text>
+        </view>
+      </view>
+      <view class="result num">
+        <view>{{item.result}}</view>
+        <view class="link" data-date="{{item.date}}" catchtap="openWorkout">{{item.date}} ›</view>
+      </view>
+    </view>
+    <view class="pressable bottom-action" wx:if="{{exerciseCount > exercises.length}}" bindtap="moreExercises" hover-class="pressed">展开本月 {{exerciseCount}} 个动作</view>
   </view>
   <view class="card report">
     <block wx:if="{{section === 'training' && training}}">
@@ -62,7 +88,7 @@
         <view><view class="stat">{{training.volume}}</view>容量 kg</view>
         <view><view class="stat">{{training.minutes}}</view>计时分钟</view>
       </view>
-      <view class="caption">仅统计已勾选组。容量为负重 × 次数，计时只汇总秒和分钟。</view>
+      <view class="caption">仅计已完成组 · 容量为负重 × 次数之和</view>
     </block>
     <block wx:elif="{{section === 'meals' && meals}}">
       <view class="line"><view class="subhead">日均摄入 <text class="unit">克</text></view><view class="count">{{meals.meals}} 餐 · {{meals.foods}} 条</view></view>
@@ -72,7 +98,11 @@
           <view class="stat">{{item.average}}</view>{{item.known}} 天有数据
         </view>
       </view>
-      <view class="caption">共 {{meals.complete}} 天三项都填齐。日均和趋势按单项填齐的日期计算，未填不当作零。</view>
+      <view wx:if="{{averageKcal}}" class="line summary-kcal">
+        <view>日均热量 <text class="unit">· {{meals.complete}} 天</text></view>
+        <view class="num">约 <text>{{averageKcal}}</text> 千卡</view>
+      </view>
+      <view class="caption">各项日均仅统计填齐的日期</view>
     </block>
     <view wx:else class="danger-link">本月记录读取失败，请检查本机存储</view>
     <view class="line chart-controls">
@@ -83,37 +113,26 @@
     </view>
     <block wx:if="{{chart}}">
       <view class="chart">
-        <view class="bars" wx:for="{{chart.bars}}" wx:key="date">
+        <view class="bars" bindtap="pick" data-date="{{item.date}}" wx:for="{{chart.bars}}" wx:key="date">
           <view wx:if="{{item.known}}" class="bar {{section === 'training' ? 'lift' : 'eat'}} {{item.date === date ? 'highlight' : ''}}" style="height: {{item.height}}%"></view>
         </view>
         <view wx:if="{{chart.goal}}" class="threshold" style="bottom: {{chart.goalLine}}%"></view>
       </view>
       <view class="line axis"><text>1 日</text><text>月内最高 {{chart.peak}} {{unit}}</text><text>{{chart.bars.length}} 日</text></view>
-      <view class="caption" wx:if="{{chart.goal}}">虚线为每日目标 {{chart.goal}} g</view>
+      <view class="line picked-metric num">
+        <view class="flexible">{{date}} · {{chart.bars[dayIndex].known ? chart.bars[dayIndex].value + ' ' + unit : '暂无数据'}}</view>
+        <view class="link pressable" data-kind="{{section}}" bindtap="open" hover-class="pressed">{{section === 'training' ? '看训练' : '看饮食'}} ›</view>
+      </view>
+      <view class="caption" wx:if="{{chart.goal}}">虚线为每日目标 {{chart.goal}} {{unit}}</view>
     </block>
     <view class="caption" wx:else>本月还没有可绘制的{{metrics[metric].label}}数据</view>
     <view class="spaced" wx:if="{{section === 'training' && distribution.length}}">
-      <view class="subhead">训练部位分布</view>
-      <view wx:for="{{distribution}}" wx:key="name" class="line share">
+      <view class="subhead">训练部位 <text class="unit">点部位看趋势</text></view>
+      <view wx:for="{{distribution}}" wx:key="name" class="line share pressable" hover-class="pressed" bindtap="progress" data-part="{{item.name}}">
         <view>{{item.name}}</view>
-        <view class="nutri-track flexible"><view class="nutri-fill lift" style="width: {{item.percent}}%"></view></view>
-        <view class="share-count num">{{item.value}} 组</view>
+        <view class="nutri-track flexible"><view class="nutri-fill {{item.tone}}" style="width: {{item.percent}}%"></view></view>
+        <view class="share-count num">{{item.value}} 组 ›</view>
       </view>
     </view>
-  </view>
-  <view class="card" wx:if="{{section === 'training' && exercises.length}}">
-    <view class="line"><view class="subhead">本月动作表现</view><text class="unit">{{exerciseCount}} 个动作</text></view>
-    <view class="caption">按完成组数排序。右侧为单组最大负重，同重取次数更多的一组。徒手和计时按次数或时长。</view>
-    <view class="line result-row pressable" wx:for="{{exercises}}" wx:key="id" data-date="{{item.date}}" bindtap="openWorkout" hover-class="pressed">
-      <view class="flexible">
-        <view class="result-name">{{item.name}}</view>
-        <view class="caption">{{item.part}} · {{item.days}} 天 · {{item.sets}} 组</view>
-      </view>
-      <view class="result num">
-        <view>{{item.result}}</view>
-        <view class="link">{{item.date}} ›</view>
-      </view>
-    </view>
-    <view class="pressable bottom-action" wx:if="{{exerciseCount > exercises.length}}" bindtap="moreExercises" hover-class="pressed">查看更多动作</view>
   </view>
 </view>

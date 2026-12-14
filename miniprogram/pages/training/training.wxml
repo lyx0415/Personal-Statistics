@@ -64,7 +64,7 @@
     </view>
     <view wx:elif="{{!last}}" class="card">
       <view class="subhead">从一个动作开始</view>
-      <view class="caption">在动作库多选或新建动作，点「查看已选」调整组数。做完一组就打勾，下次练会带入这次的记录。</view>
+      <view class="caption">选动作、调组数，练完打勾。下次自动带入。</view>
     </view>
     <view wx:if="{{last}}" class="pressable card line repeat" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="repeatLast">
       <view class="flexible"><view class="subhead">再练一次</view><view class="caption">{{last.date}} · {{last.body}}</view></view>
@@ -76,7 +76,7 @@
     <view class="pressable card bottom-action" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addExercise">＋ 继续添加动作</view>
     <view wx:if="{{unsaved}}" class="pressable save-error card" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="flush">修改未保存，点此重试</view>
     <view wx:else class="footnote">自动保存在本机 · 仅统计已完成组</view>
-    <view class="footnote" wx:if="{{summary.volume}}">训练容量按各组负重 × 次数相加</view>
+    <view class="footnote" wx:if="{{summary.volume}}">容量 = 各组负重 × 次数之和</view>
   </block>
   <view class="dock line rest" wx:if="{{restLeft}}">
     <view class="rest-time">组间休息 <text class="num">{{restLeft}}</text></view>

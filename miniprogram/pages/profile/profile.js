@@ -40,6 +40,8 @@ Page({
   library() { openPage(this, { url: '/pages/exercise/exercise?manage=1' }); },
   goals() { openPage(this, { url: '/pages/goals/goals' }); },
 
+  restore() { openPage(this, { url: '/pages/restore/restore' }); },
+
   exportCsv(e) {
     return guard(this, async () => {
       const { kind, title } = this.data.exports[e.currentTarget.dataset.index];

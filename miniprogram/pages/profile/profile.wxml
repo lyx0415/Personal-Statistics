@@ -26,10 +26,14 @@
       <view class="link">转发 ›</view>
     </button>
   </view>
-  <view class="title">导出明细</view>
+  <view class="title">导入与导出</view>
   <view class="card">
+    <view class="pressable menu import-menu" hover-class="pressed" bindtap="restore">
+      <view><view class="menu-title">导入 CSV</view><view class="desc">预览后合并，保留本机已有记录</view></view>
+      <view class="link">导入 ›</view>
+    </view>
     <view class="pressable menu" wx:for="{{exports}}" wx:key="kind" data-index="{{index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="exportCsv">
-      <view><view class="menu-title">{{item.title}}</view><view class="desc">{{item.detail}}</view></view>
+      <view><view class="menu-title">导出{{item.title}}</view><view class="desc">{{item.detail}}</view></view>
       <view class="link">CSV ›</view>
     </view>
   </view>
@@ -37,12 +41,12 @@
   <view class="card">
     <view class="notice">
       <view class="menu-title">仅保存在这台设备上</view>
-      <view class="desc">记录和模板不会自动同步。换机或清理小程序数据前，建议先导出明细。CSV 仅供查阅，不含模板，无法导回。</view>
+      <view class="desc">换机前请导出明细。CSV 可导回记录，不含模板、动作库、目标及完整学生资料。</view>
     </view>
     <view class="pressable menu" wx:if="{{overview.students || overview.sessions}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="clearData">
       <view><view class="menu-title danger">清空家教数据</view><view class="desc">删除学生及课时，保留训练和饮食</view></view>
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 2.2.1</view>
+  <view class="version">日常记录 · 2.3.0</view>
 </view>
