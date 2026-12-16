@@ -73,6 +73,13 @@ function fixtures() {
   const monthly = instance('insights'); monthly.refresh(date);
   const diet = instance('insights'); diet.refresh(date,'meals'); diet.selectMetric(event({index:3}));
   const empty = instance('insights'); empty.refresh('2026-03-31');
+  const backup = instance('restore');
+  const csv = require('../miniprogram/utils/backup').exportAll();
+  D.saveTemplate('meals',{...breakfast,id:'',name:'新建早餐'});
+  backup.preview([csv]);
+  const preview = instance('restore');
+  preview.preview([csv]);
+  preview.confirm();
   const restore = instance('restore');
   const importing = instance('restore');
   const E = require('../miniprogram/utils/export');
@@ -84,7 +91,12 @@ function fixtures() {
   const wide = instance('meals');
   D.saveDay('meals','2026-12-15',[{...breakfast, food:'长名称'.repeat(100), carb:'99999.99'}]);
   wide.changeDay('2026-12-15');
-  return { restore, 'restore-preview':importing, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
+  N.saveGoals({carb:'99999.99'});
+  for (let i=15; i<=22; i++) D.saveDay('meals','2026-12-'+i,[{...breakfast,carb:'99999.99'}, {...lunch,carb:'999.01'}]);
+  const longChart = instance('insights'); longChart.refresh('2026-12-16','meals');
+  const slide = instance('training'); slide.changeDay(date, 'slide-left slide-a');
+  return { restore, 'restore-preview':importing, 'restore-backup':backup, 'restore-done':preview,
+    'insights-long':longChart, 'training-slide':slide, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
     training:t, meals:m, goals:g, history, 'meal-edit':editor, 'meal-edit-previous':previous, exercise:library, 'exercise-selected':selected,
     'training-empty':plain, 'training-rest':rest, 'meal-edit-filled':filled,
     'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
@@ -106,12 +118,23 @@ async function render(page, name, tree, styleCode) {
     const css = new Function('global',styleCode)({});
     css('app.wxss')('');
     css('pages/' + name + '/' + name + '.wxss')('');
+    window.touches = [];
     function node(item) {
       if (typeof item !== 'object') return document.createTextNode(String(item));
       const tag = item.tag;
       const el = document.createElement(tag === 'wx-image' ? 'img' : tag);
       const a = item.attr || {};
       el.className = a.class || '';
+      if (a['data-field']) el.dataset.field = a['data-field'];
+      for (const attr of Object.keys(a).filter((key) => key.startsWith('bindtouch'))) {
+        el.addEventListener(attr.slice(4), (e) => {
+          const points = (list) => Array.from(list, ({clientX,clientY,identifier}) => ({clientX,clientY,identifier}));
+          window.touches.push({
+            method:a[attr], timeStamp:e.timeStamp, target:{dataset:{...e.target.dataset}},
+            touches:points(e.touches), changedTouches:points(e.changedTouches),
+          });
+        }, {passive:true});
+      }
       if (a.style) el.style.cssText = a.style;
       if (a.src) el.src = a.src;
       if (tag === 'wx-input' || tag === 'wx-textarea') {
@@ -130,6 +153,26 @@ async function render(page, name, tree, styleCode) {
   });
 }
 
+// 由移动浏览器派发触摸，读取编译后 WXML 实际绑定的方法名，逐个交给页面逻辑。
+async function checkSwipe(session, page, name, width) {
+  const target = instance(name);
+  target.onShow();
+  for (const [dx,dy,days] of [[-100,0,-1],[100,0,1],[0,-85,0]]) {
+    const before = target.data.date;
+    for (let i=0; i<=5; i++) {
+      const point = { x:width / 2 + dx * i/4, y:148 + dy * i/4, id:1 };
+      await session.send('Input.dispatchTouchEvent', {
+        type:i===0 ? 'touchStart' : i===5 ? 'touchEnd' : 'touchMove',
+        touchPoints:i===5 ? [] : [point],
+      });
+    }
+    const events = await page.evaluate(() => window.touches.splice(0));
+    assert.ok(events.some((e) => e.method === 'swipeStart'), name);
+    for (const e of events) target[e.method](e);
+    assert.equal(target.data.date,F.toDateStr(F.addDays(F.parseDateStr(before),days)),name+' 手势 '+dx+','+dy);
+  }
+}
+
 async function main() {
   if (captures) fs.mkdirSync(captures, { recursive:true });
   const views = fixtures();
@@ -139,10 +182,11 @@ async function main() {
   const browser = await chromium.launch({ executablePath });
   try {
     for (const [width, height] of [[320,460],[375,660],[390,740],[430,810]]) {
-      const ctx = await browser.newContext({ viewport:{ width,height }, isMobile:true, deviceScaleFactor:2, reducedMotion:'reduce' });
+      const ctx = await browser.newContext({ viewport:{ width,height }, isMobile:true, hasTouch:true, deviceScaleFactor:2, reducedMotion:'reduce' });
       const page = await ctx.newPage();
+      const session = await ctx.newCDPSession(page);
       for (const [id, view] of Object.entries(views)) {
-        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous)$/, '');
+        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|slide)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
         function embed(item) {
           if (item.attr && item.attr.src) {
@@ -157,6 +201,15 @@ async function main() {
         const issue = await page.evaluate(() => {
           const rect = (el) => el.getBoundingClientRect();
           const errors = [];
+          const labels = [...document.querySelectorAll('.focus-plot .bar-label,.focus-plot .goal-label')];
+          for (const [i,label] of labels.entries()) {
+            const a = rect(label);
+            if (label.scrollWidth > label.clientWidth+1 || a.left < 0 || a.right > innerWidth ||
+                labels.slice(i+1).some((next) => {
+                  const b = rect(next);
+                  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+                })) errors.push('标注溢出或重叠 ' + label.innerText);
+          }
           if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('页面溢出');
           for (const el of document.querySelectorAll('wx-input,wx-textarea,.tick-box,.cell,.meal-top,.metric,.btn-primary,.btn-ghost,.pill,.set-cell')) {
             const { left, width, right, height } = rect(el);
@@ -186,6 +239,26 @@ async function main() {
         if (id === 'restore-preview') {
           assert.equal((await page.locator('.result').count()), 3);
           assert.ok((await page.locator('.confirm').innerText()).includes('3 条'));
+        }
+        if (id === 'restore-backup' || id === 'restore-done') {
+          assert.equal(await page.locator('.comparison .after').count(),11);
+          assert.equal(await page.locator('.warn').count(),1);
+          const message = id === 'restore-backup' ? '替换并恢复全部数据' : '撤销本次恢复';
+          assert.ok((await page.locator('body').innerText()).includes(message));
+        }
+        if (id === 'training-slide') {
+          const style = () => page.locator('.slide-left').evaluate((el) => getComputedStyle(el).animationName);
+          assert.equal(await style(),'none');
+          await page.emulateMedia({ reducedMotion:'no-preference' });
+          assert.equal(await style(),'slide-a');
+          const x = await page.locator('.slide-left').evaluate((el) => {
+            const animation = el.getAnimations()[0];
+            animation.pause();
+            animation.currentTime = 40;
+            return new DOMMatrix(getComputedStyle(el).transform).m41;
+          });
+          assert.ok(x > 0 && x < width * .06);
+          await page.emulateMedia({ reducedMotion:'reduce' });
         }
         if (id === 'progress') {
           assert.ok((await page.locator('.plot .stroke').count()) >= 8);
@@ -219,8 +292,16 @@ async function main() {
         }
         if (id === 'insights-meals') {
           assert.equal(await page.locator('.metric').count(),4);
+          assert.equal(await page.locator('.column .bar-label').count(),7);
+          assert.equal(await page.locator('.column.picked .bar-label').innerText(),'951');
+          assert.ok((await page.locator('.threshold .goal-label').innerText()).includes('1900'));
+          assert.equal(await page.locator('.overview-chart .bars').count(),31);
           assert.ok((await page.locator('.summary-kcal').innerText()).includes('千卡'));
           assert.ok((await page.locator('.picked-metric').innerText()).includes('951 千卡'));
+        }
+        if (id === 'insights-long') {
+          assert.equal(await page.locator('.column.picked .bar-label').innerText(),'100999');
+          assert.ok((await page.locator('.goal-label').innerText()).includes('99999.99'));
         }
         if (id === 'insights') {
           assert.equal(await page.locator('.cell').count(),31);
@@ -228,7 +309,7 @@ async function main() {
           assert.ok((await page.locator('.month-change').count()) >= 2);
           assert.equal(await page.locator('.cell.active .dot.eat').count(),1);
           assert.equal(await page.locator('.cell.active .badge').count(),1);
-          assert.equal(await page.locator('.markers .extra').count(),1);
+          assert.equal(await page.locator('.markers .badge + .badge, .markers .extra').count(),0);
           assert.equal(await page.locator('.markers .planned').count(),1);
         }
         if (id === 'meal-edit-previous') {
@@ -245,8 +326,10 @@ async function main() {
         }
         if (id === 'meal-edit') assert.equal(await page.locator('.suggest-row').count(),2);
         if (id === 'meal-edit-filled') assert.equal(await page.locator('.macro-inputs wx-input').first().innerText(),'17.76');
+        if (['training','meals','insights'].includes(id)) await checkSwipe(session,page,name,width);
       }
       console.log(width, 'px', Object.keys(views).length, '个页面状态通过');
+      await session.detach();
       await ctx.close();
     }
   } finally { await browser.close(); }

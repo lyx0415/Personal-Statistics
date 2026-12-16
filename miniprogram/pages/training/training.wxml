@@ -2,8 +2,9 @@
 <import src="../../templates/exercises.wxml"/>
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}}">
-  <template is="week" data="{{days,date,dateText,today}}"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}} swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
+  <view class="{{motion}}">
+  <template is="week" data="{{days,date,dateText,today,showHint:!items.length}}"/>
   <view wx:if="{{!items.length}}" class="card train-summary week-overview line">
     <view>
       <view class="kicker">本周训练</view>
@@ -78,6 +79,7 @@
     <view wx:else class="footnote">自动保存在本机 · 仅统计已完成组</view>
     <view class="footnote" wx:if="{{summary.volume}}">容量 = 各组负重 × 次数之和</view>
   </block>
+  </view>
   <view class="dock line rest" wx:if="{{restLeft}}">
     <view class="rest-time">组间休息 <text class="num">{{restLeft}}</text></view>
     <view class="pressable link" bindtap="addRest" hover-class="pressed">＋15 秒</view>

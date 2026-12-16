@@ -4,7 +4,11 @@
   "description": "",
   "private": true,
   "scripts": {
-    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js",
+    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js v24-tests.js",
+    "test:upgrade": "node verify-upgrade.js",
+    "test:volume": "node verify-volume.js",
+    "check:wechat": "node upload-wechat.js --check",
+    "upload:wechat": "node upload-wechat.js --upload",
     "test:wechat": "node wechat-e2e.js",
     "test:layout": "node mobile-layout.js",
     "check": "node check-miniprogram.js"

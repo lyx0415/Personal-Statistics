@@ -25,3 +25,5 @@ button.share-button {
   color: inherit; background: transparent; border-radius: 0;
 }
 button.share-button::after { border: none; }
+.csv-tag { margin-left: 8rpx; padding: 4rpx 13rpx; border-radius: 16rpx; color: #1455bd; background: #eaf2ff; font-size: 22rpx; font-weight: 600; }
+.menu > view:first-child { min-width: 0; margin-right: 14rpx; }

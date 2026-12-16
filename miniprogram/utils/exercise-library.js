@@ -57,13 +57,12 @@ function merge(custom, memory) {
   return Array.from(library.values(), (item, index) => ({ ...item, index }));
 }
 
-function defaultCount(x, memory) {
-  const old = memory.get(T.keyOf(x));
-  if (old) return Math.min(99, old.item.sets.length);
-  return x.count || (x.unit === '分钟' ? 1 : 3);
+// 上次只完成了几组不代表下次只计划做几组。保留用户在自建库中指定的组数。
+function defaultCount(x) {
+  return x.count || T.DEFAULT_SETS;
 }
 
-function toExercise(x, memory, forPlan, count = defaultCount(x, memory)) {
+function toExercise(x, memory, forPlan, count = defaultCount(x)) {
   const old = memory.get(T.keyOf(x));
   if (old && !forPlan) {
     const item = T.copyPlan([old.item])[0];
@@ -71,7 +70,7 @@ function toExercise(x, memory, forPlan, count = defaultCount(x, memory)) {
     while (item.sets.length < count) item.sets.push(T.makeSet());
     return item;
   }
-  // 创建模板时沿用组数，避免把历史数值写成固定目标。
+  // 创建模板时避免把历史数值写成固定目标。
   if (old) return T.makeExercise({ name: x.name, part: x.part, unit: x.unit }, count);
   return T.makeExercise(x, count);
 }

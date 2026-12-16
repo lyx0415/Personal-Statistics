@@ -1,6 +1,6 @@
-<view class="page">
+<view class="page swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
   <!-- 当日汇总 -->
-  <view class="day-hero">
+  <view class="day-hero {{motion}}">
     <view class="day-title">{{dayTitle}}</view>
     <view class="day-amount num">{{dayTotal}}</view>
     <view class="day-sub">{{dayCount}} 节课 · {{dayHours}}</view>

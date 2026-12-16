@@ -1,6 +1,8 @@
 // 预览期间只处理副本。确认时复核涉及的存储键，失败时按写入的逆序恢复原值。
 const D = require('./diary');
 const CSV = require('./csv-import');
+const Backup = require('./backup');
+const { writeChanges } = require('./storage-change');
 const { KEYS } = require('./store');
 const { uid } = require('./local');
 
@@ -118,6 +120,11 @@ function merge({ kind, records }, get) {
 
 function preview(texts) {
   if (!Array.isArray(texts) || !texts.length || texts.length > 3) throw new Error('每次请选择 1 到 3 份 CSV');
+  D.requireSaved();
+  if (texts.some(Backup.matches)) {
+    if (texts.length !== 1) throw new Error('完整备份请单独选择一个 CSV，不能和分类明细混合导入');
+    return Backup.preview(texts[0]);
+  }
   const snapshots = new Map(), summaries = [], kinds = new Set();
   function get(key, fallback) {
     if (!snapshots.has(key)) {
@@ -145,32 +152,18 @@ function preview(texts) {
 }
 
 function apply(plan) {
+  D.requireSaved();
+  if (plan && plan.full) return Backup.apply(plan);
   if (!plan || !plan.added) throw new Error('没有需要新增的记录');
-  const changes = [], written = [];
+  const changes = [];
   for (const entry of plan.snapshots.values()) {
     if (JSON.stringify(load(entry.key)) !== entry.before) throw new Error('本机数据已变化，请重新预览');
-    if (entry.before !== JSON.stringify(entry.after) && Object.keys(entry.after).length) changes.push(entry);
-  }
-  try {
-    for (const entry of changes) {
-      wx.setStorageSync(entry.key, entry.after);
-      written.push(entry);
-      if (JSON.stringify(load(entry.key)) !== JSON.stringify(entry.after)) throw new Error('写入核对失败');
+    const after = JSON.stringify(entry.after);
+    if (entry.before !== after && Object.keys(entry.after).length) {
+      changes.push({ key:entry.key, before:entry.before === 'null' ? null : entry.before, after });
     }
-  } catch (error) {
-    let failed = false;
-    for (const { key, before } of written.reverse()) {
-      try {
-        if (before === 'null') wx.removeStorageSync(key);
-        else wx.setStorageSync(key, JSON.parse(before));
-        if (JSON.stringify(load(key)) !== before) failed = true;
-      } catch (err) { failed = true; }
-    }
-    if (failed) throw new Error('部分写入未能恢复，请先核对本机记录，保留原文件');
-    throw new Error('导入失败，原数据已保留。请检查本机存储空间');
-  } finally {
-    D.clearHistoryCache();
   }
+  writeChanges(changes);
 }
 
 module.exports = { preview, apply };

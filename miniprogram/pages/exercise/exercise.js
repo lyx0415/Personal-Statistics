@@ -5,7 +5,7 @@ const catalog = require('../../utils/exercise-catalog');
 const { tip, failure } = require('../../utils/local');
 
 const batch = 28;
-const initial = { name: '', part: '胸部', unit: '次', count: '1', weight: '', reps: '', libraryId: '', retry: false };
+const initial = { name: '', part: '胸部', unit: '次', count: String(T.DEFAULT_SETS), weight: '', reps: '', libraryId: '', retry: false };
 
 Page({
   onShareAppMessage: require('../../utils/share').onShareAppMessage,
@@ -57,7 +57,7 @@ Page({
       const defaults = x.count ? x.count + ' 组  ' + T.formatSet(x, x.unit) : '';
       return {
         index: x.index, name: x.name, part: x.part, unit: x.unit, order, saved: !!x.id,
-        count: this.counts.get(T.keyOf(x)) || L.defaultCount(x, this.memory),
+        count: this.counts.get(T.keyOf(x)) || L.defaultCount(x),
         last: x.last || '', detail: x.last || defaults,
       };
     });

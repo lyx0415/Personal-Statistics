@@ -10,3 +10,12 @@
 .btn-primary { margin-top: 28rpx; }
 .bottom-action { padding: 28rpx 0 12rpx; }
 .center { text-align: center; }
+.comparison { padding: 10rpx 30rpx; }
+.compare-row { display: flex; align-items: center; text-align: right; color: var(--ink-2); font-size: 27rpx; min-height: 65rpx; }
+.compare-row + .compare-row { border-top: 1rpx solid var(--hairline); }
+.compare-row > view { width: 26%; }
+.compare-row > view:first-child { width: 48%; color: var(--ink-1); text-align: left; }
+.compare-head { font-weight: 650; }
+.compare-row .after { color: #067556; font-weight: 650; }
+.compare-row .warn { color: #ae490b; }
+.safety-link { color: var(--brand); margin-top: 12rpx; padding: 8rpx 0; font-weight: 600; }

@@ -4,6 +4,8 @@ const store = require('../../utils/store');
 const D = require('../../utils/diary');
 const T = require('../../utils/training');
 const Export = require('../../utils/export');
+const CsvShare = require('../../utils/csv-share');
+const Safety = require('../../utils/restore-safety');
 const { guard, tip, failure, openPage } = require('../../utils/local');
 
 Page({
@@ -20,6 +22,8 @@ Page({
 
   onShow() {
     if (share.showPreview(this)) return;
+    D.enterTab('profile');
+    this.setData({ hasRecovery: Safety.exists() });
     if (this.data.inactive) this.setData({ inactive: false });
     this.refresh().catch(failure);
   },
@@ -42,35 +46,16 @@ Page({
 
   restore() { openPage(this, { url: '/pages/restore/restore' }); },
 
+  backup: CsvShare.backup,
+  toggleDetails() { this.setData({ details: !this.data.details }); },
+
   exportCsv(e) {
     return guard(this, async () => {
+      D.requireSaved();
       const { kind, title } = this.data.exports[e.currentTarget.dataset.index];
       const rows = kind === 'tutoring' ? Export.tutoring(await store.getSessions()) : Export.diary(kind);
       if (rows.length < 2) return tip('暂无记录可导出');
-      const csv = Export.csv(rows);
-      const fileName = title + '_' + format.todayStr() + '.csv';
-      const copy = () => wx.setClipboardData({ data: csv, fail: () => tip('复制失败') });
-      const share = () => {
-        const fs = wx.getFileSystemManager();
-        const filePath = wx.env.USER_DATA_PATH + '/' + fileName;
-        fs.writeFile({
-          filePath, data: csv, encoding: 'utf8',
-          success: () => wx.shareFileMessage({
-            filePath, fileName,
-            fail: (error) => { if (!/cancel/.test(error.errMsg)) tip('文件分享失败，可改用复制'); },
-            complete: () => fs.unlink({ filePath }),
-          }),
-          fail: () => tip('写入文件失败，请检查存储空间'),
-        });
-      };
-      const canShare = typeof wx.shareFileMessage === 'function';
-      wx.showActionSheet({
-        itemList: canShare ? ['分享 CSV 文件', '复制 CSV 内容'] : ['复制 CSV 内容'],
-        success: (res) => {
-          try { if (canShare && res.tapIndex === 0) share(); else copy(); }
-          catch (error) { failure(error); }
-        },
-      });
+      CsvShare.share(Export.csv(rows), title);
     });
   },
 

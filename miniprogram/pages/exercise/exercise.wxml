@@ -39,7 +39,7 @@
     <view class="card library">
       <view class="caption" wx:if="{{review}}">调整本次组数，点动作名移除。按选择顺序加入。</view>
       <view class="caption" wx:elif="{{manage}}">共 {{matches}} 个 · 修改默认值不会影响已保存的训练或模板。</view>
-      <view class="caption" wx:else>{{matches}} 项 · {{forPlan ? '常练动作带入组数，开练时再补齐' : '优先带入最近完成的组，可多选'}}</view>
+      <view class="caption" wx:else>{{matches}} 项 · 默认 4 组，可多选并调整组数</view>
       <view class="pressable empty-library" wx:if="{{!list.length}}" hover-class="pressed" bindtap="custom">{{search ? '没找到，使用这个名称新建 ›' : '这里还没有动作，点此新建 ›'}}</view>
       <view class="line pick-row {{item.order ? 'picked' : ''}}" wx:for="{{list}}" wx:key="index">
         <view class="line flexible pick-target pressable" hover-class="pressed" bindtap="toggle" data-index="{{item.index}}">

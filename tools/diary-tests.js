@@ -290,7 +290,7 @@ test('动作记忆跨月并越过最近 12 项，排除未来、当天、未完�
   p.getOpenerEventChannel = () => ({ emit: (name, items) => { added = items; } });
   const target = p.data.list.find((x) => x.name === '卧推' && x.part === '胸部' && x.unit === '次');
   p.toggle(event({ index: target.index })); p.submit();
-  assert.deepEqual(added[0].sets.map((s) => [s.weight,s.reps,s.done]), [['20','15',false], ['37.5','8',false]]);
+  assert.deepEqual(added[0].sets.map((s) => [s.weight,s.reps,s.done]), [['20','15',false], ['37.5','8',false], ['','',false], ['','',false]]);
 });
 
 test('模板按组匹配记忆，明确的 0 和目标次数优先，手动替换不改已完成组、历史和模板', () => {
@@ -488,7 +488,7 @@ test('保存模板失败时餐食只保存一次，失效的模板和日期不�
   assert.equal(instance('routine', { id: 'gone' }).data.ready, false);
 });
 
-test('从常练动作创建模板只带入组数，之后开练跟随更新后的记录', () => {
+test('从常练动作创建模板默认四组且不固定历史重量，之后开练跟随更新后的记录', () => {
   const x = recorded('杠铃卧推', [['35','10'],['37.5','8']]);
   D.saveDay('training', '2026-12-01', [x]);
   const pick = instance('exercise', { date: '2026-12-02', plan: '1' });
@@ -496,13 +496,13 @@ test('从常练动作创建模板只带入组数，之后开练跟随更新后�
   pick.getOpenerEventChannel = () => ({ emit: (event, items) => { plan = items; } });
   pick.toggle(event({ index: 0 }));
   pick.submit();
-  assert.deepEqual(plan[0].sets.map((s) => s.weight), ['','']);
+  assert.deepEqual(plan[0].sets.map((s) => s.weight), ['','','','']);
   plan[0].sets[0].reps = '6';
   D.saveTemplate('training', { name: '胸', items: plan });
   D.saveDay('training', '2026-12-08', [recorded('杠铃卧推', [['42.5','8'],['45','7']])]);
   const p = instance('training'); p.changeDay(day);
   p.startPlan(event({ id: p.data.quick[0].id }));
-  assert.deepEqual(p.data.items[0].sets.map((s) => [s.weight, s.reps]), [['42.5','6'],['45','7']]);
+  assert.deepEqual(p.data.items[0].sets.map((s) => [s.weight, s.reps]), [['42.5','6'],['45','7'],['',''],['','']]);
   assert.equal(D.templates('training')[0].items[0].sets[1].weight, '');
 });
 
@@ -965,12 +965,12 @@ test('复查时逐个调整组数，历史多出的组留空，切回筛选不�
   p.review();
   p.adjustCount(event({ row:0,step:1 })); p.adjustCount(event({ row:1,step:-1 }));
   p.review(); p.review();
-  assert.deepEqual(p.data.list.map((x) => x.count),[3,2]);
+  assert.deepEqual(p.data.list.map((x) => x.count),[5,3]);
   let result;
   p.getOpenerEventChannel = () => ({emit: (_,items) => { result = items; }});
   p.submit();
-  assert.deepEqual(result[0].sets.map((x) => x.weight),['20','25','']);
-  assert.equal(result[1].sets.length,2);
+  assert.deepEqual(result[0].sets.map((x) => x.weight),['20','25','','','']);
+  assert.equal(result[1].sets.length,3);
   assert.deepEqual(D.day('training','2026-12-02'),[old]);
   assert.deepEqual(L.read(),[]);
 });

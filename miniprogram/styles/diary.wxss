@@ -49,6 +49,7 @@
 .week-arrow { font-size: 46rpx; color: var(--ink-2); width: 76rpx; line-height: 80rpx; text-align: center; }
 .week-arrow:last-child { margin-right: -16rpx; }
 .week-days { margin-top: 6rpx; }
+.swipe-tip { text-align: center; margin-top: 14rpx; color: var(--ink-2); font-size: 23rpx; }
 .week-day { width: 84rpx; text-align: center; border-radius: 28rpx; padding: 12rpx 0 10rpx; }
 .weekday { font-size: 23rpx; color: var(--ink-3); }
 .day-num { font-size: 32rpx; margin: 6rpx 0; font-weight: 600; }

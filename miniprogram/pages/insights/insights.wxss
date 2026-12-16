@@ -15,9 +15,9 @@
 .markers { height: 39rpx; justify-content: center; gap: 3rpx; }
 .badge, .planned, .tag { font-size: 24rpx; font-weight: 650; line-height: 35rpx; color: #40516a; background: #eef2f7; border-radius: 10rpx; }
 .badge { width: 35rpx; text-align: center; }
-.markers .badge:only-child { width: 57rpx; }
-.planned { font-weight: 500; font-size: 21rpx; padding: 0 7rpx; color: #546580; background: #f3f5f9; }
-.extra { font-size: 19rpx; line-height: 24rpx; }
+.markers .badge { width: 57rpx; }
+.badge.planned { background: #fff; border: 2rpx dashed #8a9bb1; color: #536885; line-height: 31rpx; }
+.legend .planned { margin-left: 30rpx; }
 .chest { background: #e1edff; color: #144fb8; }
 .shoulder { background: #efe6ff; color: #7434ac; }
 .back { background: #d4f5f3; color: #006862; }
@@ -84,3 +84,24 @@
 .result { text-align: right; max-width: 52%; font-weight: 650; font-size: 29rpx; }
 .result .link { font-size: 24rpx; margin-top: 6rpx; }
 .bottom-action { padding: 18rpx 0; }
+
+/* 月趋势保留总览，选中区间按日放大。目标数字独占左侧，最大值上方预留标注空间。 */
+.range-controls { font-size: 26rpx; font-weight: 600; color: var(--ink-2); }
+.range-controls .week-arrow:first-child { margin-left: -16rpx; }
+.range-controls .disabled { opacity: .28; }
+.focus-plot { display: flex; position: relative; height: 240rpx; margin: 54rpx 0 64rpx; border-bottom: 2rpx solid var(--hairline); }
+.focus-plot.with-goal { margin-left: 120rpx; }
+.column { flex: 1; display: flex; align-items: flex-end; justify-content: center; position: relative; border-radius: 14rpx 14rpx 0 0; }
+.column .bar { width: 55%; max-width: 58rpx; opacity: .68; }
+.column.picked { background: #effaf6; }
+.column.picked .bar { opacity: 1; background: #00856a; }
+.column .bar-label { position: absolute; z-index: 2; bottom: 0; font-size: 25rpx; font-weight: 700; line-height: 36rpx; border-radius: 7rpx; color: #0a554b; background: white; padding: 0 3rpx; white-space: nowrap; margin-bottom: 5rpx; }
+.column .unknown { color: #8a9bad; font-weight: 400; }
+.column .bar-day { position: absolute; top: 100%; line-height: 56rpx; font-size: 23rpx; color: var(--ink-2); }
+.column.picked .bar-day { color: #007954; font-weight: 700; }
+.focus-plot .threshold { z-index: 1; border-top: 3rpx dashed #d8841d; pointer-events: none; }
+.goal-label { position: absolute; right: calc(100% + 8rpx); transform: translateY(-50%); width: 112rpx; text-align: center; padding: 5rpx 0; border-radius: 14rpx; color: #934709; background: #fff2d8; font-size: 24rpx; line-height: 32rpx; font-weight: 700; white-space: nowrap; }
+.goal-label text { display: block; font-size: 21rpx; line-height: 28rpx; font-weight: 500; }
+.overview-chart { height: 68rpx; border-radius: 10rpx; background: #f4f7fb; overflow: hidden; }
+.overview-chart .in-range { background: #d5f4e8; }
+.overview-chart .bars:not(.in-range) .eat { background: #85a6ad; }

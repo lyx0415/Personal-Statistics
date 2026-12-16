@@ -14,9 +14,9 @@ function invalid(line, message) {
 }
 
 // 支持字段内的逗号、成对双引号、换行，以及 Windows / Unix 换行符。
-function scan(text, visit) {
+function scan(text, visit, limit = maxBytes) {
   if (typeof text !== 'string' || !text.length) throw new Error('没有可读取的内容');
-  if (text.length > maxBytes) throw new Error('文件过大，请分批导入');
+  if (text.length > limit) throw new Error('文件过大，请分批导入');
   if (/[\0\uFFFD]/.test(text)) throw new Error('请使用 UTF-8 编码的原始 CSV');
   let row = [], field = '', quoted = false, ended = false, line = 1, first = 1, count = 0;
   for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i <= text.length; i++) {
@@ -139,4 +139,4 @@ function decode(text) {
   return { kind:layout.kind, records };
 }
 
-module.exports = { decode, names, maxBytes };
+module.exports = { decode, names, maxBytes, scan };

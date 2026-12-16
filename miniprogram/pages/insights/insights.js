@@ -14,6 +14,9 @@ const metrics = {
 };
 
 Page({
+  ...require('../../utils/swipe').daily,
+  kind: 'insights',
+  onTabItemTap: D.onTabItemTap,
   onShareAppMessage: share.onShareAppMessage,
   onShareTimeline: share.onShareTimeline,
   data: {
@@ -24,13 +27,12 @@ Page({
 
   onShow() {
     if (share.showPreview(this)) return;
-    const target = D.takeTarget('insights');
-    const date = target ? target.date : (!this.data.date || this.data.date === this.data.today ? F.todayStr() : this.data.date);
-    this.refresh(date, target ? target.section : this.data.section);
-    if (target && wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    const { date, section } = D.showDay(this);
+    this.refresh(date, section || this.data.section);
   },
+  onHide() { this.swipeCancel(); this.setData({ inactive: true }); },
 
-  refresh(date, section = this.data.section) {
+  refresh(date, section = this.data.section, motion = '') {
     if (!D.dateOK(date)) return tip('请选择有效日期');
     // 某个板块读取失败时，另一个板块仍可使用。失败的一侧不能伪装成空记录。
     try { this.training = R.trainingReport(D.month('training', date)); }
@@ -41,7 +43,7 @@ Page({
     catch (err) { this.goals = {}; tip('营养目标读取失败'); }
     const ym = date.slice(0, 7);
     this.setData({
-      today: F.todayStr(), ym, title: F.fmtMonth(ym),
+      today: F.todayStr(), ym, title: F.fmtMonth(ym), motion, inactive: false,
       cells: R.cells(date, this.training, this.meals),
       training: this.training && this.training.counts, meals: this.meals && this.meals.counts,
       distribution: this.training ? this.training.distribution : [],
@@ -49,7 +51,7 @@ Page({
       exerciseCount: this.training ? this.training.exercises.length : 0,
       averageKcal: this.meals ? this.meals.averageKcal : '',
       averages: this.meals ? this.meals.averages : [],
-      ...this.selected(date), ...this.chart(section, this.data.section === section ? this.data.metric : 0),
+      ...this.selected(date), ...this.chart(section, this.data.section === section ? this.data.metric : 0, date),
     });
   },
 
@@ -62,9 +64,18 @@ Page({
     };
   },
 
-  chart(section, metric) {
+  chart(section, metric, date = this.data.date) {
     const { key, unit } = metrics[section][metric];
-    return { section, metrics: metrics[section], metric, unit, chart: R.trend(this[section], key, this.goals[key]) };
+    const chart = R.trend(this[section], key, this.goals[key]);
+    const range = section === 'meals' ? R.detailRange(chart, F.parseDateStr(date).getDate() - 1) : null;
+    return { section, metrics: metrics[section], metric, unit, chart, range };
+  },
+  shiftRange(e) {
+    const { range, chart, dayIndex } = this.data;
+    const step = Number(e.currentTarget.dataset.step);
+    if (!range || (step < 0 ? !range.start : range.end === chart.bars.length)) return;
+    const next = Math.min(chart.bars.length - 1, Math.max(0, dayIndex + step * range.span));
+    this.changeDay(chart.bars[next].date);
   },
   selectSection(e) {
     const section = e.currentTarget.dataset.section;
@@ -81,9 +92,13 @@ Page({
     P.open(this, this.data.date, part || (item && T.keyOf(item)), part || (item && item.name));
   },
   openWorkout(e) { D.switchDay(this, 'training', e.currentTarget.dataset.date); },
-  pick(e) {
-    const date = e.currentTarget.dataset.date;
-    if (date && date.slice(0, 7) === this.data.ym) this.setData(this.selected(date));
+  pick(e) { this.changeDay(e.currentTarget.dataset.date); },
+  changeDay(date, motion = '') {
+    if (!D.dateOK(date)) return;
+    if (date.slice(0, 7) !== this.data.ym) return this.refresh(date, this.data.section, motion);
+    const selected = this.selected(date);
+    if (this.data.section === 'meals') selected.range = R.detailRange(this.data.chart, selected.dayIndex);
+    this.setData({ ...selected, motion });
   },
   pickMonth(e) {
     const [year, month] = e.detail.value.split('-').map(Number);

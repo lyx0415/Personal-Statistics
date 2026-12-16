@@ -17,12 +17,22 @@ Page(Object.assign({}, D.navigation, editor, Rest.actions, {
 
   onShow() {
     if (share.showPreview(this)) return;
+    if (this.revision !== D.storageRevision()) {
+      Rest.stop(this);
+      this.setData({ restSeconds: null });
+      this.revision = D.storageRevision();
+    }
     if (this.data.inactive) this.setData({ inactive: false });
-    this.changeDay(D.showDate(this));
+    this.changeDay(D.showDay(this).date);
     Rest.resume(this);
   },
 
-  onHide() { this.flush(); Rest.pause(this); this.setData({ inactive: true }); },
+  onHide() {
+    this.swipeCancel();
+    if (!this.flush()) D.rememberFailure(this);
+    Rest.pause(this);
+    this.setData({ inactive: true });
+  },
   onUnload() { this.flush(); Rest.pause(this); },
 
   afterCommit(effect) {
@@ -33,13 +43,12 @@ Page(Object.assign({}, D.navigation, editor, Rest.actions, {
         !items.some((x) => x.sets.some((s) => s.id === this.restSet && s.done))) Rest.stop(this);
   },
 
-  changeDay(date) {
+  changeDay(date, motion = '') {
     if (!this.flush()) return;
     try {
-      const week = D.week(this.kind, date, (items) => T.summary(items).done);
-      const items = D.day(this.kind, date);
+      const { week, data, items } = D.viewDay(this.kind, date, (list) => T.summary(list).done);
       let history;
-      try { history = T.history(date); }
+      try { history = T.history(date, data); }
       catch (err) {
         history = { byExercise: new Map(), last: null };
         tip('历史记录读取失败，仍可手动记录');
@@ -53,7 +62,7 @@ Page(Object.assign({}, D.navigation, editor, Rest.actions, {
       const templates = D.templates(this.kind);
       if (date !== this.data.date) Rest.stop(this);
       this.setData({
-        ...week, items, summary: T.summary(items), ...T.weekStats(week.days),
+        ...week, motion, items, summary: T.summary(items), ...T.weekStats(week.days),
         hints: this.getHints(items), effect: null, assist: null, last, quick: templates.slice(0, 3).map(T.planCard),
         planCount: templates.length,
       }, () => this.revealAdded());

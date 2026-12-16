@@ -1,6 +1,6 @@
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="diary insights">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary insights swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
   <view class="month-panel">
     <view class="line month-top">
       <picker mode="date" fields="month" value="{{ym}}" bindchange="pickMonth">
@@ -15,23 +15,21 @@
     <view class="calendar-grid">
       <view class="weekday" wx:for="{{week}}" wx:key="*this">{{item}}</view>
       <view wx:for="{{cells}}" wx:key="id" class="day-slot">
-        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.trained ? item.body : item.planned ? ' 已计划' : ''}}{{item.ate ? ' 已记饮食' : ''}}">
+        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.badge ? ' 首个动作' + item.badge.part : ''}}{{item.planned ? ' 已计划' : ''}}{{item.ate ? ' 已记饮食' : ''}}">
           <view class="day-no">{{item.day}}<view wx:if="{{item.ate}}" class="dot eat"></view></view>
           <view class="markers">
-            <view wx:if="{{item.planned}}" class="planned">计划</view>
-            <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="part" class="badge {{tag.tone}}">{{tag.label}}</view>
-            <text wx:if="{{item.extra}}" class="extra">+</text>
+            <view wx:if="{{item.badge}}" class="badge {{item.badge.tone}} {{item.planned ? 'planned' : ''}}">{{item.badge.label}}</view>
           </view>
         </view>
       </view>
     </view>
     <view class="legend">
-      <text class="badge chest">胸</text><text class="badge shoulder">肩</text><text class="badge back">背</text><text class="badge leg">腿</text>
-      <text class="legend-note">按完成组数排列</text>
+      <text class="badge chest">胸</text><text class="legend-note">首个动作部位</text>
+      <text class="badge planned">背</text><text class="legend-note">仅计划</text>
       <view class="dot eat"></view>已记餐
     </view>
   </view>
-  <view class="card selected">
+  <view class="card selected {{motion}}">
     <view class="line">
       <view class="subhead">{{label}}</view>
       <view class="small-links">
@@ -112,18 +110,34 @@
       </view>
     </view>
     <block wx:if="{{chart}}">
-      <view class="chart">
-        <view class="bars" bindtap="pick" data-date="{{item.date}}" wx:for="{{chart.bars}}" wx:key="date">
+      <view wx:if="{{range}}" class="focus-chart num {{motion}}">
+        <view class="line range-controls">
+          <view class="pressable week-arrow {{!range.start ? 'disabled' : ''}}" data-step="-1" bindtap="shiftRange" hover-class="pressed" aria-label="上一段日期">‹</view>
+          <view>{{range.start + 1}} – {{range.end}} 日 · {{metrics[metric].label}}（{{unit}}）</view>
+          <view class="pressable week-arrow {{range.end === chart.bars.length ? 'disabled' : ''}}" data-step="1" bindtap="shiftRange" hover-class="pressed" aria-label="下一段日期">›</view>
+        </view>
+        <view class="focus-plot {{chart.goal ? 'with-goal' : ''}}">
+          <view wx:if="{{chart.goal}}" class="threshold" style="bottom: {{chart.goalLine}}%">
+            <view class="goal-label"><text>目标</text>{{chart.goal}}</view>
+          </view>
+          <view wx:for="{{range.bars}}" wx:key="date" class="column {{item.date === date ? 'picked' : ''}}" data-date="{{item.date}}" bindtap="pick" aria-label="{{item.day}}日 {{item.known ? item.value + unit : '暂无数据'}}">
+            <view wx:if="{{item.known}}" class="bar eat" style="height: {{item.height}}%"></view>
+            <view class="bar-label {{item.known ? '' : 'unknown'}}" style="bottom: {{item.height}}%">{{item.known ? item.value : '—'}}</view>
+            <view class="bar-day">{{item.day}}日</view>
+          </view>
+        </view>
+      </view>
+      <view class="chart {{range ? 'overview-chart' : ''}}">
+        <view class="bars {{range && index >= range.start && index < range.end ? 'in-range' : ''}}" bindtap="pick" data-date="{{item.date}}" wx:for="{{chart.bars}}" wx:key="date">
           <view wx:if="{{item.known}}" class="bar {{section === 'training' ? 'lift' : 'eat'}} {{item.date === date ? 'highlight' : ''}}" style="height: {{item.height}}%"></view>
         </view>
-        <view wx:if="{{chart.goal}}" class="threshold" style="bottom: {{chart.goalLine}}%"></view>
       </view>
       <view class="line axis"><text>1 日</text><text>月内最高 {{chart.peak}} {{unit}}</text><text>{{chart.bars.length}} 日</text></view>
       <view class="line picked-metric num">
         <view class="flexible">{{date}} · {{chart.bars[dayIndex].known ? chart.bars[dayIndex].value + ' ' + unit : '暂无数据'}}</view>
         <view class="link pressable" data-kind="{{section}}" bindtap="open" hover-class="pressed">{{section === 'training' ? '看训练' : '看饮食'}} ›</view>
       </view>
-      <view class="caption" wx:if="{{chart.goal}}">虚线为每日目标 {{chart.goal}} {{unit}}</view>
+      <view class="caption" wx:if="{{range}}">{{chart.goal ? '虚线为每日目标，' : ''}}“—” 表示未记或未填齐</view>
     </block>
     <view class="caption" wx:else>本月还没有可绘制的{{metrics[metric].label}}数据</view>
     <view class="spaced" wx:if="{{section === 'training' && distribution.length}}">

@@ -2,6 +2,7 @@ const share = require('../../utils/share');
 // pages/calendar/calendar.js 家教账本：月历 + 本月概览 + 今日课程提醒
 const format = require('../../utils/format');
 const store = require('../../utils/store');
+const D = require('../../utils/diary');
 const { failure, openPage } = require('../../utils/local');
 
 function compact(v) {
@@ -10,6 +11,7 @@ function compact(v) {
 }
 
 Page({
+  ...require('../../utils/swipe').monthly,
   onShareAppMessage: share.onShareAppMessage,
   onShareTimeline: share.onShareTimeline,
   data: {
@@ -35,11 +37,16 @@ Page({
 
   onShow() {
     if (share.showPreview(this)) return;
-    if (this.data.inactive) this.setData({ inactive: false });
+    const changed = D.enterTab('calendar');
+    if (this.data.inactive) this.setData({ inactive: false, motion: '' });
+    if (changed) return this.backToday();
     this.refresh().catch(failure);
   },
 
-  onHide() { this.setData({ inactive: true }); },
+  onHide() { this.swipeCancel(); this.setData({ inactive: true }); },
+  onTabItemTap() {
+    if (!this.data.sharePreview && this.data.otherMonth) this.backToday();
+  },
 
   async refresh() {
     const [students, sessions] = await Promise.all([store.getStudents(), store.getSessions()]);
@@ -117,25 +124,17 @@ Page({
     this.setData({ todayLessons: lessons });
   },
 
-  prevMonth() {
-    let { year, month } = this.data;
-    month -= 1;
-    if (month < 1) { month = 12; year -= 1; }
-    this.setData({ year, month });
-    this.refresh().catch(failure);
-  },
-
-  nextMonth() {
-    let { year, month } = this.data;
-    month += 1;
-    if (month > 12) { month = 1; year += 1; }
-    this.setData({ year, month });
+  prevMonth() { this.stepMonth(-1); },
+  nextMonth() { this.stepMonth(1); },
+  stepMonth(step, motion = '') {
+    const d = new Date(this.data.year, this.data.month - 1 + step, 1);
+    this.setData({ year: d.getFullYear(), month: d.getMonth() + 1, motion });
     this.refresh().catch(failure);
   },
 
   backToday() {
     const n = new Date();
-    this.setData({ year: n.getFullYear(), month: n.getMonth() + 1 });
+    this.setData({ year: n.getFullYear(), month: n.getMonth() + 1, motion: '' });
     this.refresh().catch(failure);
   },
 

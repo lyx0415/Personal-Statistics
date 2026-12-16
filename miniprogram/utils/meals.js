@@ -65,16 +65,27 @@ function matches(a, b) {
 }
 
 // 同一天同一个餐次的多条食物一起复用。严格排除当日和未来的记录。
-function lastMeals(date) {
+function lastMeals(date, month) {
+  const recent = scan(date, month || D.monthData('meals', date));
+  if (recent.size < slots.length) {
+    const older = D.priorMonths('meals', date, scan);
+    for (const [slot, entry] of older) if (!recent.has(slot)) recent.set(slot, entry);
+  }
+  return recent;
+}
+
+function scan(date, month) {
   const latest = new Map();
-  D.visit('meals', (list, d) => {
+  function collect(list, d) {
     for (const item of list) {
       if (!latest.has(item.slot)) latest.set(item.slot, { date: d, items: [] });
       const meal = latest.get(item.slot);
       if (meal.date === d) meal.items.push(item);
     }
     if (latest.size === slots.length) return false;
-  }, date);
+  }
+  if (month) D.visitMonth(month, collect, date);
+  else D.visit('meals', collect, date);
   return latest;
 }
 

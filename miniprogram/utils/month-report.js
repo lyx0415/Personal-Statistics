@@ -19,11 +19,14 @@ const badges = {
 
 const primary = new Set(['胸部', '肩部', '背部', '腿部']);
 
+function badge(part) {
+  const [label, tone] = badges[part] || badges.其他;
+  return { part, label, tone };
+}
+
 function bodyTags(counts) {
-  return Array.from(counts, ([part, sets]) => {
-    const [label, tone] = badges[part] || badges.其他;
-    return { part, label, tone, sets };
-  }).sort((a, b) => b.sets - a.sets || Number(primary.has(b.part)) - Number(primary.has(a.part)));
+  return Array.from(counts, ([part, sets]) => ({ ...badge(part), sets }))
+    .sort((a, b) => b.sets - a.sets || Number(primary.has(b.part)) - Number(primary.has(a.part)));
 }
 
 // 按日期保存当日最大负重，月内的变化与趋势页「最高重量」使用相同口径。
@@ -77,7 +80,8 @@ function trainingReport(days) {
       }
     }
     return {
-      date, tags:bodyTags(byPart), done: info.done, total: info.total, volume: info.volume,
+      date, first: items.length ? badge(items[0].part) : null,
+      tags:bodyTags(byPart), done: info.done, total: info.total, volume: info.volume,
       names: items.map((x) => x.name).join('、').slice(0, 120),
     };
   });
@@ -144,8 +148,8 @@ function cells(date, training, meals) {
     const m = meals && meals.daily[day - 1];
     const id = date.slice(0, 8) + F.pad2(day);
     return {
-      day, id, tags:t ? t.tags.slice(0, 2) : [], extra:!!(t && t.tags.length > 2),
-      body:t ? t.tags.map((x) => x.part).join('、') : '', trained: !!(t && t.done), planned: !!(t && t.total && !t.done), ate: !!(m && m.meals),
+      day, id, badge: t ? t.first : null,
+      trained: !!(t && t.done), planned: !!(t && t.total && !t.done), ate: !!(m && m.meals),
     };
   });
 }
@@ -168,4 +172,17 @@ function trend(report, key, goal) {
     })),
   };
 }
-module.exports = { move, trainingReport, mealsReport, cells, trend };
+
+// 月概览始终保留完整序列。明细按数字宽度留出足够的柱间距，避免小屏数字互相遮挡。
+function detailRange(chart, dayIndex) {
+  if (!chart) return null;
+  const digits = Math.max(...chart.bars.map((b) => b.known ? String(b.value).length : 0));
+  const span = digits <= 4 ? 7 : digits <= 6 ? 5 : digits <= 8 ? 4 : 3;
+  const start = Math.floor(dayIndex / span) * span;
+  const end = Math.min(start + span, chart.bars.length);
+  return {
+    start, end, span,
+    bars: chart.bars.slice(start, end).map((b, i) => ({ ...b, day: start + i + 1 })),
+  };
+}
+module.exports = { move, trainingReport, mealsReport, cells, trend, detailRange };

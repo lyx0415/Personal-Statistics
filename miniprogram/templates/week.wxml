@@ -17,5 +17,6 @@
         <view class="mark {{item.marked ? 'visible' : ''}}"></view>
       </view>
     </view>
+    <view class="swipe-tip" wx:if="{{showHint && date === today}}">左滑前一天　·　右滑后一天</view>
   </view>
 </template>

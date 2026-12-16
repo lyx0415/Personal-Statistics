@@ -2,17 +2,31 @@
 const F = require('./format');
 const local = require('./local');
 
-// 每种日记仅缓存一个日期之前的只读摘要。当日数据在页面单独读取，
-// 所以今天反复保存不会导致下次打开选择器时重新遍历所有历史月份。
+// 每个板块最多保留一份选中日摘要、一份月初之前的摘要。同月滑动只需扫描当月。
 const histories = new Map();
-function past(kind, before, build) {
-  const hit = histories.get(kind);
+const previousMonths = new Map();
+function past(kind, before, build, data, cache = histories) {
+  const hit = cache.get(kind);
   if (hit && hit.before === before && hit.build === build) return hit.value;
-  const value = build(before);
-  histories.set(kind, { before, build, value });
+  const value = build(before, data);
+  cache.set(kind, { before, build, value });
   return value;
 }
-function clearHistoryCache() { histories.clear(); }
+function priorMonths(kind, date, build) {
+  return past(kind, date.slice(0, 8) + '01', build, null, previousMonths);
+}
+function clearHistoryCache() { histories.clear(); previousMonths.clear(); }
+
+// 切到「我的」前若有训练输入写入失败，不能导出过期数据或让旧输入覆盖刚恢复的记录。
+let unsavedPage;
+let revision = 0;
+function rememberFailure(page) { unsavedPage = page; }
+function requireSaved() {
+  if (unsavedPage && !unsavedPage.flush()) throw new Error('有训练修改尚未保存，请先回训练页重试');
+  unsavedPage = null;
+}
+function afterRestore() { clearHistoryCache(); revision++; }
+function storageRevision() { return revision; }
 
 function dateOK(date) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && F.toDateStr(F.parseDateStr(date)) === date;
@@ -28,14 +42,17 @@ function monthKey(kind, date) {
   return prefix(kind) + date.slice(0, 7);
 }
 
+function monthData(kind, date) {
+  return local.read(monthKey(kind, date), {});
+}
+
 function day(kind, date) {
-  const data = local.read(monthKey(kind, date), {});
-  return rows(data, date);
+  return rows(monthData(kind, date), date);
 }
 
 // 月历只读选中月份。与 visit 共用行校验，其他月份的损坏数据不会阻塞本月。
 function month(kind, date) {
-  const data = local.read(monthKey(kind, date), {});
+  const data = monthData(kind, date);
   const first = date.slice(0, 7) + '-01';
   const d = F.parseDateStr(first);
   const count = F.monthRange(d.getFullYear(), d.getMonth() + 1).last.getDate();
@@ -58,8 +75,10 @@ function saveDay(kind, date, list) {
   if (list.length) data[date] = list;
   else delete data[date];
   local.write(key, data);
-  const cached = histories.get(kind);
-  if (cached && date < cached.before) histories.delete(kind);
+  for (const cache of [histories, previousMonths]) {
+    const cached = cache.get(kind);
+    if (cached && date < cached.before) cache.delete(kind);
+  }
 }
 
 function templates(kind) {
@@ -91,7 +110,7 @@ function removeTemplate(kind, id) {
   local.write(prefix(kind) + 'templates', templates(kind).filter((t) => t.id !== id));
 }
 
-// 个人设置使用专属键，不参加月记录遍历或 CSV 导出。
+// 个人设置使用专属键，不参加月记录遍历。完整备份包含这些键。
 function preferenceKey(kind, name) {
   if (!['training:rest', 'training:library', 'meals:goals'].includes(kind + ':' + name)) {
     throw new Error('未知个人设置');
@@ -105,24 +124,28 @@ function savePreferences(kind, name, value) {
   local.write(preferenceKey(kind, name), value);
 }
 
-// 只扫描本板块的月键。回调返回 false 时提前停止，如寻找上一次训练。
-function visit(kind, callback, before) {
-  const p = prefix(kind);
-  const keys = wx.getStorageInfoSync().keys.filter((k) =>
-    k.indexOf(p) === 0 && /^\d{4}-\d{2}$/.test(k.slice(p.length)) &&
-    (!before || k.slice(p.length) <= before.slice(0, 7))
-  ).sort().reverse();
-  for (const key of keys) {
-    const data = local.read(key, {});
-    for (const date of Object.keys(data).sort().reverse()) {
-      if (before && date >= before) continue;
-      const list = rows(data, date);
-      if (list.length && callback(list, date) === false) return;
-    }
+function visitMonth(data, callback, before) {
+  for (const date of Object.keys(data).sort().reverse()) {
+    if (before && date >= before) continue;
+    const list = rows(data, date);
+    if (list.length && callback(list, date) === false) return false;
   }
 }
 
-function week(kind, date, metric) {
+// 只扫描本板块的月键。回调返回 false 时提前停止，如寻找上一次训练。
+function visit(kind, callback, before) {
+  const p = prefix(kind);
+  const until = before && before.slice(0, 7);
+  const keys = wx.getStorageInfoSync().keys.filter((k) =>
+    k.indexOf(p) === 0 && /^\d{4}-\d{2}$/.test(k.slice(p.length)) &&
+    (!before || k.slice(p.length) < until || (k.slice(p.length) === until && !before.endsWith('-01')))
+  ).sort().reverse();
+  for (const key of keys) {
+    if (visitMonth(local.read(key, {}), callback, before) === false) return;
+  }
+}
+
+function viewDay(kind, date, metric) {
   const selected = F.parseDateStr(date);
   const start = F.addDays(selected, -((selected.getDay() + 6) % 7));
   const today = F.todayStr();
@@ -139,14 +162,23 @@ function week(kind, date, metric) {
       marked: list.length > 0, value: metric(list),
     });
   }
-  return {
+  const week = {
     date, days, today,
     dateText: selected.getFullYear() + '年' + (selected.getMonth() + 1) + '月' + selected.getDate() + '日',
   };
+  const data = months[monthKey(kind, date)];
+  return { week, data, items: rows(data, date) };
 }
+function week(kind, date, metric) { return viewDay(kind, date, metric).week; }
 
-// switchTab 不传 URL 参数。只在目标页 onShow 消费一次，手动切换标签时保持原日期。
+// switchTab 不传 URL 参数。指定日期的跳转仅在目标页 onShow 消费一次。
 let pendingTab;
+let currentTab;
+function enterTab(kind) {
+  const changed = currentTab !== kind;
+  currentTab = kind;
+  return changed;
+}
 function switchDay(page, kind, date, section) {
   if (page.opening || !dateOK(date) || !['training', 'meals', 'insights'].includes(kind)) return;
   if (page.flush && !page.flush()) return;
@@ -170,16 +202,28 @@ function takeTarget(kind) {
   return request;
 }
 
-function showDate(page) {
+// 只有主栏目切换才重置到今天。编辑、查历史、看趋势后返回仍在原日期。
+function showDay(page) {
+  const switched = enterTab(page.kind);
   const target = takeTarget(page.kind);
-  const date = (target && target.date) || page.selectedDate ||
-    (!page.data.date || page.data.date === page.data.today ? F.todayStr() : page.data.date);
+  const date = (target && target.date) || page.selectedDate || (switched || !page.data.date ||
+    page.data.date === page.data.today ? F.todayStr() : page.data.date);
+  if ((target || (switched && !page.selectedDate && page.data.today)) && wx.pageScrollTo) {
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  }
   page.selectedDate = '';
-  if (target && wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
-  return date;
+  return { date, section: target && target.section };
+}
+
+function onTabItemTap() {
+  if (this.data.inactive || this.data.sharePreview || !this.data.date) return;
+  const today = F.todayStr();
+  if (this.data.date !== today) this.changeDay(today);
+  if (wx.pageScrollTo) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 }
 
 const navigation = {
+  ...require('./swipe').daily, onTabItemTap,
   showMonth() { switchDay(this, 'insights', this.data.date, this.kind); },
   pickDay(e) { this.changeDay(e.currentTarget.dataset.date || e.detail.value); },
   jumpWeek(e) {
@@ -196,6 +240,9 @@ const navigation = {
 };
 
 module.exports = {
-  dateOK, day, month, monthKey, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
-  visit, week, past, clearHistoryCache, preferences, savePreferences, navigation, switchDay, takeTarget, showDate,
+  dateOK, day, month, prefix, monthKey, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
+  visit, visitMonth, monthData, viewDay, week, past, priorMonths, clearHistoryCache, preferences, savePreferences,
+  navigation, switchDay, takeTarget, showDay,
+  enterTab, onTabItemTap,
+  rememberFailure, requireSaved, afterRestore, storageRevision,
 };

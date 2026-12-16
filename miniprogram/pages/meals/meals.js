@@ -14,17 +14,17 @@ Page(Object.assign({}, D.navigation, {
     if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.lastDate = null;
-    this.changeDay(D.showDate(this));
+    this.changeDay(D.showDay(this).date);
   },
 
-  onHide() { this.setData({ inactive: true }); },
+  onHide() { this.swipeCancel(); this.setData({ inactive: true }); },
 
-  changeDay(date) {
+  changeDay(date, motion = '') {
     try {
-      const week = D.week(this.kind, date, (list) => list.length);
-      const summary = M.summary(D.day(this.kind, date));
+      const { week, data, items } = D.viewDay(this.kind, date, (list) => list.length);
+      const summary = M.summary(items);
       if (this.lastDate !== date) {
-        try { this.previous = M.lastMeals(date); }
+        try { this.previous = M.lastMeals(date, data); }
         catch (err) {
           this.previous = new Map();
           tip('历史记录读取失败，仍可手动记录');
@@ -42,7 +42,7 @@ Page(Object.assign({}, D.navigation, {
       const highlight = this.savedId || '';
       this.savedId = '';
       this.setData({
-        ...week, ...summary, ...N.dashboard(summary.values, targets), highlight,
+        ...week, ...summary, ...N.dashboard(summary.values, targets), highlight, motion,
         loggedDays: week.days.filter((d) => d.marked).length,
       }, () => this.reveal(highlight));
     } catch (err) { failure(err); }

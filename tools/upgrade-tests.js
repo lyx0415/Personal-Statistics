@@ -32,7 +32,7 @@ const file = (...rows) => E.csv([E.headers.meals, ...rows]);
 const meal = [date,'早餐','牛奶燕麦','40','12','6','200','id_one'];
 beforeEach(reset);
 
-test('月历按勾选组数显示前两个部位，保留其他部位、饮食和计划', () => {
+test('月历只标第一个动作部位，详情保留其他部位、饮食和计划', () => {
   const rows = [exercise(),exercise('深蹲','腿部'),exercise('推肩','肩部'),exercise('侧平举','肩部'),exercise('划船','背部')];
   const plan = T.copyPlan([exercise()]);
   D.saveDay('training', date, rows.concat(plan));
@@ -41,14 +41,13 @@ test('月历按勾选组数显示前两个部位，保留其他部位、饮食�
   const training = Report.trainingReport(D.month('training',date));
   const meals = Report.mealsReport(D.month('meals', date));
   const cells = Report.cells(date, training, meals).filter((x) => x.day);
-  assert.deepEqual(cells[0].tags.map((x) => [x.label,x.sets]),[['肩',2],['胸',1]]);
-  assert.equal(cells[0].extra,true);
+  assert.deepEqual(cells[0].badge, { label:'胸', tone:'chest', part:'胸部' });
   assert.equal(cells[0].ate,true);
-  assert.equal(cells[0].body,'肩部、胸部、腿部、背部');
+  assert.deepEqual(training.daily[0].tags.map((x) => x.label), ['肩','胸','腿','背']);
   assert.equal(cells[1].planned,true);
   assert.equal(cells[1].trained,false);
-  assert.deepEqual(cells[1].tags,[]);
-  assert.deepEqual(Report.cells(date, null, meals).find((x) => x.day).tags,[]);
+  assert.equal(cells[1].badge.label,'胸');
+  assert.deepEqual(Report.cells(date, null, meals).find((x) => x.day).badge,null);
 });
 
 test('同动作按日取最大重量，同重取次数较多的组，区分计时、部位与未完成计划', () => {
@@ -320,7 +319,7 @@ test('原生选文件取消、读取失败、超限和手动粘贴，取消确�
   assert.equal(p.data.busy,false);
   assert.equal(p.data.error,'');
   const mock = { name:'test.CSV',path:'mock',size:100 };
-  await p.loadFiles([{...mock,size:CSV.maxBytes+1}]);
+  await p.loadFiles([{...mock,size:require('../miniprogram/utils/backup').maxBytes+1}]);
   assert.match(p.data.error,/超过/);
   await p.loadFiles([mock]);
   assert.match(p.data.error,/读取失败/);

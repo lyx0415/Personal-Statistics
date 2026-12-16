@@ -1,6 +1,6 @@
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} page">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} page swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
   <view class="hero card">
     <view class="hero-top">
       <view>
@@ -20,7 +20,7 @@
     <view class="pressable shortcut" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goStudents"><image src="/images/tab-students-active.png"/>学生管理<text>›</text></view>
     <view class="pressable shortcut" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goStats"><image src="/images/tab-stats-active.png"/>收入统计<text>›</text></view>
   </view>
-  <view class="card month">
+  <view class="card month {{motion}}">
     <view class="hero-top">
       <view class="pressable month-title" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="backToday">{{monthTitle}}</view>
       <view class="change-month">

@@ -2,6 +2,7 @@ const D = require('./diary');
 const { uid } = require('./local');
 
 const { parts, units, exercises } = require('./exercise-catalog');
+const DEFAULT_SETS = 4;
 
 function makeSet(source) {
   const s = source || {};
@@ -11,7 +12,7 @@ function makeSet(source) {
 function makeExercise(item, count) {
   return {
     id: uid(), name: item.name, part: item.part, unit: item.unit,
-    sets: Array.from({ length: count || 1 }, () => makeSet(item)),
+    sets: Array.from({ length: count || DEFAULT_SETS }, () => makeSet(item)),
   };
 }
 
@@ -58,15 +59,32 @@ function completed(items) {
     .filter((item) => item.sets.length);
 }
 
-function history(date) {
-  return D.past('training', date, buildHistory);
+function history(date, month) {
+  return D.past('training', date, buildHistory, month);
 }
 
-function buildHistory(date) {
+function buildHistory(date, month) {
+  const recent = scanHistory(date, month || D.monthData('training', date));
+  const older = D.priorMonths('training', date, scanHistory);
+  if (!recent.last) recent.last = older.last;
+  for (const [key, item] of older.byExercise) {
+    if (!recent.byExercise.has(key)) recent.byExercise.set(key, item);
+  }
+  for (const [key, olderChoices] of older.inputs) {
+    const choices = recent.inputs.get(key);
+    if (!choices) recent.inputs.set(key, olderChoices);
+    else for (const field of ['weight','reps']) {
+      for (const x of olderChoices[field]) addOption(choices[field], x.value, x.source);
+    }
+  }
+  return recent;
+}
+
+function scanHistory(date, month) {
   const byExercise = new Map();
   const inputs = new Map();
   let last = null;
-  D.visit('training', (items, d) => {
+  function collect(items, d) {
     // 未勾选的手填数值可以作为有来源的建议，但不作为已完成记录自动回填。
     for (const item of items) {
       const key = keyOf(item);
@@ -91,7 +109,9 @@ function buildHistory(date) {
         entry.item.sets.push(...x.sets);
       }
     }
-  }, date);
+  }
+  if (month) D.visitMonth(month, collect, date);
+  else D.visit('training', collect, date);
   return { byExercise, last, inputs };
 }
 
@@ -169,6 +189,6 @@ function planCard(plan) {
 }
 
 module.exports = {
-  parts, units, exercises, makeSet, makeExercise, copyPlan, validNumber, summary, describe, formatSet,
+  parts, units, exercises, DEFAULT_SETS, makeSet, makeExercise, copyPlan, validNumber, summary, describe, formatSet,
   keyOf, history, suggestions, remember, planCard, weekStats,
 };

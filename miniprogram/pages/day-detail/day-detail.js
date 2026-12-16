@@ -5,6 +5,7 @@ const { failure, guard, tip, openPage } = require('../../utils/local');
 const { dateOK } = require('../../utils/diary');
 
 Page({
+  ...require('../../utils/swipe').daily,
   onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     date: '',
@@ -42,12 +43,15 @@ Page({
   onShow() {
     this.refresh().catch(failure);
   },
+  onHide() { this.swipeCancel(); },
 
   async refresh() {
+    const date = this.data.date;
     const [students, sessions] = await Promise.all([
       store.getStudents(),
-      store.getSessionsByDate(this.data.date),
+      store.getSessionsByDate(date),
     ]);
+    if (date !== this.data.date) return;
     const agg = sessions.reduce(
       (a, r) => {
         a.income += Number(r.amount || 0);
@@ -109,7 +113,16 @@ Page({
   },
 
   onDatePick(e) {
-    this.setData({ 'form.date': e.detail.value, date: e.detail.value });
+    this.changeDay(e.detail.value);
+  },
+
+  changeDay(date, motion = '') {
+    if (!dateOK(date) || this._busy) return;
+    const f = this.data.form;
+    if (motion && (this.data.isEdit || f.studentId || f.hours || f.feePerHour || f.note || f.timeSlot || f.startTime)) {
+      return tip('正在填写课时，请从表单选择日期');
+    }
+    this.setData({ 'form.date': date, date, motion });
     this.refresh().catch(failure);
   },
 

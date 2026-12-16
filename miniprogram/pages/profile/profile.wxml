@@ -26,27 +26,41 @@
       <view class="link">转发 ›</view>
     </button>
   </view>
-  <view class="title">导入与导出</view>
+  <view class="title">数据备份与恢复</view>
   <view class="card">
+    <view wx:if="{{hasRecovery}}" class="pressable menu" hover-class="pressed" bindtap="restore">
+      <view><view class="menu-title danger">有恢复前的副本</view><view class="desc">上次操作可能中断，请核对本机数据</view></view>
+      <view class="link">查看 ›</view>
+    </view>
+    <view class="pressable menu" hover-class="pressed" bindtap="backup">
+      <view><view class="menu-title">导出完整备份 <text class="csv-tag">1 个 CSV</text></view><view class="desc">全部记录、模板、动作库、目标和设置</view></view>
+      <view class="link">备份 ›</view>
+    </view>
     <view class="pressable menu import-menu" hover-class="pressed" bindtap="restore">
-      <view><view class="menu-title">导入 CSV</view><view class="desc">预览后合并，保留本机已有记录</view></view>
+      <view><view class="menu-title">从 CSV 恢复</view><view class="desc">核对备份后恢复，也支持旧版分类明细</view></view>
       <view class="link">导入 ›</view>
     </view>
-    <view class="pressable menu" wx:for="{{exports}}" wx:key="kind" data-index="{{index}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="exportCsv">
-      <view><view class="menu-title">导出{{item.title}}</view><view class="desc">{{item.detail}}</view></view>
-      <view class="link">CSV ›</view>
+    <view class="pressable menu" hover-class="pressed" bindtap="toggleDetails">
+      <view><view class="menu-title">按分类导出明细</view><view class="desc">供表格查看，仅含单类记录</view></view>
+      <view class="link">{{details ? '收起 ⌃' : '展开 ﹀'}}</view>
     </view>
+    <block wx:if="{{details}}">
+      <view class="pressable menu" wx:for="{{exports}}" wx:key="kind" data-index="{{index}}" hover-class="pressed" bindtap="exportCsv">
+        <view><view class="menu-title">{{item.title}}</view><view class="desc">{{item.detail}}</view></view>
+        <view class="link">CSV ›</view>
+      </view>
+    </block>
   </view>
   <view class="title">本机数据</view>
   <view class="card">
     <view class="notice">
       <view class="menu-title">仅保存在这台设备上</view>
-      <view class="desc">换机前请导出明细。CSV 可导回记录，不含模板、动作库、目标及完整学生资料。</view>
+      <view class="desc">换机前请导出完整备份。CSV 未加密，含个人记录及学生资料。请只发给自己，并保留原文件。</view>
     </view>
     <view class="pressable menu" wx:if="{{overview.students || overview.sessions}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="clearData">
       <view><view class="menu-title danger">清空家教数据</view><view class="desc">删除学生及课时，保留训练和饮食</view></view>
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 2.3.0</view>
+  <view class="version">日常记录 · 2.4.0</view>
 </view>
