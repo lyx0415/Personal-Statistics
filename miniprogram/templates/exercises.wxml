@@ -37,6 +37,7 @@
     </view>
     </block>
     <view class="add-set">
+      <view class="pressable" wx:if="{{hints[i].guide}}" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="viewGuide">动作详解</view>
       <view class="pressable" wx:if="{{ex.sets.length > 1}}" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="fillSets">补齐空格</view>
       <view class="pressable" data-i="{{i}}" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="addSet">＋ 添加一组</view>
     </view>

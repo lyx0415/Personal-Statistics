@@ -5,6 +5,7 @@
         <view class="date-title">{{dateText}} <text class="caret">▾</text></view>
       </picker>
       <view class="line">
+        <view class="pressable poster-link" hover-class="pressed" bindtap="showPoster" aria-label="生成当日总结海报"><image class="poster-icon" src="/images/poster.svg"/>海报</view>
         <view wx:if="{{date !== today}}" class="pressable today-link" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="goToday">今天</view>
         <view class="pressable week-arrow" data-days="-7" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="jumpWeek" aria-label="上周">‹</view>
         <view class="pressable week-arrow" data-days="7" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="jumpWeek" aria-label="下周">›</view>
@@ -17,6 +18,5 @@
         <view class="mark {{item.marked ? 'visible' : ''}}"></view>
       </view>
     </view>
-    <view class="swipe-tip" wx:if="{{showHint && date === today}}">左滑前一天　·　右滑后一天</view>
   </view>
 </template>

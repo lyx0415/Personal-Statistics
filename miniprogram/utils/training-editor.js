@@ -1,6 +1,7 @@
 const T = require('./training');
 const D = require('./diary');
 const F = require('./format');
+const Guides = require('./guide-index');
 const { tip, failure, openPage, warnOnExit } = require('./local');
 
 function updateSummary(page, items) {
@@ -16,11 +17,12 @@ function hints(page, items) {
   return items.map((item) => {
     const entry = page.memory && page.memory.get(T.keyOf(item));
     const complete = item.sets.every((s) => s.done);
-    if (!entry) return { label: '', changed: false, complete };
+    const guide = Guides.guideId(item);
+    if (!entry) return { label: '', changed: false, complete, guide };
     const next = T.remember(item, entry.item, true);
     const changed = next.sets.some((s, i) =>
       s.weight !== item.sets[i].weight || s.reps !== item.sets[i].reps);
-    return { complete, label: entry.date.slice(5) + '  ·  ' + T.describe(entry.item), changed };
+    return { complete, guide, label: entry.date.slice(5) + '  ·  ' + T.describe(entry.item), changed };
   });
 }
 
@@ -34,6 +36,11 @@ function locate(page, data) {
 
 module.exports = {
   getHints(items) { return hints(this, items); },
+  viewGuide(e) {
+    const item = this.data.items[e.currentTarget.dataset.i];
+    const id = item && Guides.guideId(item);
+    if (id && this.flush()) openPage(this, { url: '/pages/guide/guide?id=' + id });
+  },
 
   // 输入期间只更新当前字段，连续按键合并写入。切日、离开、勾选前同步落盘。
   flush() {

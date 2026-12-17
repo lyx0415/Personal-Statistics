@@ -11,7 +11,6 @@ function compact(v) {
 }
 
 Page({
-  ...require('../../utils/swipe').monthly,
   onShareAppMessage: share.onShareAppMessage,
   onShareTimeline: share.onShareTimeline,
   data: {
@@ -38,12 +37,12 @@ Page({
   onShow() {
     if (share.showPreview(this)) return;
     const changed = D.enterTab('calendar');
-    if (this.data.inactive) this.setData({ inactive: false, motion: '' });
+    if (this.data.inactive) this.setData({ inactive: false });
     if (changed) return this.backToday();
     this.refresh().catch(failure);
   },
 
-  onHide() { this.swipeCancel(); this.setData({ inactive: true }); },
+  onHide() { this.setData({ inactive: true }); },
   onTabItemTap() {
     if (!this.data.sharePreview && this.data.otherMonth) this.backToday();
   },
@@ -126,15 +125,15 @@ Page({
 
   prevMonth() { this.stepMonth(-1); },
   nextMonth() { this.stepMonth(1); },
-  stepMonth(step, motion = '') {
+  stepMonth(step) {
     const d = new Date(this.data.year, this.data.month - 1 + step, 1);
-    this.setData({ year: d.getFullYear(), month: d.getMonth() + 1, motion });
+    this.setData({ year: d.getFullYear(), month: d.getMonth() + 1 });
     this.refresh().catch(failure);
   },
 
   backToday() {
     const n = new Date();
-    this.setData({ year: n.getFullYear(), month: n.getMonth() + 1, motion: '' });
+    this.setData({ year: n.getFullYear(), month: n.getMonth() + 1 });
     this.refresh().catch(failure);
   },
 

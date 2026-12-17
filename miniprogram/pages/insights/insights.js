@@ -14,9 +14,9 @@ const metrics = {
 };
 
 Page({
-  ...require('../../utils/swipe').daily,
   kind: 'insights',
   onTabItemTap: D.onTabItemTap,
+  showPoster: D.showPoster,
   onShareAppMessage: share.onShareAppMessage,
   onShareTimeline: share.onShareTimeline,
   data: {
@@ -30,9 +30,9 @@ Page({
     const { date, section } = D.showDay(this);
     this.refresh(date, section || this.data.section);
   },
-  onHide() { this.swipeCancel(); this.setData({ inactive: true }); },
+  onHide() { this.setData({ inactive: true }); },
 
-  refresh(date, section = this.data.section, motion = '') {
+  refresh(date, section = this.data.section) {
     if (!D.dateOK(date)) return tip('请选择有效日期');
     // 某个板块读取失败时，另一个板块仍可使用。失败的一侧不能伪装成空记录。
     try { this.training = R.trainingReport(D.month('training', date)); }
@@ -43,7 +43,7 @@ Page({
     catch (err) { this.goals = {}; tip('营养目标读取失败'); }
     const ym = date.slice(0, 7);
     this.setData({
-      today: F.todayStr(), ym, title: F.fmtMonth(ym), motion, inactive: false,
+      today: F.todayStr(), ym, title: F.fmtMonth(ym), inactive: false,
       cells: R.cells(date, this.training, this.meals),
       training: this.training && this.training.counts, meals: this.meals && this.meals.counts,
       distribution: this.training ? this.training.distribution : [],
@@ -93,12 +93,12 @@ Page({
   },
   openWorkout(e) { D.switchDay(this, 'training', e.currentTarget.dataset.date); },
   pick(e) { this.changeDay(e.currentTarget.dataset.date); },
-  changeDay(date, motion = '') {
+  changeDay(date) {
     if (!D.dateOK(date)) return;
-    if (date.slice(0, 7) !== this.data.ym) return this.refresh(date, this.data.section, motion);
+    if (date.slice(0, 7) !== this.data.ym) return this.refresh(date, this.data.section);
     const selected = this.selected(date);
     if (this.data.section === 'meals') selected.range = R.detailRange(this.data.chart, selected.dayIndex);
-    this.setData({ ...selected, motion });
+    this.setData(selected);
   },
   pickMonth(e) {
     const [year, month] = e.detail.value.split('-').map(Number);

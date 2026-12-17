@@ -1,0 +1,39 @@
+<view class="diary guide {{action ? 'with-dock' : ''}} tone-{{tone}}" wx:if="{{id}}">
+  <view class="sequence line" wx:if="{{pos >= 0}}">
+    <view class="pressable" hover-class="pressed" data-step="-1" bindtap="step" aria-disabled="{{pos === 0}}"><text wx:if="{{pos > 0}}">‹ 上一项</text></view>
+    <view class="count num">训练日清单　{{pos+1}} / {{total}}</view>
+    <view class="pressable" hover-class="pressed" data-step="1" bindtap="step" aria-disabled="{{pos === total - 1}}"><text wx:if="{{pos+1 < total}}">下一项 ›</text></view>
+  </view>
+  <view class="card intro">
+    <view class="line">
+      <view class="type">{{stage}} · {{area}}</view>
+      <view class="reference num" wx:if="{{label}}">{{label}}</view>
+    </view>
+    <view class="name">{{name}}</view>
+    <view class="fact"><text>重点</text>{{target}}</view>
+    <view class="fact"><text>器械</text>{{equipment}}</view>
+    <view class="cue">{{cue}}</view>
+  </view>
+  <view class="card instruction">
+    <view class="subhead">动作分解</view>
+    <view wx:for="{{steps}}" wx:key="label" class="step">
+      <view class="number num">{{index+1}}</view>
+      <view class="flexible">
+        <view class="step-name">{{item.label}}</view>
+        <view class="body">{{item.text}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="card correction">
+    <view class="caution">动作自查</view>
+    <view class="body">{{correction}}</view>
+  </view>
+  <view class="card video" wx:if="{{cover}}">
+    <image class="pressable cover" wx:for="{{[id]}}" wx:key="*this" mode="aspectFit" src="{{cover}}" bindtap="copyVideo" binderror="coverError" data-id="{{item}}" aria-role="button" aria-label="复制谭成义的{{name}}教学分享，打开抖音识别"/>
+  </view>
+  <view class="outside safety">量力而行，出现刺痛、麻木或眩晕时停止练习。</view>
+  <view class="dock actions" wx:if="{{action}}">
+    <view class="pressable btn-primary" bindtap="select" hover-class="pressed">{{action}}</view>
+  </view>
+</view>
+<view wx:else class="card">找不到这项教学，请返回动作详解重新选择。</view>

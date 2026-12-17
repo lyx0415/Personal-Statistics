@@ -11,6 +11,9 @@ const T = require('../miniprogram/utils/training');
 const M = require('../miniprogram/utils/meals');
 const N = require('../miniprogram/utils/nutrition');
 const F = require('../miniprogram/utils/format');
+const Poster = require('../miniprogram/utils/poster-data');
+const posters = require('./poster-fixtures').examples();
+const posterDraw = fs.readFileSync(require.resolve('../miniprogram/utils/poster-draw'), 'utf8');
 const root = path.resolve(__dirname, '../miniprogram');
 const captures = process.env.LAYOUT_OUT;
 const date = '2026-12-14';
@@ -94,9 +97,22 @@ function fixtures() {
   N.saveGoals({carb:'99999.99'});
   for (let i=15; i<=22; i++) D.saveDay('meals','2026-12-'+i,[{...breakfast,carb:'99999.99'}, {...lunch,carb:'999.01'}]);
   const longChart = instance('insights'); longChart.refresh('2026-12-16','meals');
-  const slide = instance('training'); slide.changeDay(date, 'slide-left slide-a');
-  return { restore, 'restore-preview':importing, 'restore-backup':backup, 'restore-done':preview,
-    'insights-long':longChart, 'training-slide':slide, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
+  const poster = instance('poster', { date:posters.full.date });
+  poster.setData({ image:'__poster__', working:false, hasTraining:true, hasMeals:true,
+    hasWeight:true, message:'', empty:false });
+  const posterEmpty = instance('poster',{ date:'2024-02-29' });
+  const guides = instance('guides', { date });
+  const program = instance('guides', { date });
+  program.switchTab(event({ index:1 }));
+  const lower = instance('guides', { date });
+  lower.switchTab(event({ index:1 }));
+  lower.chooseDay(event({ index:3 }));
+  const guide = instance('guide', { id:'bench', plan:'push', date });
+  const guideLong = instance('guide', { id:'reverseHyper', plan:'lower', date:'2024-02-29' });
+  return { poster, 'poster-empty':posterEmpty, guides, 'guides-program':program, 'guides-lower':lower,
+    guide, 'guide-long':guideLong,
+    restore, 'restore-preview':importing, 'restore-backup':backup, 'restore-done':preview,
+    'insights-long':longChart, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
     training:t, meals:m, goals:g, history, 'meal-edit':editor, 'meal-edit-previous':previous, exercise:library, 'exercise-selected':selected,
     'training-empty':plain, 'training-rest':rest, 'meal-edit-filled':filled,
     'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
@@ -154,10 +170,10 @@ async function render(page, name, tree, styleCode) {
 }
 
 // 由移动浏览器派发触摸，读取编译后 WXML 实际绑定的方法名，逐个交给页面逻辑。
-async function checkSwipe(session, page, name, width) {
+async function checkScrollKeepsDate(session, page, name, width) {
   const target = instance(name);
   target.onShow();
-  for (const [dx,dy,days] of [[-100,0,-1],[100,0,1],[0,-85,0]]) {
+  for (const [dx,dy] of [[-100,0],[100,0],[0,-85]]) {
     const before = target.data.date;
     for (let i=0; i<=5; i++) {
       const point = { x:width / 2 + dx * i/4, y:148 + dy * i/4, id:1 };
@@ -167,9 +183,9 @@ async function checkSwipe(session, page, name, width) {
       });
     }
     const events = await page.evaluate(() => window.touches.splice(0));
-    assert.ok(events.some((e) => e.method === 'swipeStart'), name);
+    assert.ok(!events.some((e) => /swipe/i.test(e.method)), name);
     for (const e of events) target[e.method](e);
-    assert.equal(target.data.date,F.toDateStr(F.addDays(F.parseDateStr(before),days)),name+' 手势 '+dx+','+dy);
+    assert.equal(target.data.date,before,name+' 手势 '+dx+','+dy);
   }
 }
 
@@ -186,11 +202,17 @@ async function main() {
       const page = await ctx.newPage();
       const session = await ctx.newCDPSession(page);
       for (const [id, view] of Object.entries(views)) {
-        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|slide)$/, '');
+        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|program|lower)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
+        const preview = name === 'poster' ? await page.evaluate(({draw, data}) => {
+          const canvas = document.createElement('canvas');
+          new Function('module', draw + ';return module.exports')({}).draw(canvas, data, 'night');
+          return canvas.toDataURL();
+        }, { draw:posterDraw, data:Poster.build(posters.full) }) : '';
         function embed(item) {
           if (item.attr && item.attr.src) {
             const file = item.attr.src;
+            if (file === '__poster__') { item.attr.src = preview; return; }
             const type = file.endsWith('.svg') ? 'svg+xml' : file.endsWith('.jpg') ? 'jpeg' : 'png';
             item.attr.src = 'data:image/' + type + ';base64,' + fs.readFileSync(path.join(root, file)).toString('base64');
           }
@@ -217,12 +239,12 @@ async function main() {
           }
           const first = document.querySelector('.set-input');
           if (first && rect(first).bottom > innerHeight) errors.push('首组超出首屏 ' + rect(first).bottom);
-          for (const el of document.querySelectorAll('.more,.btn-primary,.btn-ghost,.finish-action,.small-links .link,.rest-setup,.week-arrow')) {
+          for (const el of document.querySelectorAll('.more,.btn-primary,.btn-ghost,.finish-action,.small-links .link,.rest-setup,.week-arrow,.date-title,.poster-link,.toggle,.stage,.area,.choice')) {
             if (el.scrollHeight > el.clientHeight+1 || rect(el).height > innerWidth * .15) errors.push('按钮换行 ' + el.className);
           }
           const dock = document.querySelector('.dock');
           if (dock) {
-            const controls = [...document.querySelectorAll('wx-input,wx-textarea,.pick-row,.set-input,.bottom-action,.remove,wx-switch')];
+            const controls = [...document.querySelectorAll('wx-input,wx-textarea,.pick-row,.set-input,.bottom-action,.remove,wx-switch,.poster,.safety,.plan-tip,.lesson')];
             if (controls.some((el) => rect(el).bottom > document.documentElement.scrollHeight - rect(dock).height + 1)) {
               errors.push('滚到底后仍被底栏遮挡');
             }
@@ -232,10 +254,25 @@ async function main() {
         });
         if (captures) await page.screenshot({
           path:path.join(captures, width+'-'+id+'.png'),
-          fullPage: !(await page.locator('.dock').count()) && !['history','exercise','meals-long'].includes(id),
+          fullPage: !(await page.locator('.dock').count()) && !['history','exercise','meals-long','guides'].includes(id),
         });
         assert.deepEqual(issue, [], id + ' @ ' + width + ': ' + issue);
         assert.ok((await page.locator('body').innerText()).trim().length > 8, id);
+        if (id === 'poster') {
+          assert.equal(await page.locator('.swatch').count(),3);
+          assert.equal(await page.locator('.checked').count(),2);
+          assert.ok((await page.locator('.poster').boundingBox()).width > width * .9);
+          assert.equal(await page.locator('.dock .btn-primary').innerText(),'分享图片');
+        }
+        if (id === 'poster-empty') assert.equal(await page.locator('.poster,.dock').count(),0);
+        if (id === 'guides') assert.equal(await page.locator('.area').count(),10);
+        if (id === 'guides-program') assert.equal(await page.locator('.lesson').count(),5);
+        if (id === 'guides-lower') assert.equal(await page.locator('.lesson').count(),8);
+        if (name === 'guide') {
+          assert.equal(await page.locator('.step').count(),3);
+          assert.equal(await page.locator('.video').count(),view.data.cover ? 1 : 0);
+        }
+        if (['training','meals','insights'].includes(id)) assert.equal(await page.locator('.poster-link').count(),1);
         if (id === 'restore-preview') {
           assert.equal((await page.locator('.result').count()), 3);
           assert.ok((await page.locator('.confirm').innerText()).includes('3 条'));
@@ -245,20 +282,6 @@ async function main() {
           assert.equal(await page.locator('.warn').count(),1);
           const message = id === 'restore-backup' ? '替换并恢复全部数据' : '撤销本次恢复';
           assert.ok((await page.locator('body').innerText()).includes(message));
-        }
-        if (id === 'training-slide') {
-          const style = () => page.locator('.slide-left').evaluate((el) => getComputedStyle(el).animationName);
-          assert.equal(await style(),'none');
-          await page.emulateMedia({ reducedMotion:'no-preference' });
-          assert.equal(await style(),'slide-a');
-          const x = await page.locator('.slide-left').evaluate((el) => {
-            const animation = el.getAnimations()[0];
-            animation.pause();
-            animation.currentTime = 40;
-            return new DOMMatrix(getComputedStyle(el).transform).m41;
-          });
-          assert.ok(x > 0 && x < width * .06);
-          await page.emulateMedia({ reducedMotion:'reduce' });
         }
         if (id === 'progress') {
           assert.ok((await page.locator('.plot .stroke').count()) >= 8);
@@ -326,7 +349,7 @@ async function main() {
         }
         if (id === 'meal-edit') assert.equal(await page.locator('.suggest-row').count(),2);
         if (id === 'meal-edit-filled') assert.equal(await page.locator('.macro-inputs wx-input').first().innerText(),'17.76');
-        if (['training','meals','insights'].includes(id)) await checkSwipe(session,page,name,width);
+        if (['training','meals','insights'].includes(id)) await checkScrollKeepsDate(session,page,name,width);
       }
       console.log(width, 'px', Object.keys(views).length, '个页面状态通过');
       await session.detach();

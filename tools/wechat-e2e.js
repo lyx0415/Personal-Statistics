@@ -6,7 +6,7 @@ const path = require('node:path');
 const { prefix } = require('./stage-wechat');
 const F = require('../miniprogram/utils/format');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const out = path.resolve(__dirname, '../docs/模拟器验收-2.4');
+const out = path.resolve(__dirname, '../docs/模拟器验收-2.5');
 fs.mkdirSync(out, { recursive: true });
 
 async function test() {
@@ -50,14 +50,6 @@ async function test() {
   async function tab(name) {
     await m.evaluate((n) => { wx.switchTab({ url: '/pages/' + n + '/' + n }); }, name);
     await ready(name);
-  }
-  async function swipe(step) {
-    await m.evaluate((dx) => {
-      const page = getCurrentPages().slice(-1)[0];
-      page.swipeStart({target:{dataset:{}}, touches:[{identifier:1,clientX:150,clientY:120}], timeStamp:1});
-      page.swipeEnd({touches:[],changedTouches:[{identifier:1,clientX:150 + dx,clientY:110}],timeStamp:160});
-    },step * 90);
-    await wait(230);
   }
   async function back(name) {
     await m.evaluate(() => { wx.navigateBack(); });
@@ -143,18 +135,27 @@ async function test() {
     await check('空白训练首页', (await state('items')).length, 0);
     await check('无训练初始状态', (await state('summary')).done, 0);
     await shot('训练空白');
-    await swipe(-1);
-    await check('训练左滑前一天',await state('date'),before);
-    await tab('meals'); await swipe(-1);
-    await check('饮食左滑前一天',await state('date'),before);
+    await act('showPoster'); await ready('poster');
+    await check('当天无记录不生成海报',await state('empty'),true);
+    await back('training');
+    await act('showGuides'); await ready('guides');
+    await act('input',{},'杠铃卧推');
+    await act('open',{id:'bench'}); await ready('guide');
+    await check('卧推教学三步', (await state('steps')).length,3);
+    await shot('动作详解');
+    await back('guides'); await back('training');
+    await act('pickDay',{date:before});
+    await check('训练点选前一天',await state('date'),before);
+    await tab('meals'); await act('pickDay',{date:before});
+    await check('饮食点选前一天',await state('date'),before);
     await tab('training');
     await check('切回训练默认今天',await state('date'),today);
-    await swipe(-1);
+    await act('pickDay',{date:before});
     await check('首次使用没有预制计划', await state('quick'), []);
     await act('choosePlan'); await ready('routine');
     await act('nameInput', {}, '胸肩训练');
     await act('addExercise'); await ready('exercise');
-    await check('动作库仍可使用', (await state('matches')), 232);
+    await check('动作库仍可使用', (await state('matches')), 254);
     await check('模板内添加动作按计划模式处理', await state('forPlan'), true);
     await act('toggle', { index: 0 }); await act('toggle', { index: 1 });
     await act('review');
@@ -359,11 +360,21 @@ async function test() {
     await until(() => m.evaluate(() => !!getApp().goalLayout),'读取目标布局');
     await check('三项目标和进度条可见，差额行已移除',await m.evaluate(() => getApp().goalLayout),[3,3,0]);
     await shot('每日目标');
+    await act('showPoster'); await ready('poster');
+    await until(async () => !!await state('image'), '生成每日海报');
+    const firstImage = await state('image');
+    await check('海报选中训练和饮食', [await state('hasTraining'),await state('hasMeals')],[true,true]);
+    await shot('每日海报');
+    await act('change',{key:'weights'});
+    await act('change',{key:'scope',value:1});
+    await until(async () => !!await state('image') && (await state('image'))!==firstImage, '重新生成海报');
+    await check('训练海报隐藏重量',await state('weights'),false);
+    await back('meals');
     await act('showMonth'); await ready('insights');
     await check('饮食跳月历', await state('section'),'meals');
     await check('月历日期定位', await state('date'),today);
-    await swipe(-1); await check('月历左滑前一天',await state('date'),before);
-    await swipe(1); await check('月历右滑后一天',await state('date'),today);
+    await act('pick',{date:before}); await check('月历点选前一天',await state('date'),before);
+    await act('pick',{date:today}); await check('月历点选后一天',await state('date'),today);
     await check('当天饮食汇总', (await state('food')).meals,3);
     await check('当天训练汇总', (await state('workout')).done,2);
     await act('selectMetric',{index:3});
@@ -429,7 +440,7 @@ async function test() {
       if (getApp().globalData.qaPrefix !== p) throw Error('非隔离目录');
       const fs = wx.getFileSystemManager();
       return rows.map((text, i) => {
-        const name = 'qa-v24-' + Date.now() + '-' + i + '.csv';
+        const name = 'qa-v25-' + Date.now() + '-' + i + '.csv';
         const path = wx.env.USER_DATA_PATH + '/' + name;
         fs.writeFileSync(path, text, 'utf8');
         return { path, name, size:text.length * 3, type:'file' };

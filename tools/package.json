@@ -4,14 +4,16 @@
   "description": "",
   "private": true,
   "scripts": {
-    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js v24-tests.js",
+    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js v24-tests.js poster-tests.js guide-tests.js video-tests.js",
+    "videos": "node verify-videos.js",
+    "test:poster": "node poster-render.js",
     "test:upgrade": "node verify-upgrade.js",
     "test:volume": "node verify-volume.js",
     "check:wechat": "node upload-wechat.js --check",
     "upload:wechat": "node upload-wechat.js --upload",
     "test:wechat": "node wechat-e2e.js",
     "test:layout": "node mobile-layout.js",
-    "check": "node check-miniprogram.js"
+    "check": "node verify-videos.js --check && node check-miniprogram.js"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +22,7 @@
   "devDependencies": {
     "miniprogram-automator": "^0.13.0",
     "miniprogram-compiler": "0.2.3",
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.56.1",
+    "sharp": "0.34.5"
   }
 }

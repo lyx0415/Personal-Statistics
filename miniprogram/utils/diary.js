@@ -2,7 +2,7 @@
 const F = require('./format');
 const local = require('./local');
 
-// 每个板块最多保留一份选中日摘要、一份月初之前的摘要。同月滑动只需扫描当月。
+// 每个板块最多保留一份选中日摘要、一份月初之前的摘要。同月选日只需扫描当月。
 const histories = new Map();
 const previousMonths = new Map();
 function past(kind, before, build, data, cache = histories) {
@@ -215,6 +215,12 @@ function showDay(page) {
   return { date, section: target && target.section };
 }
 
+function showPoster() {
+  if (this.data.sharePreview || !dateOK(this.data.date)) return;
+  if (this.flush && !this.flush()) return;
+  local.openPage(this, { url: '/pages/poster/poster?date=' + this.data.date });
+}
+
 function onTabItemTap() {
   if (this.data.inactive || this.data.sharePreview || !this.data.date) return;
   const today = F.todayStr();
@@ -223,7 +229,7 @@ function onTabItemTap() {
 }
 
 const navigation = {
-  ...require('./swipe').daily, onTabItemTap,
+  onTabItemTap, showPoster,
   showMonth() { switchDay(this, 'insights', this.data.date, this.kind); },
   pickDay(e) { this.changeDay(e.currentTarget.dataset.date || e.detail.value); },
   jumpWeek(e) {
@@ -242,7 +248,7 @@ const navigation = {
 module.exports = {
   dateOK, day, month, prefix, monthKey, saveDay, templates, saveTemplate, removeTemplate, moveTemplateFirst,
   visit, visitMonth, monthData, viewDay, week, past, priorMonths, clearHistoryCache, preferences, savePreferences,
-  navigation, switchDay, takeTarget, showDay,
+  navigation, switchDay, takeTarget, showDay, showPoster,
   enterTab, onTabItemTap,
   rememberFailure, requireSaved, afterRestore, storageRevision,
 };

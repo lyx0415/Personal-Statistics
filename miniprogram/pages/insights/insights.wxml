@@ -1,6 +1,6 @@
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary insights swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary insights">
   <view class="month-panel">
     <view class="line month-top">
       <picker mode="date" fields="month" value="{{ym}}" bindchange="pickMonth">
@@ -29,10 +29,11 @@
       <view class="dot eat"></view>已记餐
     </view>
   </view>
-  <view class="card selected {{motion}}">
+  <view class="card selected">
     <view class="line">
       <view class="subhead">{{label}}</view>
       <view class="small-links">
+        <view class="pressable poster-link" hover-class="pressed" bindtap="showPoster" aria-label="生成当日总结海报"><image class="poster-icon" src="/images/poster.svg"/>海报</view>
         <view class="link pressable" data-kind="training" bindtap="open" hover-class="pressed">{{workout.total ? '看训练' : '记训练'}} ›</view>
         <view class="link pressable" data-kind="meals" bindtap="open" hover-class="pressed">{{food.meals ? '看饮食' : '记饮食'}} ›</view>
       </view>
@@ -110,7 +111,7 @@
       </view>
     </view>
     <block wx:if="{{chart}}">
-      <view wx:if="{{range}}" class="focus-chart num {{motion}}">
+      <view wx:if="{{range}}" class="focus-chart num">
         <view class="line range-controls">
           <view class="pressable week-arrow {{!range.start ? 'disabled' : ''}}" data-step="-1" bindtap="shiftRange" hover-class="pressed" aria-label="上一段日期">‹</view>
           <view>{{range.start + 1}} – {{range.end}} 日 · {{metrics[metric].label}}（{{unit}}）</view>

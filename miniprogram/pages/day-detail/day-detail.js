@@ -5,7 +5,6 @@ const { failure, guard, tip, openPage } = require('../../utils/local');
 const { dateOK } = require('../../utils/diary');
 
 Page({
-  ...require('../../utils/swipe').daily,
   onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
     date: '',
@@ -43,7 +42,6 @@ Page({
   onShow() {
     this.refresh().catch(failure);
   },
-  onHide() { this.swipeCancel(); },
 
   async refresh() {
     const date = this.data.date;
@@ -116,13 +114,9 @@ Page({
     this.changeDay(e.detail.value);
   },
 
-  changeDay(date, motion = '') {
+  changeDay(date) {
     if (!dateOK(date) || this._busy) return;
-    const f = this.data.form;
-    if (motion && (this.data.isEdit || f.studentId || f.hours || f.feePerHour || f.note || f.timeSlot || f.startTime)) {
-      return tip('正在填写课时，请从表单选择日期');
-    }
-    this.setData({ 'form.date': date, date, motion });
+    this.setData({ 'form.date': date, date });
     this.refresh().catch(failure);
   },
 

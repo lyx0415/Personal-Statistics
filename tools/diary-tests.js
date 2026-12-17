@@ -42,7 +42,7 @@ test('历史倒序、日期上界、提前停止，删除某天不影响其他�
 });
 
 test('动作库保留原有动作，首次进入没有预制计划，可直接新建模板', () => {
-  assert.equal(new Set(T.exercises.map((e) => e.name)).size, 232);
+  assert.equal(new Set(T.exercises.map((e) => e.name)).size, 254);
   assert.ok(T.exercises.every((x) => T.parts.includes(x.part) && T.units.includes(x.unit)));
   const page = instance('plans', { date: day });
   page.onShow();
@@ -722,7 +722,7 @@ const L = require('../miniprogram/utils/exercise-library');
 const custom = { name: '我的支撑', part: '核心', unit: '秒', count: '2', weight: '2.5', reps: '45' };
 test('动作库别名、组合搜索、加载更多和跨分类多选，复查时只移除指定动作', () => {
   const p = instance('exercise', { date: day });
-  assert.equal(p.data.matches, 232);
+  assert.equal(p.data.matches, T.exercises.length);
   assert.ok(p.data.list.length < p.data.matches);
   const size = p.data.list.length;
   p.onReachBottom();

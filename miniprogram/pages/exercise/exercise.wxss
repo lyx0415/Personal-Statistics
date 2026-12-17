@@ -9,6 +9,7 @@
 .pick-target .caption { margin-top: 6rpx; }
 .picked .subhead { color: var(--brand); }
 .edit-saved { padding: 26rpx 6rpx 26rpx 20rpx; }
+.guide-link { flex: none; padding: 28rpx 10rpx 28rpx 20rpx; }
 .remove, .bottom-action, .empty-library { padding: 28rpx 0; text-align: center; }
 .empty-library { color: var(--brand); }
 @media (prefers-reduced-motion: no-preference) {

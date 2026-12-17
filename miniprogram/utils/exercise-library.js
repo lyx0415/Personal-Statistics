@@ -20,7 +20,9 @@ function save(form, id) {
   if (error) return { error };
   const list = read();
   const key = T.keyOf(form);
-  if (T.exercises.some((x) => T.keyOf(x) === key) || list.some((x) => x.id !== id && T.keyOf(x) === key)) {
+  // 新增内置动作可能与旧版自建项重名。允许原项继续修改默认值。
+  const same = id && list.some((x) => x.id === id && T.keyOf(x) === key);
+  if ((!same && T.exercises.some((x) => T.keyOf(x) === key)) || list.some((x) => x.id !== id && T.keyOf(x) === key)) {
     return { error: '已有同名同部位动作，请从库中选择' };
   }
   const item = {

@@ -49,6 +49,7 @@
           </view>
           <view wx:if="{{!manage && !review}}" class="tick {{item.order ? 'checked' : ''}}">{{item.order || ''}}</view>
         </view>
+        <view wx:if="{{item.guide && !review && !manage}}" class="pressable link guide-link" hover-class="pressed" bindtap="viewGuide" data-index="{{item.index}}" aria-label="查看{{item.name}}详解">详解</view>
         <view wx:if="{{review}}" class="line stepper">
           <view class="pressable step" hover-class="pressed" bindtap="adjustCount" data-row="{{index}}" data-step="-1" aria-label="减少一组">−</view>
           <view class="num">{{item.count}} 组</view>

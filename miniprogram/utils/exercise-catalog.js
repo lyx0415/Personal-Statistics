@@ -71,6 +71,19 @@ parts.forEach((part) => library[part].forEach((name) => {
   exercises.push({ name, part, unit });
 }));
 
+// 只在末尾追加。2.4 已有的部位、名称、单位和排列顺序保持不变。
+for (const [part, names] of Object.entries({
+  肩部: ['龙门架 Y 举', '弹力带绑肘滑墙', '弹力带肩内旋', '前锯肌推墙', '肩胛平面抬举', '肩胛俯卧撑'],
+  背部: ['俯卧 TYW', '弹力带肩胛后缩'],
+  手臂: ['弹力带三头后伸', '手腕桡偏', '弹力带下压'],
+  臀部: ['反向山羊挺身', '单腿支撑旋转', '90/90 髋旋转'],
+  腿部: ['站姿哑铃提膝', '单腿提踵', '徒手提膝', '踝关节顶墙'],
+  全身: ['弓步蹲哑铃推肩'],
+  拉伸: ['青蛙趴', '肱二头肌拉伸', '前臂屈肌拉伸'],
+})) {
+  for (const name of names) exercises.push({ name, part, unit: part === '拉伸' ? '秒' : '次' });
+}
+
 const aliases = {
   杠铃卧推: '平板卧推 平板杠铃卧推 bench press', 深蹲: 'squat', 颈后杠铃深蹲: '杠铃深蹲 背蹲',
   俯卧撑: '伏地挺身 push up', 引体向上: '引体 pull up', 硬拉: 'deadlift',
@@ -79,6 +92,17 @@ const aliases = {
   器械推胸: '坐姿推胸', 腿举: '倒蹬 蹬腿', 蝴蝶机夹胸: '器械夹胸',
   高位下拉: '宽握下拉', 坐姿划船: '低位划船 坐姿绳索划船', 坡度走: '爬坡',
   弓步蹲: '箭步蹲', 史密斯卧推: '史密斯机卧推', 高脚杯深蹲: '杯式深蹲',
+  器械划船: '固定划船 固定器械划船', 面拉: '绳索面拉 龙门架面拉',
+  哑铃弯举: '二头弯举 肱二头肌弯举', 哑铃推肩: '坐姿推肩 哑铃肩推',
+  俯身哑铃飞鸟: '俯身反向飞鸟 肩部飞鸟', '龙门架 Y 举': '绳索Y举 Y字上举',
+  反向山羊挺身: '反向背伸 抬腿伸髋 reverse hyper',
+  站姿哑铃提膝: '单腿哑铃抬腿 负重提膝 站姿屈髋', 徒手提膝: '单腿抬腿 站姿提膝',
+  哑铃罗马尼亚硬拉: '罗马尼亚哑铃硬拉 哑铃RDL', 跳跃弓步蹲: '交替跳跃弓步蹲 弓步跳',
+  髋内收: '坐姿内收肌 坐姿髋内收 夹腿', 髋外展: '坐姿外展 坐姿髋外展 分腿',
+  单腿提踵: '小腿单腿垫脚 单腿踮脚', '俯卧 TYW': '中下斜方 菱形肌',
+  弹力带绑肘滑墙: '肩胛骨上回旋 肩屈 弹力带绑肘', 肩胛平面抬举: '冈上肌激活',
+  弹力带三头后伸: '弹力带三头伸直后伸 肘伸', 弹力带下压: '三头激活',
+  肱二头肌拉伸: '二头放松', 前锯肌推墙: '前锯肌激活', 肩胛俯卧撑: '肩胛外展',
 };
 
 function matches(item, search) {
@@ -86,4 +110,4 @@ function matches(item, search) {
   const words = [item.name, item.part, Object.prototype.hasOwnProperty.call(aliases, item.name) ? aliases[item.name] : ''].map(clean);
   return search.toLowerCase().trim().split(/\s+/).every((word) => words.some((s) => s.includes(clean(word))));
 }
-module.exports = { parts, units, exercises, matches };
+module.exports = { parts, units, exercises, matches, aliases };

@@ -21,56 +21,22 @@ const movement = (index = 0, sets = 3) => {
 };
 beforeEach(reset);
 
-function touch(x, y = 175, id = 1, time = 10) {
-  return { timeStamp:time, target:{dataset:{}}, touches:[{ clientX:x, clientY:y, identifier:id }] };
-}
-function end(page, x, y = 175, id = 1, time = 160) {
-  page.swipeEnd({ timeStamp:time, touches:[], changedTouches: touch(x, y, id).touches });
-}
-function swipe(page, step) {
-  page.swipeStart(touch(160));
-  page.swipeMove(touch(160 + step * 25));
-  end(page, 160 + step * 90);
-}
-
-test('训练、饮食、月历左滑前一天，右滑后一天，跨年、闰日与连续滑动方向正确', () => {
-  for (const name of ['training', 'meals', 'insights']) {
-    const page = instance(name);
+test('只用点选或日期选择器换日，跨年、闰日正确，页面不再安装滑动切换手势', () => {
+  for (const name of ['training', 'meals', 'insights', 'day-detail', 'calendar']) {
+    const page = instance(name, {date});
+    for (const method of ['swipeStart','swipeMove','swipeEnd','swipeCancel']) {
+      assert.equal(page[method], undefined, name);
+    }
+    if (['day-detail','calendar'].includes(name)) continue;
     page.onShow();
-    page.changeDay('2024-03-01');
-    swipe(page, -1);
-    assert.equal(page.data.date, date);
-    assert.match(page.data.motion, /slide-left/);
-    const first = page.data.motion;
-    swipe(page, -1);
-    assert.notEqual(page.data.motion, first);
-    assert.equal(page.data.date, '2024-02-28');
-    swipe(page, 1);
-    assert.equal(page.data.date, date);
-    assert.match(page.data.motion, /slide-right/);
-    page.changeDay('2025-01-01');
-    swipe(page, -1);
-    assert.equal(page.data.date, '2024-12-31');
-    if (name === 'insights') assert.equal(page.data.ym, '2024-12');
-    else assert.equal(page.data.days.filter((x) => x.date === page.data.date).length, 1);
+    for (const target of ['2024-03-01', date, '2024-02-28', date, '2025-01-01', '2024-12-31']) {
+      if (name === 'insights') page.pick(event({ date: target }));
+      else page.pickDay(event({ date: target }));
+      assert.equal(page.data.date, target);
+      if (name === 'insights') assert.equal(page.data.ym, target.slice(0,7));
+      else assert.equal(page.data.days.filter((x) => x.date === target).length, 1);
+    }
   }
-  assert.equal(mem.size, 0);
-});
-
-test('纵向滚动、斜滑、输入框、短滑、多指、触摸取消、迟到的事件都不会意外切日', () => {
-  const page = instance('training');
-  page.changeDay(date);
-  page.swipeStart(touch(180)); end(page, 144);
-  page.swipeStart(touch(180)); end(page, 110, 110);
-  page.swipeStart(touch(180)); page.swipeMove(touch(178, 205)); end(page, 81);
-  page.swipeStart({ ...touch(180), target:{dataset:{field:'weight'}} }); end(page, 50);
-  page.swipeStart(touch(180)); page.swipeMove({ touches:[{},{}] }); end(page, 55);
-  page.swipeStart(touch(180)); page.swipeCancel(); end(page, 95);
-  page.swipeStart(touch(180)); end(page, 65, 175, 2);
-  page.swipeStart(touch(180)); end(page, 65, 175, 1, 1200);
-  assert.equal(page.data.date, date);
-  page.swipeStart(touch(180)); page.changeDay('2024-03-01'); end(page, 65);
-  assert.equal(page.data.date, '2024-03-01');
   assert.equal(mem.size, 0);
 });
 
@@ -96,12 +62,12 @@ test('切换底栏默认今天；点包含日期的入口只定位一次；编�
   assert.equal(mem.size, 0);
 });
 
-test('家教月历左右滑动跨年，切换主栏目后定位本月', () => {
+test('家教月历点按跨年，切换主栏目后定位本月', () => {
   const c = instance('calendar');
   c.onShow(); c.setData({ year:2024, month:1 });
-  swipe(c,-1);
+  c.prevMonth();
   assert.deepEqual([c.data.year,c.data.month],[2023,12]);
-  swipe(c,1); assert.equal(c.data.month,1);
+  c.nextMonth(); assert.equal(c.data.month,1);
   c.onHide(); instance('meals').onShow(); c.onShow();
   assert.deepEqual([c.data.year,c.data.month],[new Date().getFullYear(),new Date().getMonth()+1]);
 });
@@ -115,7 +81,7 @@ test('换日前落盘，未写入时保持原日与输入，离开后不能用�
   page.onSetInput(event(dataset,'59.5'));
   const write = wx.setStorageSync;
   wx.setStorageSync = () => { throw new Error('quota'); };
-  swipe(page, 1);
+  page.pickDay(event({},'2024-03-01'));
   assert.equal(page.data.date,date);
   assert.equal(page.data.unsaved,true);
   assert.equal(page.data.items[0].sets[0].weight,'59.5');
@@ -123,7 +89,7 @@ test('换日前落盘，未写入时保持原日与输入，离开后不能用�
   assert.throws(() => B.exportAll(), /尚未保存/);
   wx.setStorageSync = write;
   B.exportAll();
-  page.onShow(); swipe(page,1);
+  page.onShow(); page.pickDay(event({},'2024-03-01'));
   page.onSetBlur(event(dataset,'62'));
   assert.equal(D.day('training',date)[0].sets[0].weight,'59.5');
   assert.equal(page.data.date,'2024-03-01');
@@ -190,12 +156,12 @@ test('饮食每日趋势显示具体小数、0 和缺项，换页/跨月选日�
   p.pick(event({date})); p.selectMetric(event({index:3}));
   assert.equal(p.data.chart.goal,'860');
   assert.equal(p.data.range.bars.at(-1).value,285);
-  swipe(p,1);
+  p.pick(event({date:'2024-03-01'}));
   assert.equal(p.data.section,'meals');
   assert.equal(p.data.metric,3);
   assert.equal(p.data.chart,null);
   assert.equal(p.data.range,null);
-  swipe(p,-1); assert.equal(p.data.range.end,29);
+  p.pick(event({date})); assert.equal(p.data.range.end,29);
 });
 
 async function fixture() {
@@ -413,26 +379,20 @@ test('「我的」只生成一个完整文件，清理分享临时文件，选�
   assert.equal(p.data.error,'');
 });
 
-test('家教课时滑动跨日同步表单，编辑和有草稿时不会意外改动日期', async () => {
+test('家教课时选择器跨日同步表单，保留草稿', async () => {
   const p = instance('day-detail',{date});
-  swipe(p,1);
+  p.onDatePick(event({},'2024-03-01'));
   assert.equal(p.data.date,'2024-03-01');
   assert.equal(p.data.form.date,'2024-03-01');
   p.onFieldInput(event({field:'note'},'本次有草稿'));
-  swipe(p,-1);
-  assert.equal(p.data.date,'2024-03-01');
-  assert.match(toasts.at(-1),/填写课时/);
   p.onDatePick(event({},date));
   assert.equal(p.data.form.note,'本次有草稿');
-  assert.equal(p.data.date,date);
-  p.resetForm();
-  p.setData({isEdit:true}); swipe(p,-1);
   assert.equal(p.data.date,date);
   await p.refresh();
   assert.ok(p.data.dayTitle.includes(date));
 });
 
-test('同月滑动复用上月前的摘要，不污染上次输入顺序，跨月改动立即反映', () => {
+test('同月选日复用上月前的摘要，不污染上次输入顺序，跨月改动立即反映', () => {
   const older = '2024-01-30';
   const a = movement(), b = movement();
   a.sets[0].weight='40'; b.sets[0].weight='45';
@@ -457,7 +417,7 @@ test('同月滑动复用上月前的摘要，不污染上次输入顺序，跨�
   D.saveDay('meals',older,[]);
   a.sets[0].weight='50';
   D.saveDay('training',older,[a]);
-  swipe(training,1); swipe(meals,1);
+  training.changeDay('2024-02-11'); meals.changeDay('2024-02-11');
   assert.equal(training.memory.get(key).item.sets[0].weight,'50');
   assert.equal(meals.previous.size,0);
   D.clearHistoryCache();
@@ -485,7 +445,7 @@ test('开发版脚本拒绝缺失的凭据，隔离临时项目、清理副本�
     },
     async upload(input) {
       calls++;
-      assert.equal(input.version,'2.4.0');
+      assert.equal(input.version,'2.5.0');
       assert.equal(input.setting.useProjectConfig,true);
       return { subPackageInfo:[] };
     },

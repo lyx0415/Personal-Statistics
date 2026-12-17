@@ -4,8 +4,8 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const source = path.resolve(__dirname, '../miniprogram');
-const version = '2.4.0';
-const desc = '滑动切日、四组默认、月历首动作标记和饮食趋势数值、单文件完整备份恢复，兼容旧版数据';
+const version = '2.5.0';
+const desc = '新增每日训练与饮食总结海报，可保存和分享图片。新增动作、热身与拉伸详解。取消滑动换日，保留原有记录。';
 
 function credentials(env) {
   const appid = (env.WECHAT_APPID || '').trim();
@@ -45,6 +45,8 @@ function prepare(dir, appid) {
 }
 
 async function upload(ci, options) {
+  const videos = require('./verify-videos');
+  if (videos.checkFiles()) await videos.live();
   const temp = fs.mkdtempDisposableSync(path.join(os.tmpdir(),'diary-upload-'));
   try {
     prepare(temp.path,options.appid);

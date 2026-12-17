@@ -1,9 +1,8 @@
 <import src="../../templates/week.wxml"/>
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary meals swipe-area" bindtouchstart="swipeStart" bindtouchmove="swipeMove" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
-  <view class="{{motion}}">
-  <template is="week" data="{{days,date,dateText,today,showHint:!mealCount}}"/>
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary meals">
+  <template is="week" data="{{days,date,dateText,today}}"/>
   <view class="card nutrition">
     <view class="line">
       <view class="subhead">{{date === today ? '今日' : '全天'}}摄入 <text class="unit">单位 g</text></view>
@@ -53,6 +52,5 @@
       <view class="chevron">›</view>
     </view>
     <view class="subtotal num" wx:if="{{group.items.length > 1}}">小计 · {{group.label}}</view>
-  </view>
   </view>
 </view>

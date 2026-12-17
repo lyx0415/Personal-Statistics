@@ -1,0 +1,78 @@
+<view class="diary guides {{tab && date ? 'with-dock' : ''}}">
+  <view class="mode line">
+    <view class="pressable flexible mode-tab {{tab === index ? 'selected' : ''}}" wx:for="{{tabs}}" wx:key="*this" data-index="{{index}}" bindtap="switchTab" hover-class="pressed" aria-role="tab" aria-selected="{{tab === index}}">{{item}}</view>
+  </view>
+  <block wx:if="{{!tab}}">
+    <view class="card filter">
+      <view class="line search-box">
+        <view class="glass"></view>
+        <input class="flexible query" placeholder="搜动作、部位或器械，如 TYW" value="{{search}}" bindinput="input" maxlength="40" confirm-type="search" aria-label="搜索动作"/>
+        <view class="clear pressable" wx:if="{{search}}" hover-class="pressed" bindtap="clear" aria-label="清除搜索">×</view>
+      </view>
+      <view class="stages line">
+        <view wx:for="{{stages}}" wx:key="*this" class="pressable stage {{stage === index ? 'active' : ''}}" data-index="{{index}}" data-field="stage" bindtap="choose" hover-class="pressed" aria-selected="{{stage === index}}">{{item}}</view>
+      </view>
+      <view class="areas">
+        <view wx:for="{{areas}}" wx:key="*this" class="pressable area {{area === index ? 'active' : ''}}" data-index="{{index}}" data-field="area" bindtap="choose" hover-class="pressed" aria-label="{{index ? item : '全部部位'}}" aria-selected="{{area === index}}">{{item}}</view>
+      </view>
+    </view>
+    <view class="section line">
+      <view class="heading">{{featured ? (area ? areas[area] + '精选' : '常用动作') : (area ? areas[area] : '全部部位')}}<text class="count">{{count}} 项</text></view>
+      <view class="link reset pressable" wx:if="{{!stage && !search}}" bindtap="toggleAll" hover-class="pressed">{{featured ? '全部 ' + allCount + ' 项 ›' : '只看精选'}}</view>
+      <view class="link reset pressable" wx:elif="{{filtered}}" bindtap="reset" hover-class="pressed">重置筛选</view>
+    </view>
+    <view wx:if="{{list.length}}" class="card results">
+      <view wx:for="{{list}}" wx:key="id" class="line pressable lesson" bindtap="open" data-id="{{item.id}}" hover-class="pressed">
+        <view class="stamp stage-{{item.stage}}">{{item.stage === 1 ? '训练' : item.stage === 2 ? '热身' : '拉伸'}}</view>
+        <view class="flexible">
+          <view class="lesson-name">{{item.name}}</view>
+          <view class="info">{{item.target}} · {{item.equipment}}</view>
+        </view>
+        <view class="arrow">›</view>
+      </view>
+      <view class="bottom-action pressable more" bindtap="more" hover-class="pressed" wx:if="{{list.length < count}}">查看更多（{{list.length}} / {{count}}）</view>
+    </view>
+    <view class="card nothing" wx:else>
+      <view class="subhead">没有符合条件的动作</view>
+      <view class="caption">试试缩短关键词，或清除部位和分类。</view>
+      <view class="pressable btn-ghost" bindtap="reset" hover-class="pressed">查看全部动作</view>
+    </view>
+    <view class="pressable to-top" wx:if="{{showTop}}" bindtap="top" hover-class="pressed" aria-label="返回筛选区">↑</view>
+  </block>
+  <block wx:else>
+    <view class="line day-tabs">
+      <view wx:for="{{days}}" wx:key="*this" class="pressable day-tab {{day === index ? 'chosen-day' : ''}}" bindtap="chooseDay" data-index="{{index}}" hover-class="pressed" aria-selected="{{day === index}}">
+        <view class="day-no">第 {{index+1}} 天</view>{{item}}
+      </view>
+    </view>
+    <view class="card preparation">
+      <view class="line">
+        <view class="subhead">{{plan.prep}}</view><view class="count">可选 · 轻量慢做</view>
+      </view>
+      <view class="warmups">
+        <view class="pressable warm-link line" wx:for="{{plan.warmup}}" wx:key="id" bindtap="open" data-id="{{item.id}}" hover-class="pressed">
+          <view class="flexible">{{item.name}}</view><view>›</view>
+        </view>
+      </view>
+    </view>
+    <view class="card results program">
+      <view class="line program-head">
+        <view class="subhead">训练顺序</view>
+        <view class="count">{{day === 3 ? '动作与参考重量' : '组数 × 次数'}}</view>
+      </view>
+      <view wx:for="{{plan.work}}" wx:key="id" class="line pressable lesson" bindtap="open" data-id="{{item.id}}" hover-class="pressed">
+        <view class="order num">{{index+1}}</view>
+        <view class="flexible">
+          <view class="lesson-name">{{item.name}}</view>
+          <view class="info">{{item.target}}</view>
+        </view>
+        <view class="dose num" wx:if="{{item.label}}">{{item.label}}</view>
+        <view class="arrow">›</view>
+      </view>
+    </view>
+    <view class="outside plan-tip">{{plan.tip}}</view>
+    <view class="dock actions" wx:if="{{date}}">
+      <view class="pressable btn-primary" bindtap="addPlan" hover-class="pressed">加入 {{dateLabel}} · {{plan.work.length}} 个训练动作</view>
+    </view>
+  </block>
+</view>

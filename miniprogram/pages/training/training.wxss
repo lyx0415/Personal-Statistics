@@ -21,7 +21,10 @@
 .track { background: rgba(255,255,255,.22); margin: 16rpx 0; }
 .fill { background: #86f0d2; transition: width .32s cubic-bezier(.22,.75,.3,1); }
 .parts { color: #f4f7ff; font-size: 25rpx; line-height: 1.5; }
-.train-actions { margin-bottom: 26rpx; }
+.train-actions { margin-bottom: 26rpx; gap: 14rpx; }
+.train-actions > view { font-size: 28rpx; white-space: nowrap; }
+.train-actions .learn { color: #1550c3; background: #fff; border: 2rpx solid #dce5f9; box-sizing: border-box; }
+.book { width: 35rpx; height: 35rpx; margin-right: 9rpx; }
 .template-list { padding-top: 16rpx; }
 .new-plan, .all-plans { padding: 16rpx 0; }
 .all-plans { color: var(--brand); text-align: center; font-size: 26rpx; margin-top: 12rpx; }

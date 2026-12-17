@@ -190,5 +190,5 @@ function planCard(plan) {
 
 module.exports = {
   parts, units, exercises, DEFAULT_SETS, makeSet, makeExercise, copyPlan, validNumber, summary, describe, formatSet,
-  keyOf, history, suggestions, remember, planCard, weekStats,
+  keyOf, completed, history, suggestions, remember, planCard, weekStats,
 };

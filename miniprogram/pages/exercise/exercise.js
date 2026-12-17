@@ -2,7 +2,8 @@ const T = require('../../utils/training');
 const F = require('../../utils/format');
 const L = require('../../utils/exercise-library');
 const catalog = require('../../utils/exercise-catalog');
-const { tip, failure } = require('../../utils/local');
+const Guides = require('../../utils/guide-index');
+const { tip, failure, openPage } = require('../../utils/local');
 
 const batch = 28;
 const initial = { name: '', part: '胸部', unit: '次', count: String(T.DEFAULT_SETS), weight: '', reps: '', libraryId: '', retry: false };
@@ -58,12 +59,28 @@ Page({
       return {
         index: x.index, name: x.name, part: x.part, unit: x.unit, order, saved: !!x.id,
         count: this.counts.get(T.keyOf(x)) || L.defaultCount(x),
-        last: x.last || '', detail: x.last || defaults,
+        last: x.last || '', detail: x.last || defaults, guide: Guides.guideId(x),
       };
     });
     this.setData({ list, matches: items.length });
   },
   more() { this.filterList(this.data.list.length + batch); },
+  viewGuide(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    const x = this.library[index];
+    const id = x && Guides.guideId(x);
+    if (!id) return;
+    const canPick = !this.data.manage && !this.data.selected.includes(index);
+    openPage(this, {
+      url: '/pages/guide/guide?id=' + id + (canPick ? '&pick=1' : ''),
+      events: { pick: () => {
+        if (this.library[index] !== x || !canPick || this.data.selected.includes(index)) return;
+        this.setData({ selected: this.data.selected.concat(index) });
+        this.filterList(Math.max(batch, this.data.list.length));
+        wx.navigateBack();
+      } },
+    });
+  },
   onReachBottom() {
     if (!this.data.custom && this.data.matches > this.data.list.length) this.more();
   },

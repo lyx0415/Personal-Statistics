@@ -1,0 +1,24 @@
+@import "../../styles/diary.wxss";
+.guide { --accent: #1953be; --pale: #ecf3ff; }
+.tone-2 { --accent: #086d5b; --pale: #e7f8f2; }
+.tone-3 { --accent: #663ba4; --pale: #f2edfc; }
+.sequence { background: white; padding: 0 28rpx; }
+.sequence .pressable { line-height: 88rpx; width: 150rpx; color: var(--brand); font-size: 27rpx; font-weight: 550; }
+.sequence .pressable:last-child { text-align: right; }
+.sequence .count { margin: 0; color: var(--ink-2); }
+.intro { padding: 30rpx; }
+.type { font-weight: 600; font-size: 25rpx; color: var(--accent); }
+.reference { color: var(--ink-2); font-size: 25rpx; }
+.name { margin: 13rpx 0 18rpx; line-height: 1.38; font-size: 42rpx; font-weight: 700; }
+.fact { margin-top: 8rpx; font-size: 27rpx; line-height: 1.5; color: var(--ink-2); }
+.fact text { color: #67768c; margin-right: 24rpx; }
+.cue { margin-top: 26rpx; padding: 21rpx 24rpx; line-height: 1.55; font-weight: 600; background: var(--pale); color: var(--accent); border-radius: 16rpx; }
+.step { display: flex; margin-top: 26rpx; gap: 20rpx; }
+.number { flex: none; background: var(--pale); color: var(--accent); font-size: 26rpx; font-weight: 650; text-align: center; width: 48rpx; height: 48rpx; line-height: 48rpx; border-radius: 50%; }
+.step-name, .caution { font-size: 29rpx; line-height: 48rpx; font-weight: 650; }
+.body { color: #374861; line-height: 1.7; margin-top: 6rpx; font-size: 28rpx; }
+.caution { color: #9e4e11; }
+.correction { padding-top: 22rpx; }
+.safety { color: #5c6c85; font-size: 24rpx; margin: 24rpx 44rpx 0; line-height: 1.6; text-align: center; }
+.video { padding: 0; overflow: hidden; }
+.cover { display: block; height: 500rpx; width: 100%; }

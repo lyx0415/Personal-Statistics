@@ -10,7 +10,7 @@ const Restore = require('../miniprogram/utils/restore');
 const D = require('../miniprogram/utils/diary');
 const S = require('../miniprogram/utils/store');
 const root = path.resolve(__dirname, '..');
-const versions = { '2.0.0':'873d39c', '2.1.0':'7e7fafd', '2.2.0':'eeadcf1', '2.2.1':'4e90dfe', '2.3.0':'f2a129c' };
+const versions = { '2.0.0':'873d39c', '2.1.0':'7e7fafd', '2.2.0':'eeadcf1', '2.2.1':'4e90dfe', '2.3.0':'f2a129c', '2.4.0':'aecbe9d' };
 const date = '2024-02-29';
 
 async function verify(version, revision) {
@@ -44,6 +44,15 @@ async function verify(version, revision) {
       const result = load('exercise-library').save({ name:'自建练习', unit:'次', part:'背部', count:'3', weight:'0', reps:'12' });
       assert.ok(result.item);
     }
+    // 使用原版代码创建与 2.5 新增内置动作同名的自建项，保留默认组数及编辑能力。
+    if (version === '2.4.0') {
+      const catalog = require('../miniprogram/utils/exercise-catalog');
+      assert.deepEqual(catalog.exercises.slice(0, T.exercises.length), T.exercises);
+      const result = load('exercise-library').save({
+        name:'单腿提踵', part:'腿部', unit:'次', count:'2', weight:'0', reps:'10',
+      });
+      assert.ok(result.item);
+    }
     const before = structuredClone(mem);
     const files = [E.csv(E.diary('training')), E.csv(E.diary('meals')), E.csv(E.tutoring(await store.getSessions()))];
     for (const name of ['training','meals','insights']) {
@@ -61,10 +70,24 @@ async function verify(version, revision) {
     await instance('calendar').refresh();
     assert.deepEqual(mem,before,'打开新版不允许改写旧存储');
     const file = Backup.exportAll();
+    if (version === '2.4.0') {
+      const L = require('../miniprogram/utils/exercise-library');
+      assert.equal(load('backup').exportAll(), file, '2.4 原版完整备份格式不变');
+      const hit = L.merge(L.read(), new Map()).filter((x) => x.name === '单腿提踵');
+      assert.equal(hit.length, 1);
+      assert.equal(hit[0].count, 2);
+      assert.equal(L.save({ ...hit[0], count:'5' }, hit[0].id).item.count, 5);
+      assert.equal(L.read()[0].id, hit[0].id);
+    }
     reset();
     Restore.apply(Restore.preview([file]));
     assert.deepEqual(mem,before,'完整备份恢复旧数据');
     assert.equal(Backup.exportAll(),file);
+    if (version === '2.4.0') {
+      reset();
+      load('restore').apply(load('restore').preview([file]));
+      assert.deepEqual(mem,before,'2.4 也能完整读取新版导出的旧数据');
+    }
     assert.deepEqual(old.day('training',date),[exercise]);
     assert.equal((await store.getStudents()).length,2);
     reset();

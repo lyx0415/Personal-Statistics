@@ -1,0 +1,53 @@
+<view class="diary poster-page {{!empty && !message ? 'with-dock' : ''}}">
+  <canvas type="2d" class="drawing" id="poster" aria-hidden="true"></canvas>
+  <view class="options">
+    <view class="line">
+      <picker mode="date" value="{{date}}" bindchange="pickDate" disabled="{{sending}}">
+        <view class="date-title">{{title}} <text class="caret">▾</text></view>
+      </picker>
+      <view class="line" wx:if="{{!empty && !message}}">
+        <view class="pressable swatch" wx:for="{{themes}}" wx:key="id" data-key="theme" data-value="{{item.id}}" bindtap="change" hover-class="pressed" aria-label="{{item.name}}配色" aria-selected="{{theme === item.id}}">
+          <view class="outline {{theme === item.id ? 'selected' : ''}}" style="color:{{item.top}}">
+            <view class="tone" style="background:linear-gradient(130deg,{{item.top}} 57%,{{item.pop}} 58%)"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <block wx:if="{{!empty && !message}}">
+      <view class="line scope" wx:if="{{hasTraining && hasMeals}}">
+        <view class="flexible pressable choice {{scope === index ? 'current' : ''}}" wx:for="{{scopes}}" wx:key="*this" data-key="scope" data-value="{{index}}" hover-class="pressed" bindtap="change" aria-selected="{{scope === index}}">{{item}}</view>
+      </view>
+      <view class="line controls" wx:if="{{(hasTraining && hasWeight && scope !== 2) || (hasMeals && scope !== 1)}}">
+        <view class="pressable toggle" wx:if="{{hasTraining && hasWeight && scope !== 2}}" data-key="weights" bindtap="change" hover-class="pressed" aria-role="checkbox" aria-checked="{{weights}}">
+          <view class="box {{weights ? 'checked' : ''}}">{{weights ? '✓' : ''}}</view>显示重量
+        </view>
+        <view class="pressable toggle" wx:if="{{hasMeals && scope !== 1}}" data-key="foods" bindtap="change" hover-class="pressed" aria-role="checkbox" aria-checked="{{foods}}">
+          <view class="box {{foods ? 'checked' : ''}}">{{foods ? '✓' : ''}}</view>显示食物名称
+        </view>
+      </view>
+    </block>
+  </view>
+  <view class="card blank" wx:if="{{empty}}">
+    <view class="subhead">这天还没有可以分享的记录</view>
+    <view class="caption">完成一组训练或记下一餐，就能生成海报。也可以点上方日期查看其他天。</view>
+    <view class="actions spaced">
+      <view class="pressable btn-ghost" data-kind="training" hover-class="pressed" bindtap="goRecord">记训练</view>
+      <view class="pressable btn-ghost" data-kind="meals" hover-class="pressed" bindtap="goRecord">记饮食</view>
+    </view>
+  </view>
+  <view wx:elif="{{message}}" class="card blank">
+    <view>{{message}}</view>
+    <view class="pressable btn-ghost spaced" hover-class="pressed" bindtap="retry">重新生成</view>
+  </view>
+  <block wx:else>
+    <view wx:if="{{image}}" class="preview">
+      <image class="poster" src="{{image}}" mode="widthFix" show-menu-by-longpress="{{true}}" bindtap="preview" data-src="{{image}}" binderror="error" aria-label="放大查看{{title}}总结海报"/>
+    </view>
+    <view wx:else class="blank">正在生成海报…</view>
+    <view class="dock actions">
+      <view class="pressable btn-ghost {{!image || sending ? 'disabled' : ''}}" hover-class="pressed" bindtap="save" aria-disabled="{{!image || sending}}">保存图片</view>
+      <view class="pressable btn-primary {{!image || sending ? 'disabled' : ''}}" hover-class="pressed" bindtap="share" aria-disabled="{{!image || sending}}">分享图片</view>
+    </view>
+    <view class="footnote" wx:if="{{image}}">点图可放大 · 只分享图中内容</view>
+  </block>
+</view>
