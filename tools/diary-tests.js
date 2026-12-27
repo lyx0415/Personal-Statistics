@@ -695,7 +695,7 @@ test('月统计区分计划和训练，计时不计容量，饮食按单项完�
 });
 
 test('月历和日记双向定位，明细保存后回月历实时刷新，某板块损坏不阻断另一个', () => {
-  wx.switchTab = (o) => o.complete();
+  wx.reLaunch = (o) => o.complete();
   const meals = instance('meals'); meals.changeDay(day);
   meals.showMonth();
   const p = instance('insights'); p.onShow();
@@ -713,7 +713,7 @@ test('月历和日记双向定位，明细保存后回月历实时刷新，某�
   p.onShow();
   assert.equal(p.data.meals, null);
   assert.equal(p.data.training.days, 1);
-  wx.switchTab = (o) => { o.fail(); o.complete(); };
+  wx.reLaunch = (o) => { o.fail(); o.complete(); };
   p.open(event({ kind: 'meals' }));
   assert.equal(D.takeTarget('meals'), null);
 });
@@ -1027,6 +1027,7 @@ test('旧餐食缺少营养字段或某项异常时，按未填处理，不污�
 
 test('分享给朋友使用固定入口和封面，不带页面信息；朋友圈只用于五个独立主页面', () => {
   const app = require('../miniprogram/app.json');
+  const timelinePages = ['pages/training/training', 'pages/meals/meals', 'pages/insights/insights', 'pages/calendar/calendar', 'pages/profile/profile'];
   const fs = require('node:fs');
   const path = require('node:path');
   const title = '个人统计助手 · 记训练、饮食和家教课时';
@@ -1044,21 +1045,20 @@ test('分享给朋友使用固定入口和封面，不带页面信息；朋友�
     for (const from of ['button', 'menu']) {
       assert.deepEqual(page.onShareAppMessage({ from, target: { dataset: page.options } }), card, route);
     }
-    if (app.tabBar.list.some((t) => t.pagePath === route)) {
+    if (timelinePages.includes(route)) {
       assert.deepEqual(page.onShareTimeline(), timeline, route);
     } else assert.equal(page.onShareTimeline, undefined, route);
   }
 });
 
 test('朋友圈单页模式只展示说明，不访问个人存储；正常进入时恢复业务界面', () => {
-  const { tabBar } = require('../miniprogram/app.json');
   wx.getEnterOptionsSync = () => ({ scene: 1154 });
   const reject = () => { throw Error('不应访问个人数据'); };
   wx.getStorageInfoSync = wx.getStorageSync = wx.setStorageSync = reject;
-  for (const { pagePath } of tabBar.list) {
-    const page = instance(pagePath.split('/')[1]);
+  for (const name of ['training', 'meals', 'insights', 'calendar', 'profile']) {
+    const page = instance(name);
     page.onShow();
-    assert.equal(page.data.sharePreview, true, pagePath);
+    assert.equal(page.data.sharePreview, true, name);
   }
   assert.deepEqual(toasts, []);
   reset();

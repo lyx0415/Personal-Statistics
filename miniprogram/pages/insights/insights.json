@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "月历统计" }
+{
+  "navigationBarTitleText": "月历统计",
+  "usingComponents": {
+    "app-tabbar": "/components/app-tabbar/app-tabbar"
+  }
+}

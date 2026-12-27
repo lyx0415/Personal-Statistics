@@ -34,44 +34,6 @@
     "backgroundColor": "#f5f7fb",
     "backgroundTextStyle": "dark"
   },
-  "tabBar": {
-    "color": "#78859a",
-    "selectedColor": "#235edc",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "white",
-    "list": [
-      {
-        "pagePath": "pages/training/training",
-        "text": "训练",
-        "iconPath": "images/tab-training.png",
-        "selectedIconPath": "images/tab-training-active.png"
-      },
-      {
-        "pagePath": "pages/meals/meals",
-        "text": "饮食",
-        "iconPath": "images/tab-meals.png",
-        "selectedIconPath": "images/tab-meals-active.png"
-      },
-      {
-        "pagePath": "pages/insights/insights",
-        "text": "月历",
-        "iconPath": "images/tab-insights.png",
-        "selectedIconPath": "images/tab-insights-active.png"
-      },
-      {
-        "pagePath": "pages/calendar/calendar",
-        "text": "家教",
-        "iconPath": "images/tab-calendar.png",
-        "selectedIconPath": "images/tab-calendar-active.png"
-      },
-      {
-        "pagePath": "pages/profile/profile",
-        "text": "我的",
-        "iconPath": "images/tab-profile.png",
-        "selectedIconPath": "images/tab-profile-active.png"
-      }
-    ]
-  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

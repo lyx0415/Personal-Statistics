@@ -48,7 +48,7 @@ async function test() {
     await wait(ms);
   }
   async function tab(name) {
-    await m.evaluate((n) => { wx.switchTab({ url: '/pages/' + n + '/' + n }); }, name);
+    await m.evaluate((n) => { wx.reLaunch({ url: '/pages/' + n + '/' + n }); }, name);
     await ready(name);
   }
   async function back(name) {

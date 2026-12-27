@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "食谱"
+  "navigationBarTitleText": "食谱",
+  "usingComponents": {
+    "app-tabbar": "/components/app-tabbar/app-tabbar"
+  }
 }

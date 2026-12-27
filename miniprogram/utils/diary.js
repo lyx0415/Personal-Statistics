@@ -171,7 +171,7 @@ function viewDay(kind, date, metric) {
 }
 function week(kind, date, metric) { return viewDay(kind, date, metric).week; }
 
-// switchTab 不传 URL 参数。指定日期的跳转仅在目标页 onShow 消费一次。
+// 一级栏目之间用 reLaunch 平级切换，不传 URL 参数。指定日期的跳转仅在目标页 onShow 消费一次。
 let pendingTab;
 let currentTab;
 function enterTab(kind) {
@@ -185,7 +185,7 @@ function switchDay(page, kind, date, section) {
   page.opening = true;
   const request = { kind, date, section };
   pendingTab = request;
-  wx.switchTab({
+  wx.reLaunch({
     url: '/pages/' + kind + '/' + kind,
     fail() {
       if (pendingTab === request) pendingTab = null;

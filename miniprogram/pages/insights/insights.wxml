@@ -1,6 +1,6 @@
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary insights">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary insights has-tabbar">
   <view class="month-panel">
     <view class="line month-top">
       <picker mode="date" fields="month" value="{{ym}}" bindchange="pickMonth">
@@ -15,18 +15,13 @@
     <view class="calendar-grid">
       <view class="weekday" wx:for="{{week}}" wx:key="*this">{{item}}</view>
       <view wx:for="{{cells}}" wx:key="id" class="day-slot">
-        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.badge ? ' 首个动作' + item.badge.part : ''}}{{item.planned ? ' 已计划' : ''}}{{item.ate ? ' 已记饮食' : ''}}">
-          <view class="day-no">{{item.day}}<view wx:if="{{item.ate}}" class="dot eat"></view></view>
+        <view wx:if="{{item.day}}" class="cell pressable num {{item.id === date ? 'active' : ''}} {{item.id === today ? 'current' : ''}}" data-date="{{item.id}}" bindtap="pick" hover-class="pressed" aria-label="{{item.id}}{{item.badge ? ' 首个动作' + item.badge.part : ''}}">
+          <view class="day-no">{{item.day}}</view>
           <view class="markers">
-            <view wx:if="{{item.badge}}" class="badge {{item.badge.tone}} {{item.planned ? 'planned' : ''}}">{{item.badge.label}}</view>
+            <view wx:if="{{item.badge}}" class="badge {{item.badge.tone}}">{{item.badge.label}}</view>
           </view>
         </view>
       </view>
-    </view>
-    <view class="legend">
-      <text class="badge chest">胸</text><text class="legend-note">首个动作部位</text>
-      <text class="badge planned">背</text><text class="legend-note">仅计划</text>
-      <view class="dot eat"></view>已记餐
     </view>
   </view>
   <view class="card selected">
@@ -151,3 +146,4 @@
     </view>
   </view>
 </view>
+<app-tabbar wx:if="{{!sharePreview}}" selected="insights"/>

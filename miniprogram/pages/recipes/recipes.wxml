@@ -1,4 +1,4 @@
-<view class="diary recipes">
+<view class="diary recipes has-tabbar">
   <view class="mode line">
     <view class="pressable flexible mode-tab {{tab === 0 ? 'selected' : ''}}" data-index="0" bindtap="switchTab" hover-class="pressed" aria-role="tab" aria-selected="{{tab === 0}}">食材营养</view>
     <view class="pressable flexible mode-tab {{tab === 1 ? 'selected' : ''}}" data-index="1" bindtap="switchTab" hover-class="pressed" aria-role="tab" aria-selected="{{tab === 1}}">菜谱做法</view>
@@ -66,3 +66,4 @@
     <view class="pressable reset-lib" bindtap="resetLibrary" hover-class="pressed">恢复默认食谱库</view>
   </view>
 </view>
+<app-tabbar selected="recipes"/>

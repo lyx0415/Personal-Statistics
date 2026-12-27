@@ -2,7 +2,7 @@
 <import src="../../templates/exercises.wxml"/>
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary training {{restLeft ? 'with-dock' : ''}}">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary training has-tabbar {{restLeft ? 'with-dock' : ''}}">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view wx:if="{{!items.length}}" class="card train-summary week-overview line">
     <view>
@@ -85,3 +85,4 @@
     <view class="pressable link" bindtap="skipRest" hover-class="pressed">跳过</view>
   </view>
 </view>
+<app-tabbar wx:if="{{!sharePreview && !restLeft}}" selected="training"/>

@@ -100,7 +100,7 @@ for (const raw of rawFoods) {
     desc: String(raw.desc || '').trim(),
     tip: String(raw.tip || '').trim(),
     sources,
-    image: '/images/foods/' + id + '.webp',
+    image: '/images/foods/' + id + '.jpg',
   });
 }
 
@@ -156,7 +156,7 @@ for (const raw of rawDishes) {
     ingredients,
     steps,
     tips: tips.slice(0, 5),
-    image: '/images/recipes/' + id + '.webp',
+    image: '/images/recipes/' + id + '.jpg',
   });
 }
 

@@ -1,0 +1,6 @@
+<view wx:if="{{!keyboard}}" class="tabbar" aria-role="tablist">
+  <view wx:for="{{tabs}}" wx:key="key" class="tab-item {{selected === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="tap" hover-class="tab-hover" hover-stay-time="60" aria-role="tab" aria-selected="{{selected === item.key}}" aria-label="{{item.text}}">
+    <image class="tab-icon" src="{{selected === item.key ? item.active : item.icon}}" mode="aspectFit"/>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

@@ -1,6 +1,6 @@
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} page">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} page has-tabbar">
   <view class="hero card">
     <view class="hero-top">
       <view>
@@ -50,3 +50,4 @@
     </view>
   </view>
 </view>
+<app-tabbar wx:if="{{!sharePreview}}" selected="calendar"/>

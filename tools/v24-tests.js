@@ -42,7 +42,7 @@ test('只用点选或日期选择器换日，跨年、闰日正确，页面不�
 
 test('切换底栏默认今天；点包含日期的入口只定位一次；编辑返回、明细与历史定位不被重置', () => {
   const today = F.todayStr();
-  wx.switchTab = (o) => o.complete();
+  wx.reLaunch = (o) => o.complete();
   const a = instance('training'), b = instance('meals'), c = instance('insights');
   const profile = instance('profile');
   a.onShow(); a.changeDay(date); a.onHide(); a.onShow();

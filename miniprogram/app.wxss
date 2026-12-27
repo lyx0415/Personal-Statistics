@@ -16,6 +16,7 @@ page {
   --radius-md: 16rpx;
   --shadow-card: 0 5rpx 18rpx rgba(30, 60, 112, 0.045);
   --shadow-fab: 0 8rpx 20rpx rgba(42, 120, 214, 0.35);
+  --tabbar-h: 50px;             /* 自定义底部导航高度（不含底部安全区） */
 
   background: var(--page-bg);
   color: var(--ink-1);
@@ -128,6 +129,10 @@ page {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* 六个一级栏目共用底部导航：页面底部留出与底栏等高的空白，滚到底时内容不被遮住 */
+page .has-tabbar, .page.has-tabbar, .diary.has-tabbar { padding-bottom: calc(var(--tabbar-h) + 28rpx + env(safe-area-inset-bottom)); }
+.diary.has-tabbar.with-dock { padding-bottom: calc(var(--tabbar-h) + 128rpx + env(safe-area-inset-bottom)); }
 
 /* 页面使用微信原生导航。只对内容做短过渡，不移动底部操作栏或原生键盘。 */
 .card, .week, .section, .shortcuts { animation: surface-in .21s ease-out; }

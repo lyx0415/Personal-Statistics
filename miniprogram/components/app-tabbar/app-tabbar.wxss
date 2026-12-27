@@ -1,0 +1,15 @@
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  display: flex; align-items: stretch;
+  background: #ffffff;
+  border-top: 1rpx solid #e9eef6;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -6rpx 22rpx rgba(30, 60, 112, 0.05);
+}
+/* 与微信原生底栏一致：50px 内容高度 + 底部安全区，六个栏目等宽 */
+.tab-item { flex: 1; min-width: 0; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #7d8a9d; }
+.tab-icon { display: block; width: 24px; height: 24px; }
+.tab-text { font-size: 10px; line-height: 13px; margin-top: 2px; font-weight: 500; white-space: nowrap; }
+.tab-item.on { color: #235edc; }
+.tab-item.on .tab-text { font-weight: 650; }
+.tab-hover { opacity: 0.62; }

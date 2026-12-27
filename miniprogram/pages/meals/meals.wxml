@@ -1,7 +1,7 @@
 <import src="../../templates/week.wxml"/>
 <import src="../../templates/share.wxml"/>
 <template wx:if="{{sharePreview}}" is="sharePreview"/>
-<view wx:else class="{{inactive ? 'tab-away' : ''}} diary meals">
+<view wx:else class="{{inactive ? 'tab-away' : ''}} diary meals has-tabbar">
   <template is="week" data="{{days,date,dateText,today}}"/>
   <view class="card nutrition">
     <view class="line">
@@ -27,14 +27,6 @@
       <view class="flexible num" wx:else>本周已记 {{loggedDays}} 天 · 当天 {{mealCount}} 餐</view>
       <view class="pressable link month-link" hover-class="pressed" bindtap="showMonth">月历统计 ›</view>
     </view>
-  </view>
-  <view class="card pressable recipe-entry" bindtap="openRecipes" hover-class="pressed">
-    <view class="recipe-entry-icon">🍱</view>
-    <view class="flexible recipe-entry-body">
-      <view class="recipe-entry-title">食谱与食材库</view>
-      <view class="recipe-entry-desc">{{recipeDesc}}</view>
-    </view>
-    <view class="recipe-entry-go">去看看 ›</view>
   </view>
   <view class="section line">
     <view class="heading">餐食记录</view>
@@ -62,3 +54,4 @@
     <view class="subtotal num" wx:if="{{group.items.length > 1}}">小计 · {{group.label}}</view>
   </view>
 </view>
+<app-tabbar wx:if="{{!sharePreview}}" selected="meals"/>

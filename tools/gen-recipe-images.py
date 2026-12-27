@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """为内置食材与菜谱生成统一的插画封面（Pillow + Segoe UI Emoji）。
 用法（Windows，需 Pillow 10+）：py -3.12 tools/gen-recipe-images.py
-输出：miniprogram/images/foods/<id>.webp 与 miniprogram/images/recipes/<id>.webp
+输出：miniprogram/images/foods/<id>.jpg 与 miniprogram/images/recipes/<id>.jpg（JPEG，手机微信 <image> 稳定显示）
 """
 import json
 import os
@@ -128,8 +128,8 @@ def main():
         total = 0
         for i, item in enumerate(categories[key]):
             img = make(item.get("emoji") or "🍽", item["category"], "#888888", seed=i)
-            dest = os.path.join(folder, item["id"] + ".webp")
-            img.save(dest, "WEBP", quality=82, method=6)
+            dest = os.path.join(folder, item["id"] + ".jpg")
+            img.save(dest, "JPEG", quality=85, optimize=True, subsampling=1)
             total += os.path.getsize(dest)
         print(sub, len(categories[key]), "张", round(total / 1024, 1), "KB")
 

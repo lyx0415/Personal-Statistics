@@ -50,7 +50,7 @@ test('内置数据完整：83 种食材、36 道菜谱，字段、图片与用�
     for (const m of f.micros) assert.ok(m.name && m.amount, f.id);
     assert.ok(f.desc.length >= 10 && f.tip.length >= 8, f.id);
     assert.ok(f.sources.length >= 2, f.id + ' 来源不足');
-    assert.equal(f.image, '/images/foods/' + f.id + '.webp');
+    assert.equal(f.image, '/images/foods/' + f.id + '.jpg');
     const file = path.join(root, f.image);
     assert.ok(fs.existsSync(file), f.image);
     assert.ok(fs.statSync(file).size > 500 && fs.statSync(file).size < 30000, f.image);
@@ -77,7 +77,7 @@ test('内置数据完整：83 种食材、36 道菜谱，字段、图片与用�
     const n = r.nutrition;
     const calc = n.carb * 4 + n.protein * 4 + n.fat * 9;
     assert.ok(n.kcal > 0 && Math.abs(calc - n.kcal) / n.kcal <= 0.25, r.id + ' 每份热量偏差');
-    assert.equal(r.image, '/images/recipes/' + r.id + '.webp');
+    assert.equal(r.image, '/images/recipes/' + r.id + '.jpg');
     assert.ok(fs.existsSync(path.join(root, r.image)), r.image);
   }
 });
@@ -134,7 +134,7 @@ test('新增与编辑食材：校验数字、微量元素，更新保留来源�
   form.image = '';
   const saved = R.saveFood('tomato', form);
   assert.equal(saved.carb, 4.5);
-  assert.equal(saved.image, '/images/foods/tomato.webp');
+  assert.equal(saved.image, '/images/foods/tomato.jpg');
   assert.deepEqual(saved.sources, tomato.sources);
   assert.equal(saved.micros.length, tomato.micros.length);
 
@@ -188,7 +188,7 @@ test('食材排序、删除与恢复默认库', () => {
 test('本机自定义图片不会被当作内置图清理', () => {
   const dropped = [];
   wx.removeSavedFile = (options) => dropped.push(options.filePath);
-  R.dropImage('/images/foods/tomato.webp');
+  R.dropImage('/images/foods/tomato.jpg');
   R.dropImage('');
   R.dropImage(null);
   R.dropImage('wxfile://usr/saved-1.jpg');
@@ -225,7 +225,7 @@ test('新增与编辑菜谱：清洗表单，强制配料用量与步骤', () =>
   const updated = R.saveDish('tomato-egg', form);
   assert.equal(updated.name, '家常番茄炒蛋');
   assert.equal(updated.nutrition.kcal, 220);
-  assert.equal(updated.image, '/images/recipes/tomato-egg.webp');
+  assert.equal(updated.image, '/images/recipes/tomato-egg.jpg');
   assert.deepEqual(updated.ingredients, recipe.ingredients);
   assert.deepEqual(updated.steps, recipe.steps);
 
@@ -285,7 +285,7 @@ test('展示模型：营养突出卡、供能占比与空值兜底', () => {
   const card = R.foodCard(tomato);
   assert.equal(card.name, '番茄');
   assert.equal(card.catName, '蔬菜');
-  assert.equal(card.cover, '/images/foods/tomato.webp');
+  assert.equal(card.cover, '/images/foods/tomato.jpg');
   assert.equal(card.kcalText, String(tomato.kcal));
   assert.ok(card.microLine.includes(tomato.micros[0].name));
   const detail = R.foodDetail(tomato);
@@ -420,7 +420,7 @@ test('食材详情与编辑页：排序、校验、保存、删除', () => {
   assert.equal(edit.data.ready, true);
   assert.equal(edit.data.form.name, '番茄');
   assert.equal(edit.data.categoryIndex, 0);
-  assert.equal(edit.data.cover, '/images/foods/tomato.webp');
+  assert.equal(edit.data.cover, '/images/foods/tomato.jpg');
   assert.equal(edit.data.hasCustomImage, false);
   edit.input(event({ field: 'name' }, '大番茄'));
   edit.input(event({ field: 'kcal' }, '18'));
@@ -453,7 +453,7 @@ test('食材详情与编辑页：排序、校验、保存、删除', () => {
   assert.equal(saved.name, '大番茄');
   assert.equal(saved.category, 'fruit');
   assert.equal(saved.basis, '熟');
-  assert.equal(saved.image, '/images/foods/tomato.webp');
+  assert.equal(saved.image, '/images/foods/tomato.jpg');
   assert.ok(saved.sources.length >= 2);
   assert.equal(navigations.pop(), 'back');
 
@@ -506,7 +506,7 @@ test('菜谱详情与编辑页：配料与步骤可增删，保存校验并持�
   assert.equal(edit.data.form.name, '番茄炒蛋');
   assert.equal(edit.data.form.category, 'homestyle');
   assert.equal(edit.data.categoryIndex, 0);
-  assert.equal(edit.data.cover, '/images/recipes/tomato-egg.webp');
+  assert.equal(edit.data.cover, '/images/recipes/tomato-egg.jpg');
   const ingCount = edit.data.form.ingredients.length;
   edit.addIngredient();
   assert.equal(edit.data.form.ingredients.length, ingCount + 1);
@@ -535,7 +535,7 @@ test('菜谱详情与编辑页：配料与步骤可增删，保存校验并持�
   assert.equal(saved.steps.length, 7);
   assert.equal(saved.steps.at(-1), '大火收汁 20 秒后装盘。');
   assert.equal(saved.tips.length, 2);
-  assert.equal(saved.image, '/images/recipes/tomato-egg.webp');
+  assert.equal(saved.image, '/images/recipes/tomato-egg.jpg');
   assert.equal(navigations.pop(), 'back');
 
   const add = instance('recipe-edit');
@@ -599,11 +599,11 @@ test('封面图：相册选择保存到本机，可恢复默认，替换时清�
   const edit2 = instance('food-edit', { id: 'tomato' });
   assert.equal(edit2.data.form.image, 'wxfile://usr/saved-b.jpg');
   edit2.resetImage();
-  assert.equal(edit2.data.form.image, '/images/foods/tomato.webp');
+  assert.equal(edit2.data.form.image, '/images/foods/tomato.jpg');
   assert.equal(edit2.data.hasCustomImage, false);
   assert.deepEqual(dropped, ['wxfile://usr/saved-a.jpg', 'wxfile://usr/saved-b.jpg']);
   edit2.save();
-  assert.equal(R.get('food', 'tomato').image, '/images/foods/tomato.webp');
+  assert.equal(R.get('food', 'tomato').image, '/images/foods/tomato.jpg');
   edit2.resetImage();
   assert.equal(dropped.length, 2);
 
@@ -628,7 +628,7 @@ test('封面图：相册选择保存到本机，可恢复默认，替换时清�
   assert.equal(dish.data.form.image, 'wxfile://usr/saved-dish.jpg');
   assert.equal(dish.data.hasCustomImage, true);
   dish.resetImage();
-  assert.equal(dish.data.form.image, '/images/recipes/tomato-egg.webp');
+  assert.equal(dish.data.form.image, '/images/recipes/tomato-egg.jpg');
   assert.deepEqual(dropped.at(-1), 'wxfile://usr/saved-dish.jpg');
 
   wx.chooseMedia = undefined;
@@ -645,6 +645,47 @@ test('食谱库存储键不进入完整备份的已知数据项', () => {
   assert.equal(mem.has('recipe:foods'), true);
   assert.equal(mem.has('recipe:dishes'), true);
   assert.doesNotThrow(() => BackupData.totals(snapshot));
+});
+
+test('2.6 的 WebP 封面路径平滑迁移到 JPG，不丢自定义内容与顺序', () => {
+  const legacy = [{
+    id: 'tomato', name: '我的番茄', alias: '西红柿', category: 'fruit', emoji: '🍅', basis: '生',
+    kcal: 20, carb: 4, protein: 0.9, fat: 0.2, fiber: 1.2, micros: [{ name: '维生素C', amount: '19 mg', note: '旧缓存' }],
+    desc: '旧版编辑过的简介', tip: '旧版贴士', sources: ['旧来源 A', '旧来源 B'], image: '/images/foods/tomato.webp',
+  }, {
+    id: 'f-custom1', name: '自建食物', category: 'vegetable', emoji: '🥬', basis: '生',
+    kcal: 10, carb: 2, protein: 0.5, fat: 0, fiber: 0, micros: [], desc: '', tip: '', sources: [], image: 'wxfile://usr/my-photo.jpg',
+  }, {
+    id: 'apple', name: '苹果', category: 'fruit', emoji: '🍎', basis: '生',
+    kcal: 55, carb: 13.5, protein: 0.2, fat: 0.2, fiber: 2.4, micros: [], desc: '', tip: '', sources: [], image: '/images/foods/apple.webp',
+  }];
+  wx.setStorageSync('recipe:foods', legacy);
+  const loaded = R.load('food');
+  assert.equal(loaded.length, 3);
+  assert.equal(loaded[0].id, 'tomato');
+  assert.equal(loaded[0].name, '我的番茄');
+  assert.equal(loaded[0].desc, '旧版编辑过的简介');
+  assert.equal(loaded[0].image, '/images/foods/tomato.jpg');
+  assert.equal(loaded[1].id, 'f-custom1');
+  assert.equal(loaded[1].image, 'wxfile://usr/my-photo.jpg');
+  assert.equal(loaded[2].image, '/images/foods/apple.jpg');
+  // 卡片与详情直接用迁移后的 jpg，视为内置图而非自定义图
+  const card = R.foodCard(loaded[0]);
+  assert.equal(card.cover, '/images/foods/tomato.jpg');
+  assert.equal(R.foodDetail(loaded[0]).customImage, false);
+  assert.equal(R.foodDetail(loaded[0]).name, '我的番茄');
+  // 再次编辑保存仍写 jpg，且旧数据中的自定义图片不被清理
+  const form = R.foodForm(loaded[0]);
+  assert.equal(form.image, '/images/foods/tomato.jpg');
+  R.saveFood('tomato', form);
+  assert.equal(R.get('food', 'tomato').image, '/images/foods/tomato.jpg');
+  assert.equal(R.imagePath('/images/recipes/tomato-egg.webp'), '/images/recipes/tomato-egg.jpg');
+  assert.equal(R.imagePath('wxfile://usr/a.webp'), 'wxfile://usr/a.webp');
+  // 2.6 的菜谱缓存（图片路径同为 webp）同样平滑迁移
+  wx.setStorageSync('recipe:dishes', [{ ...Seed.recipes[0], image: '/images/recipes/tomato-egg.webp', name: '旧菜名' }]);
+  const dishes = R.load('dish');
+  assert.equal(dishes[0].name, '旧菜名');
+  assert.equal(dishes[0].image, '/images/recipes/tomato-egg.jpg');
 });
 
 test('存储写入失败时不产生半条数据', () => {

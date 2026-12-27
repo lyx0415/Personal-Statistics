@@ -16,6 +16,12 @@ const posters = require('./poster-fixtures').examples();
 const posterDraw = fs.readFileSync(require.resolve('../miniprogram/utils/poster-draw'), 'utf8');
 const root = path.resolve(__dirname, '../miniprogram');
 const captures = process.env.LAYOUT_OUT;
+const tabs = [['training', '训练'], ['meals', '饮食'], ['recipes', '食谱'], ['insights', '月历'], ['calendar', '家教'], ['profile', '我的']]
+  .map(([key, text]) => ({
+    key, text,
+    icon: 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'images/tab-' + key + '.png')).toString('base64'),
+    active: 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'images/tab-' + key + '-active.png')).toString('base64'),
+  }));
 const date = '2026-12-14';
 
 function fixtures() {
@@ -121,7 +127,10 @@ function fixtures() {
   const foodEditNew = instance('food-edit');
   const recipeEditEgg = instance('recipe-edit', { id:'tomato-egg' });
   const recipeEditNew = instance('recipe-edit');
-  return { poster, 'poster-empty':posterEmpty, guides, 'guides-program':program, 'guides-lower':lower,
+  const calendar = instance('calendar');
+  calendar.buildCells([{ date:'2026-12-14', amount:120, hours:2 }, { date:'2026-12-17', amount:200, hours:3 }], 2026, 12);
+  calendar.setData({ noStudent:false, todayLessons:[] });
+  return { calendar, poster, 'poster-empty':posterEmpty, guides, 'guides-program':program, 'guides-lower':lower,
     guide, 'guide-long':guideLong, recipes, 'recipes-fruit':recipesFruit, 'recipes-dish':recipesDish, 'recipes-empty':recipesEmpty,
     'food-tomato':foodTomato, 'food-missing':foodMissing, 'recipe-egg':recipeEgg, 'recipe-mapo':recipeMapo,
     'food-edit-tomato':foodEditTomato, 'food-edit-new':foodEditNew, 'recipe-edit-egg':recipeEditEgg, 'recipe-edit-new':recipeEditNew,
@@ -132,7 +141,7 @@ function fixtures() {
     'exercise-custom':custom, insights:monthly, 'insights-meals':diet, 'insights-empty':empty, 'meals-long':wide };
 }
 
-async function render(page, name, tree, styleCode) {
+async function render(page, name, tree, styleCode, tabs) {
   await page.setContent(`<!doctype html><html lang="zh-CN"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
     body { margin:0; line-height:1.4; }
     wx-page,wx-picker,wx-scroll-view,wx-view { display:block; }
@@ -144,9 +153,10 @@ async function render(page, name, tree, styleCode) {
     wx-switch::after { display:block;content:"";border-radius:50%;margin:2px;width:22px;height:22px;background:white; }
     .placeholder { color:#808ca1; }
     </style></head><body></body></html>`);
-  await page.evaluate(({ tree, name, styleCode }) => {
+  await page.evaluate(({ tree, name, styleCode, tabs }) => {
     const css = new Function('global',styleCode)({});
     css('app.wxss')('');
+    css('components/app-tabbar/app-tabbar.wxss')('');
     css('pages/' + name + '/' + name + '.wxss')('');
     window.touches = [];
     function node(item) {
@@ -156,6 +166,7 @@ async function render(page, name, tree, styleCode) {
       const a = item.attr || {};
       el.className = a.class || '';
       if (a['data-field']) el.dataset.field = a['data-field'];
+      if (a.selected) el.setAttribute('selected', a.selected);
       for (const attr of Object.keys(a).filter((key) => key.startsWith('bindtouch'))) {
         el.addEventListener(attr.slice(4), (e) => {
           const points = (list) => Array.from(list, ({clientX,clientY,identifier}) => ({clientX,clientY,identifier}));
@@ -175,7 +186,27 @@ async function render(page, name, tree, styleCode) {
       return el;
     }
     document.body.append(node(tree));
-  }, { tree, name, styleCode });
+    // 用组件同样的结构与样式渲染底部导航，替换编译后的自定义组件占位节点。
+    for (const holder of document.querySelectorAll('wx-app-tabbar')) {
+      const selected = holder.getAttribute('selected') || 'training';
+      const bar = document.createElement('div');
+      bar.className = 'tabbar';
+      for (const t of tabs) {
+        const item = document.createElement('div');
+        item.className = 'tab-item' + (t.key === selected ? ' on' : '');
+        item.dataset.key = t.key;
+        const img = document.createElement('img');
+        img.className = 'tab-icon';
+        img.src = t.key === selected ? t.active : t.icon;
+        const label = document.createElement('span');
+        label.className = 'tab-text';
+        label.textContent = t.text;
+        item.append(img, label);
+        bar.append(item);
+      }
+      holder.replaceWith(bar);
+    }
+  }, { tree, name, styleCode, tabs });
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, (img) => img.decode()));
@@ -236,8 +267,8 @@ async function main() {
           for (const child of item.children || []) embed(child);
         }
         embed(tree);
-        await render(page, name, tree, styleCode);
-        const issue = await page.evaluate(() => {
+        await render(page, name, tree, styleCode, tabs);
+        const issue = await page.evaluate((CURRENT_ID) => {
           const rect = (el) => el.getBoundingClientRect();
           const errors = [];
           const labels = [...document.querySelectorAll('.focus-plot .bar-label,.focus-plot .goal-label')];
@@ -270,8 +301,29 @@ async function main() {
             }
           }
           if (first && dock && rect(first).bottom > rect(dock).top) errors.push('首组被计时条遮挡');
+          const bar = document.querySelector('.tabbar');
+          if (bar) {
+            const br = rect(bar);
+            if (br.left < -1 || br.right > innerWidth + 1) errors.push('底栏超出屏幕');
+            if (Math.abs(br.bottom - innerHeight) > 1) errors.push('底栏未贴底 ' + br.bottom + '/' + innerHeight);
+            const items = bar.querySelectorAll('.tab-item');
+            if (items.length !== 6) errors.push('底栏项数 ' + items.length);
+            for (const item of items) {
+              const r = rect(item);
+              if (r.width < 44 || r.height < 40) errors.push('底栏点击区过小 ' + r.width + 'x' + r.height);
+            }
+            const rootEl = document.querySelector('.has-tabbar');
+            if (rootEl && rootEl.classList.contains('has-tabbar')) {
+              const pad = parseFloat(getComputedStyle(rootEl).paddingBottom);
+              if (pad < br.height - 1) errors.push('底部留白不足 ' + pad + ' < ' + br.height);
+            }
+            if (dock && rect(dock).bottom > br.top + 1) errors.push('底栏遮挡底部操作条');
+          }
+          if (['training','training-empty','meals','meals-long','insights','insights-meals','insights-empty','insights-long','calendar','profile','recipes','recipes-fruit','recipes-dish','recipes-empty'].includes(CURRENT_ID) && !document.querySelector('.tabbar')) {
+            errors.push('缺少底部导航');
+          }
           return errors;
-        });
+        }, id);
         if (captures) await page.screenshot({
           path:path.join(captures, width+'-'+id+'.png'),
           fullPage: !(await page.locator('.dock').count()) && !['history','exercise','meals-long','guides'].includes(id),
@@ -312,7 +364,8 @@ async function main() {
         if (id === 'profile') {
           assert.equal(await page.locator('.share-button').count(),1);
           assert.ok((await page.locator('.share-button').innerText()).includes('不含个人记录'));
-          assert.equal(await page.locator('.menu-title').filter({ hasText: '食谱与食材库' }).count(),1);
+          assert.equal(await page.locator('.menu-title').filter({ hasText: '食谱与食材库' }).count(),0);
+          assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'我的');
         }
         if (id === 'recipes') {
           assert.equal(await page.locator('.food-card').count(),18);
@@ -373,7 +426,22 @@ async function main() {
           assert.equal(await page.locator('.step-edit').count(),1);
         }
         if (id === 'meals') {
-          assert.equal(await page.locator('.recipe-entry').count(),1);
+          assert.equal(await page.locator('.recipe-entry').count(),0);
+          assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'饮食');
+        }
+        if (id === 'recipes') assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'食谱');
+        if (id === 'calendar') {
+          assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'家教');
+          assert.equal(await page.locator('.cell').count(),35);
+          assert.ok((await page.locator('.cell .cell-income').count()) >= 2);
+        }
+        if (id === 'training' || id === 'training-empty') assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'训练');
+        if (id === 'insights' || id === 'insights-meals' || id === 'insights-empty' || id === 'insights-long') assert.equal(await page.locator('.tab-item.on .tab-text').innerText(),'月历');
+        if (id === 'training-preview' || id === 'poster' || id === 'poster-empty') assert.equal(await page.locator('.tabbar').count(),0);
+        if (id === 'training-rest') {
+          // 组间休息计时条出现时临时替代底栏，避免两条底部栏上下堆叠。
+          assert.equal(await page.locator('.tabbar').count(),0);
+          assert.equal(await page.locator('.dock').count(),1);
         }
         if (id === 'training-preview') {
           assert.equal(await page.locator('.share-cover').count(),1);
@@ -412,10 +480,12 @@ async function main() {
           assert.equal(await page.locator('.cell').count(),31);
           assert.equal(await page.locator('.result-row').count(),3);
           assert.ok((await page.locator('.month-change').count()) >= 2);
-          assert.equal(await page.locator('.cell.active .dot.eat').count(),1);
           assert.equal(await page.locator('.cell.active .badge').count(),1);
-          assert.equal(await page.locator('.markers .badge + .badge, .markers .extra').count(),0);
-          assert.equal(await page.locator('.markers .planned').count(),1);
+          assert.equal(await page.locator('.calendar-grid .dot').count(),0);
+          assert.equal(await page.locator('.markers .planned, .markers .extra, .badge.planned').count(),0);
+          assert.equal(await page.locator('.markers .badge + .badge').count(),0);
+          assert.equal(await page.locator('.legend, .legend-note').count(),0);
+          assert.ok((await page.locator('.markers .badge').count()) > 0);
         }
         if (id === 'meal-edit-previous') {
           assert.equal(await page.locator('.suggest-filters > wx-view').count(),4);

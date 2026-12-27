@@ -20,18 +20,24 @@ parse('.js').forEach((p) => {
   }
 });
 assert.equal(new Set(app.pages).size, app.pages.length);
-const tabs = app.tabBar.list;
-assert.deepEqual(tabs.map((t) => t.text), ['训练', '饮食', '月历', '家教', '我的']);
+// 原生 tabBar 最多 5 个，3.0 起六个一级栏目共用 components/app-tabbar（reLaunch 平级切换）。
+assert.equal(app.tabBar, undefined);
+const tabs = ['training', 'meals', 'recipes', 'insights', 'calendar', 'profile'];
 assert.equal(app.pages[0], 'pages/training/training');
-assert.equal(app.pages[0], tabs[0].pagePath);
 assert.equal(fs.existsSync('utils/demo.js'), false);
+assert.ok(fs.existsSync('components/app-tabbar/app-tabbar.js'));
 for (const p of parse('.js')) {
   assert.doesNotMatch(read(p), /wx\.(cloud|request|uploadFile|login|connectSocket)\b|loadDemo/);
 }
-for (const tab of tabs) {
-  assert.ok(app.pages.includes(tab.pagePath));
-  for (const file of [tab.iconPath, tab.selectedIconPath]) {
-    assert.ok(fs.statSync(file).size < 40000, file);
+for (const key of tabs) {
+  const page = 'pages/' + key + '/' + key;
+  assert.ok(app.pages.includes(page), page);
+  const config = JSON.parse(read(page + '.json'));
+  assert.equal(config.usingComponents && config.usingComponents['app-tabbar'], '/components/app-tabbar/app-tabbar', page);
+  assert.ok(read(page + '.wxml').includes('<app-tabbar'), page);
+  for (const icon of ['/images/tab-' + key + '.png', '/images/tab-' + key + '-active.png']) {
+    assert.ok(fs.existsSync('.' + icon), icon);
+    assert.ok(fs.statSync('.' + icon).size < 40000, icon);
   }
 }
 let definition;
@@ -66,4 +72,4 @@ function compile(name, args) {
 compile('wcc', parse('.wxml'));
 const css = parse('.wxss').sort((a, b) => Number(a.includes('/styles/')) - Number(b.includes('/styles/')));
 compile('wcsc', ['-js', '-pc', String(app.pages.length + 1), ...css]);
-console.log('pages', app.pages.length, 'tabBar', tabs.length, 'events', bindings, 'JS', parse('.js').length, 'JSON', parse('.json').length);
+console.log('pages', app.pages.length, 'tabs', tabs.length, 'events', bindings, 'JS', parse('.js').length, 'JSON', parse('.json').length, 'WXSS', css.length);

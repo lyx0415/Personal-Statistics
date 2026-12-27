@@ -43,7 +43,6 @@ Page({
 
   library() { openPage(this, { url: '/pages/exercise/exercise?manage=1' }); },
   goals() { openPage(this, { url: '/pages/goals/goals' }); },
-  recipes() { openPage(this, { url: '/pages/recipes/recipes' }); },
 
   restore() { openPage(this, { url: '/pages/restore/restore' }); },
 

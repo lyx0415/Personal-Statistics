@@ -31,6 +31,12 @@ function defaultImage(type, id) {
   return seed && typeof seed.image === 'string' ? seed.image : '';
 }
 
+// 2.6 的内置封面是 .webp，部分手机微信 <image> 不显示。3.0 改为 .jpg，并把旧缓存路径平滑迁移。
+function imagePath(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/^\/images\/(foods|recipes)\/([a-z0-9-]+)\.webp$/, '/images/$1/$2.jpg');
+}
+
 /* ---------- 存取 ---------- */
 function load(type) {
   kindOf(type);
@@ -43,7 +49,10 @@ function load(type) {
     return seeded;
   }
   if (!Array.isArray(raw)) throw new Error(LABELS[type] + '库数据格式异常，无法读取');
-  return raw.filter((x) => x && typeof x === 'object' && typeof x.id === 'string');
+  return raw.filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
+    const image = imagePath(x.image);
+    return image === x.image ? x : { ...x, image };
+  });
 }
 function write(type, list) { local.write(KEYS[type], list); }
 function get(type, id) { return load(type).find((x) => x.id === id) || null; }
@@ -230,9 +239,9 @@ function normalizeDish(form) {
 
 /* ---------- 保存 ---------- */
 function cleanImage(type, id, form, old) {
-  const raw = clean(form && form.image, 300, '图片路径');
+  const raw = imagePath(clean(form && form.image, 300, '图片路径'));
   // 留空表示使用内置图；自建条目没有内置图时保持表情图块。
-  return raw || defaultImage(type, id) || (old && typeof old.image === 'string' ? old.image : '');
+  return raw || defaultImage(type, id) || imagePath(old && old.image);
 }
 
 function saveFood(id, form) {
@@ -319,7 +328,7 @@ function foodCard(item) {
     emoji: item.emoji || '🥄',
     category: item.category || '',
     catName: catName('food', item.category) || '未分类',
-    cover: typeof item.image === 'string' ? item.image : '',
+    cover: imagePath(item.image),
     kcalText: fmt(item.kcal),
     carbText: fmt(item.carb),
     proteinText: fmt(item.protein),
@@ -361,7 +370,7 @@ function foodDetail(item) {
     desc: item.desc || '',
     tip: item.tip || '',
     sources: Array.isArray(item.sources) ? item.sources : [],
-    customImage: !!item.image && item.image !== defaultImage('food', item.id),
+    customImage: !!card.cover && card.cover !== defaultImage('food', item.id),
   };
 }
 
@@ -374,7 +383,7 @@ function dishCard(item) {
     emoji: item.emoji || '🍽️',
     category: item.category || '',
     catName: catName('dish', item.category) || '未分类',
-    cover: typeof item.image === 'string' ? item.image : '',
+    cover: imagePath(item.image),
     tags,
     time: item.time || '未注明',
     difficulty: item.difficulty || '简单',
@@ -404,7 +413,7 @@ function dishDetail(item) {
     ingredients,
     steps,
     tips,
-    customImage: !!item.image && item.image !== defaultImage('dish', item.id),
+    customImage: !!card.cover && card.cover !== defaultImage('dish', item.id),
   };
 }
 
@@ -469,6 +478,6 @@ module.exports = {
   foodCategories, recipeCategories,
   load, peekCount, get, count, defaultCount, saveFood, saveDish, remove, move, resetDefaults, defaultImage,
   filterFoods, filterDishes, foodCard, foodDetail, dishCard, dishDetail,
-  foodForm, dishForm, energyShares, catName, fmt, parseTags,
+  foodForm, dishForm, energyShares, catName, fmt, parseTags, imagePath,
   keepImage, dropImage,
 };

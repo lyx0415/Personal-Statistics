@@ -9,15 +9,11 @@
 .cell { width: 94rpx; padding: 4rpx 0; line-height: 42rpx; border-radius: 22rpx; font-weight: 650; font-size: 30rpx; transition: background-color .17s, color .17s; }
 .cell.current { background: var(--brand-weak); color: var(--brand); }
 .cell.active { background: #1b3671; color: white; }
-.markers, .legend, .day-info, .small-links, .switches, .nutri-label { display: flex; align-items: center; }
-.day-no { position: relative; }
-.day-no .dot { position: absolute; top: 7rpx; right: 5rpx; width: 10rpx; height: 10rpx; }
+.markers, .day-info, .small-links, .switches, .nutri-label { display: flex; align-items: center; }
 .markers { height: 39rpx; justify-content: center; gap: 3rpx; }
-.badge, .planned, .tag { font-size: 24rpx; font-weight: 650; line-height: 35rpx; color: #40516a; background: #eef2f7; border-radius: 10rpx; }
+.badge, .tag { font-size: 24rpx; font-weight: 650; line-height: 35rpx; color: #40516a; background: #eef2f7; border-radius: 10rpx; }
 .badge { width: 35rpx; text-align: center; }
 .markers .badge { width: 57rpx; }
-.badge.planned { background: #fff; border: 2rpx dashed #8a9bb1; color: #536885; line-height: 31rpx; }
-.legend .planned { margin-left: 30rpx; }
 .chest { background: #e1edff; color: #144fb8; }
 .shoulder { background: #efe6ff; color: #7434ac; }
 .back { background: #d4f5f3; color: #006862; }
@@ -35,10 +31,6 @@
 .lift { background: #4275eb; }
 .eat { background: #0daa83; }
 .active .eat { background: #58edc0; }
-.legend { justify-content: center; font-size: 23rpx; color: var(--ink-2); margin-top: 18rpx; }
-.legend .dot { margin: 0 10rpx 0 30rpx; }
-.legend .badge { margin-right: 6rpx; }
-.legend-note { margin-left: 8rpx; }
 .selected { padding: 6rpx 28rpx 22rpx; }
 .small-links .link { padding-left: 28rpx; line-height: 82rpx; }
 .day-info { font-size: 27rpx; color: #30405a; line-height: 1.65; margin-top: 4rpx; }
