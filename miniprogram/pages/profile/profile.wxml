@@ -21,6 +21,10 @@
       <view><view class="menu-title">每日营养目标</view><view class="desc">碳水、蛋白质、脂肪</view></view>
       <view class="link">设置 ›</view>
     </view>
+    <view class="pressable menu" hover-class="pressed" bindtap="recipes">
+      <view><view class="menu-title">食谱与食材库</view><view class="desc">食材营养、菜谱做法，可自行编辑</view></view>
+      <view class="link">查看 ›</view>
+    </view>
     <button class="menu share-button pressable" open-type="share" hover-class="pressed">
       <view><view class="menu-title">分享小程序给朋友</view><view class="desc">只分享小程序，不含个人记录</view></view>
       <view class="link">转发 ›</view>
@@ -62,5 +66,5 @@
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 2.5.0</view>
+  <view class="version">日常记录 · 2.6.0</view>
 </view>

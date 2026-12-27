@@ -20,7 +20,12 @@
     "pages/history/history",
     "pages/goals/goals",
     "pages/progress/progress",
-    "pages/restore/restore"
+    "pages/restore/restore",
+    "pages/recipes/recipes",
+    "pages/food/food",
+    "pages/recipe/recipe",
+    "pages/food-edit/food-edit",
+    "pages/recipe-edit/recipe-edit"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",

@@ -1,0 +1,34 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+@import "../../styles/recipes.wxss";
+
+.hero-card { padding: 24rpx 24rpx 26rpx; }
+.hero-top { display: flex; align-items: center; }
+.hero-thumb { width: 200rpx; height: 200rpx; border-radius: 24rpx; flex: none; overflow: hidden; margin-right: 22rpx; }
+.hero-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hero-emoji { font-size: 104rpx; line-height: 1; }
+.hero-info { min-width: 0; }
+.hero-alias { font-size: 24rpx; color: var(--ink-3); margin-top: 6rpx; line-height: 1.5; }
+.hero-chips { margin-top: 12rpx; }
+.hero-chips .tag { margin-bottom: 0; margin-right: 8rpx; }
+.hero-desc { margin-top: 20rpx; padding-top: 18rpx; border-top: 1rpx solid var(--hairline); font-size: 27rpx; line-height: 1.65; color: var(--ink-2); }
+
+.macro-head { align-items: baseline; gap: 12rpx; }
+.macro-head .unit { font-size: 23rpx; margin-left: 6rpx; }
+.macro-head .kcal-badge { flex: none; }
+.fiber-line { margin-top: 18rpx; padding-top: 18rpx; border-top: 1rpx solid var(--hairline); }
+.fiber-label { font-size: 27rpx; color: var(--ink-2); }
+.fiber-value { font-size: 30rpx; font-weight: 700; }
+.macro-note { margin-top: 14rpx; }
+
+.micro-row { padding: 20rpx 0; border-bottom: 1rpx solid var(--hairline); }
+.micro-row:last-child { border-bottom: 0; padding-bottom: 2rpx; }
+.micro-head { align-items: baseline; gap: 16rpx; }
+.micro-name { font-size: 29rpx; font-weight: 600; flex: 1; min-width: 0; }
+.micro-amount { font-size: 29rpx; font-weight: 700; color: #1d55c4; flex: none; }
+.micro-note { font-size: 24rpx; color: var(--ink-3); line-height: 1.55; margin-top: 6rpx; }
+
+.source-line { font-size: 24rpx; color: var(--ink-2); line-height: 1.6; margin-top: 10rpx; word-break: break-all; }
+.source-note { margin-top: 12rpx; }
+
+.order-bar { margin-top: 20rpx; margin-bottom: 20rpx; }

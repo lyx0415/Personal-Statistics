@@ -1,0 +1,68 @@
+<view class="diary recipes">
+  <view class="mode line">
+    <view class="pressable flexible mode-tab {{tab === 0 ? 'selected' : ''}}" data-index="0" bindtap="switchTab" hover-class="pressed" aria-role="tab" aria-selected="{{tab === 0}}">食材营养</view>
+    <view class="pressable flexible mode-tab {{tab === 1 ? 'selected' : ''}}" data-index="1" bindtap="switchTab" hover-class="pressed" aria-role="tab" aria-selected="{{tab === 1}}">菜谱做法</view>
+  </view>
+
+  <view class="card filter">
+    <view class="line search-box">
+      <view class="glass"></view>
+      <input class="flexible query" placeholder="{{tab === 0 ? '搜食材或别名，如 鸡胸肉、蓝莓' : '搜菜名、食材或标签，如 减脂'}}" value="{{search}}" bindinput="input" maxlength="30" confirm-type="search" aria-label="搜索食谱"/>
+      <view class="clear pressable" wx:if="{{search}}" hover-class="pressed" bindtap="clear" aria-label="清除搜索">×</view>
+    </view>
+    <view class="cats">
+      <view wx:for="{{cats}}" wx:key="id" class="pressable cat {{category === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="chooseCat" hover-class="pressed" aria-selected="{{category === item.id}}">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="section line">
+    <view class="heading">{{tab === 0 ? '食材营养库' : '菜谱做法'}}<text class="count">{{count}} {{tab === 0 ? '种' : '道'}}</text></view>
+    <view class="links"><view class="pressable add-link" bindtap="add" hover-class="pressed">{{tab === 0 ? '＋ 添加食材' : '＋ 添加菜谱'}}</view></view>
+  </view>
+  <view class="caption guide-line">{{tab === 0 ? '每 100 g 可食部，点图片或名称看三大营养素与微量营养' : '配料精确到克，火候与时间写进每一步，点开照着做'}}</view>
+
+  <view wx:if="{{tab === 0 && list.length}}" class="food-grid">
+    <view wx:for="{{list}}" wx:key="id" class="pressable food-card" data-id="{{item.id}}" bindtap="openFood" hover-class="pressed">
+      <view class="food-thumb emoji-cover cat-{{item.category}}">
+        <image wx:if="{{item.cover}}" class="food-img" src="{{item.cover}}" mode="aspectFill" lazy-load/>
+        <text wx:else class="food-emoji">{{item.emoji}}</text>
+      </view>
+      <view class="food-name">{{item.name}}</view>
+      <view class="food-kcal num"><text class="kcal-num">{{item.kcalText}}</text> 千卡</view>
+      <view class="food-macros num">碳 {{item.carbText}} · 蛋 {{item.proteinText}} · 脂 {{item.fatText}}</view>
+      <view class="food-micro" wx:if="{{item.microLine}}">{{item.microLine}}</view>
+    </view>
+  </view>
+
+  <view wx:elif="{{tab === 1 && list.length}}" class="dish-list">
+    <view wx:for="{{list}}" wx:key="id" class="card pressable dish-card" data-id="{{item.id}}" bindtap="openDish" hover-class="pressed">
+      <view class="dish-thumb emoji-cover cat-{{item.category}}">
+        <image wx:if="{{item.cover}}" class="dish-img" src="{{item.cover}}" mode="aspectFill" lazy-load/>
+        <text wx:else class="dish-emoji">{{item.emoji}}</text>
+      </view>
+      <view class="flexible dish-body">
+        <view class="line dish-top">
+          <view class="dish-name">{{item.name}}</view>
+          <view class="dish-time num">{{item.time}}</view>
+        </view>
+        <view class="dish-tags">
+          <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+        </view>
+        <view class="dish-nutrition num" wx:if="{{item.kcalText !== '—'}}">每份 <text class="dish-kcal">{{item.kcalText}}</text> 千卡 · 蛋白 {{item.proteinText}} g · 脂肪 {{item.fatText}} g</view>
+        <view class="dish-nutrition" wx:else>{{item.catName}} · {{item.difficulty}} · {{item.servings}} 人份</view>
+        <view class="dish-intro" wx:if="{{item.intro}}">{{item.intro}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card nothing" wx:else>
+    <view class="subhead">没有符合条件的{{tab === 0 ? '食材' : '菜谱'}}</view>
+    <view class="caption">试试缩短关键词，或清除分类与搜索。</view>
+    <view class="pressable btn-ghost" bindtap="resetFilter" hover-class="pressed">查看全部</view>
+  </view>
+
+  <view class="library-foot">
+    <view class="foot-note">当前共 {{foodTotal}} 种食材、{{dishTotal}} 道菜谱，均可自行增删改与调整顺序。内容仅保存在本机，不参与打卡统计。</view>
+    <view class="pressable reset-lib" bindtap="resetLibrary" hover-class="pressed">恢复默认食谱库</view>
+  </view>
+</view>

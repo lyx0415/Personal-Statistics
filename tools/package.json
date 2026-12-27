@@ -4,7 +4,8 @@
   "description": "",
   "private": true,
   "scripts": {
-    "test": "node tests.js && node --test diary-tests.js upgrade-tests.js v24-tests.js poster-tests.js guide-tests.js video-tests.js",
+    "test": "node tests.js && node --test diary-tests.js recipe-tests.js upgrade-tests.js v24-tests.js poster-tests.js guide-tests.js video-tests.js",
+    "test:recipes": "node --test recipe-tests.js && node build-recipes.js --check",
     "videos": "node verify-videos.js",
     "test:poster": "node poster-render.js",
     "test:upgrade": "node verify-upgrade.js",

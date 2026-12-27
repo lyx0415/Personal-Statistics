@@ -15,6 +15,13 @@
 .energy { padding: 12rpx 0; font-size: 26rpx; }
 .kcal { font-size: 42rpx; color: var(--ink-1); font-weight: 700; }
 .target-kcal { font-size: 30rpx; font-weight: 600; }
+.recipe-entry { display: flex; align-items: center; padding: 22rpx 24rpx; margin-top: 18rpx; margin-bottom: 0; }
+.recipe-entry-icon { flex: none; width: 76rpx; height: 76rpx; line-height: 76rpx; text-align: center; border-radius: 22rpx; background: linear-gradient(150deg, #eaf6ee, #ffe9cf); font-size: 42rpx; margin-right: 18rpx; }
+.recipe-entry-body { min-width: 0; }
+.recipe-entry-title { font-size: 30rpx; font-weight: 650; line-height: 1.4; }
+.recipe-entry-desc { font-size: 23rpx; color: var(--ink-3); line-height: 1.5; margin-top: 2rpx; }
+.recipe-entry-go { flex: none; margin-left: 12rpx; padding: 10rpx 0 10rpx 14rpx; font-size: 25rpx; font-weight: 550; color: var(--brand); white-space: nowrap; }
+
 .meal { padding: 12rpx 28rpx; margin-top: 16rpx; margin-bottom: 16rpx; }
 .meal-top { min-height: 100rpx; }
 .slot { font-size: 33rpx; font-weight: 700; min-width: 0; flex-wrap: wrap; }

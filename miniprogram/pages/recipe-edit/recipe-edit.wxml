@@ -1,0 +1,124 @@
+<view class="diary edit-page with-dock" wx:if="{{ready}}">
+  <view class="card">
+    <view class="subhead">封面图片</view>
+    <view class="cover-row">
+      <view class="cover-preview emoji-cover cat-{{form.category}}">
+        <image wx:if="{{cover}}" class="cover-pic" src="{{cover}}" mode="aspectFill"/>
+        <text wx:else class="cover-emoji">{{form.emoji || '🍽️'}}</text>
+      </view>
+      <view class="flexible cover-actions">
+        <view class="pressable mini-btn" bindtap="chooseImage" hover-class="pressed">从相册选择</view>
+        <view class="pressable ghost-link" wx:if="{{hasCustomImage}}" bindtap="resetImage" hover-class="pressed">恢复默认图</view>
+        <view class="caption">图片只保存在本机，不会上传。不选图时使用内置插画或表情图块。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="subhead">基本信息</view>
+    <view class="field">
+      <view class="field-label">菜名（必填）</view>
+      <input class="field-input" value="{{form.name}}" data-field="name" bindinput="input" maxlength="24" placeholder="如 番茄炒蛋、香煎鸡胸肉" cursor-spacing="88"/>
+    </view>
+    <view class="field-row">
+      <view class="field">
+        <view class="field-label">分类</view>
+        <picker range="{{categories}}" value="{{categoryIndex}}" bindchange="categoryChange">
+          <view class="field-input picker-value">{{categories[categoryIndex]}}<text class="caret">▾</text></view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="field-label">难度</view>
+        <picker range="{{difficulties}}" value="{{difficultyIndex}}" bindchange="difficultyChange">
+          <view class="field-input picker-value">{{difficulties[difficultyIndex]}}<text class="caret">▾</text></view>
+        </picker>
+      </view>
+    </view>
+    <view class="field">
+      <view class="field-label">标签（用顿号或空格分隔，最多 4 个）</view>
+      <input class="field-input" value="{{form.tags}}" data-field="tags" bindinput="input" maxlength="40" placeholder="如 快手、下饭、高蛋白" cursor-spacing="88"/>
+    </view>
+    <view class="field-row">
+      <view class="field">
+        <view class="field-label">耗时</view>
+        <input class="field-input" value="{{form.time}}" data-field="time" bindinput="input" maxlength="12" placeholder="如 15 分钟" cursor-spacing="88"/>
+      </view>
+      <view class="field">
+        <view class="field-label">份数（人份）</view>
+        <input class="field-input num" type="number" value="{{form.servings}}" data-field="servings" bindinput="input" maxlength="2" placeholder="1–12" cursor-spacing="88"/>
+      </view>
+    </view>
+    <view class="field">
+      <view class="field-label">代表表情（无图或自建菜谱时显示，可选）</view>
+      <input class="field-input" value="{{form.emoji}}" data-field="emoji" bindinput="input" maxlength="8" placeholder="如 🍳" cursor-spacing="88"/>
+    </view>
+    <view class="field">
+      <view class="field-label">简介（可选）</view>
+      <textarea class="field-area" value="{{form.intro}}" data-field="intro" bindinput="input" maxlength="120" placeholder="风味特点与成功关键" auto-height cursor-spacing="88"/>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="line"><view class="subhead">每份营养估算</view><view class="unit">可留空</view></view>
+    <view class="num-grid">
+      <view class="num-field">
+        <view class="field-label">热量（千卡）</view>
+        <input class="field-input num" type="digit" value="{{form.nutrition.kcal}}" data-field="kcal" bindinput="nutriInput" maxlength="5" placeholder="如 320" cursor-spacing="88"/>
+      </view>
+      <view class="num-field">
+        <view class="field-label">蛋白质（克）</view>
+        <input class="field-input num" type="digit" value="{{form.nutrition.protein}}" data-field="protein" bindinput="nutriInput" maxlength="5" placeholder="如 18" cursor-spacing="88"/>
+      </view>
+      <view class="num-field">
+        <view class="field-label">碳水（克）</view>
+        <input class="field-input num" type="digit" value="{{form.nutrition.carb}}" data-field="carb" bindinput="nutriInput" maxlength="5" placeholder="如 12" cursor-spacing="88"/>
+      </view>
+      <view class="num-field">
+        <view class="field-label">脂肪（克）</view>
+        <input class="field-input num" type="digit" value="{{form.nutrition.fat}}" data-field="fat" bindinput="nutriInput" maxlength="5" placeholder="如 22" cursor-spacing="88"/>
+      </view>
+    </view>
+    <view class="caption form-note">按全部配料与烹调用油折算到每份，仅作参考；可随时按自己的做法调整。</view>
+  </view>
+
+  <view class="card">
+    <view class="line"><view class="subhead">食材与调料</view><view class="unit">{{form.ingredients.length}} 样</view></view>
+    <view class="ing-edit" wx:for="{{form.ingredients}}" wx:key="index">
+      <input class="field-input ing-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="ingredientInput" maxlength="20" placeholder="食材名，如 鸡胸肉" cursor-spacing="88"/>
+      <input class="field-input qty-input num" value="{{item.amount}}" data-index="{{index}}" data-field="amount" bindinput="ingredientInput" maxlength="24" placeholder="用量，如 200 g" cursor-spacing="88"/>
+      <view class="pressable remove-x" data-index="{{index}}" bindtap="removeIngredient" hover-class="pressed" aria-label="删除这一项">×</view>
+    </view>
+    <view class="pressable add-row" bindtap="addIngredient" hover-class="pressed">＋ 添加一样食材或调料</view>
+    <view class="caption form-note">用量请写到克、毫升或个数，例如 15 g、10 ml、2 个；不要写「适量」。</view>
+  </view>
+
+  <view class="card">
+    <view class="line"><view class="subhead">做法步骤</view><view class="unit">共 {{form.steps.length}} 步</view></view>
+    <view class="step-edit" wx:for="{{form.steps}}" wx:key="index">
+      <view class="line step-edit-head">
+        <view class="micro-index num">{{index + 1}}</view>
+        <view class="pressable remove-link" data-index="{{index}}" bindtap="removeStep" hover-class="pressed">删除</view>
+      </view>
+      <textarea class="field-area step-area" value="{{item}}" data-index="{{index}}" bindinput="stepInput" maxlength="160" placeholder="写清放什么、放多少、什么火候、多少时间" auto-height cursor-spacing="88"/>
+    </view>
+    <view class="pressable add-row" bindtap="addStep" hover-class="pressed">＋ 添加一步</view>
+  </view>
+
+  <view class="card">
+    <view class="subhead">小贴士</view>
+    <view class="field">
+      <view class="field-label">每行一条，最多 {{maxTips}} 条（可选）</view>
+      <textarea class="field-area" value="{{form.tips}}" data-field="tips" bindinput="input" maxlength="400" placeholder="如：番茄选熟透的更出汁" auto-height cursor-spacing="88"/>
+    </view>
+  </view>
+
+  <view class="dock"><view class="pressable btn-primary" bindtap="save" hover-class="pressed">保存菜谱</view></view>
+</view>
+
+<view class="diary edit-page" wx:elif="{{missing}}">
+  <view class="card missing">
+    <view class="missing-title">菜谱不存在或已删除</view>
+    <view class="caption">请返回菜谱库重新选择。</view>
+    <view class="pressable btn-ghost" bindtap="back" hover-class="pressed">返回</view>
+  </view>
+</view>

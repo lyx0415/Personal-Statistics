@@ -1,0 +1,1022 @@
+{
+  "items": [
+    {
+      "id": "white-rice",
+      "name": "米饭（蒸熟）",
+      "category": "staple",
+      "alias": "白米饭、蒸米饭、大米饭",
+      "emoji": "🍚",
+      "basis": "熟",
+      "kcal": 116,
+      "carb": 25.9,
+      "protein": 2.6,
+      "fat": 0.3,
+      "fiber": 0.3,
+      "micros": [
+        {
+          "name": "烟酸",
+          "amount": "1.9 mg",
+          "note": "约占成人每日推荐量的13%，参与能量代谢"
+        },
+        {
+          "name": "镁",
+          "amount": "15 mg",
+          "note": "参与能量代谢和酶反应，精制后含量降低"
+        },
+        {
+          "name": "磷",
+          "amount": "62 mg",
+          "note": "与钙共同构成骨骼和牙齿，维持酸碱平衡"
+        },
+        {
+          "name": "钾",
+          "amount": "30 mg",
+          "note": "精白米加工中钾流失较多，含量偏低"
+        }
+      ],
+      "desc": "白米饭每100 g约116千卡，碳水25.9 g、蛋白2.6 g，几乎不含脂肪；松软易消化，是日常主食，但精制后纤维和B族维生素流失多。",
+      "tip": "淘洗2遍、米水比约1:1.2，焖10分钟更松软；控糖者可掺入三分之一糙米同煮。",
+      "sources": [
+        "中国食物成分表（第6版）：米饭(蒸)(均值)",
+        "USDA FoodData Central: Rice, white, long-grain, regular, enriched, cooked (FDC 168878)"
+      ]
+    },
+    {
+      "id": "brown-rice",
+      "name": "糙米饭（蒸熟）",
+      "category": "staple",
+      "alias": "糙米饭、全谷米饭",
+      "emoji": "🍚",
+      "basis": "熟",
+      "kcal": 123,
+      "carb": 25.6,
+      "protein": 2.7,
+      "fat": 1.0,
+      "fiber": 1.6,
+      "micros": [
+        {
+          "name": "镁",
+          "amount": "39 mg",
+          "note": "约为白米饭的2.5倍，有助肌肉放松"
+        },
+        {
+          "name": "磷",
+          "amount": "103 mg",
+          "note": "比白米饭高约六成，参与骨骼和牙齿构成"
+        },
+        {
+          "name": "烟酸",
+          "amount": "2.56 mg",
+          "note": "参与糖类和脂肪代谢，含量高于白米饭"
+        },
+        {
+          "name": "锰",
+          "amount": "0.97 mg",
+          "note": "参与骨骼形成和多种代谢酶的活化"
+        },
+        {
+          "name": "硒",
+          "amount": "5.8 µg",
+          "note": "抗氧化硒的膳食来源之一，含量中等"
+        }
+      ],
+      "desc": "糙米饭每100 g约123千卡，碳水25.6 g、蛋白2.7 g，纤维1.6 g为白米4倍；保留米糠胚芽，口感略粗有嚼劲，饱腹感更强。",
+      "tip": "糙米提前浸泡2–4小时再与白米同煮，口感更软；初次尝试可按1:2混搭。",
+      "sources": [
+        "USDA FoodData Central: Rice, brown, long-grain, cooked (FDC 169704)",
+        "科普中国/人民日报（引中国食物成分表第6版）：糙米与白米营养对比"
+      ]
+    },
+    {
+      "id": "oats",
+      "name": "燕麦片（生）",
+      "category": "staple",
+      "alias": "燕麦、麦片、rolled oats",
+      "emoji": "🌾",
+      "basis": "干",
+      "kcal": 389,
+      "carb": 66.3,
+      "protein": 16.9,
+      "fat": 6.9,
+      "fiber": 10.6,
+      "micros": [
+        {
+          "name": "β-葡聚糖",
+          "amount": "约 4 g",
+          "note": "可溶性膳食纤维，有助延缓血糖上升"
+        },
+        {
+          "name": "镁",
+          "amount": "177 mg",
+          "note": "含量约为每日推荐量五成，有助肌肉放松"
+        },
+        {
+          "name": "铁",
+          "amount": "4.7 mg",
+          "note": "植物性铁，搭配维生素C食物更易吸收"
+        },
+        {
+          "name": "锌",
+          "amount": "4.0 mg",
+          "note": "约占每日推荐量的四成，支持免疫功能"
+        },
+        {
+          "name": "维生素B1",
+          "amount": "0.76 mg",
+          "note": "约为每日推荐量一半，参与能量代谢"
+        },
+        {
+          "name": "磷",
+          "amount": "523 mg",
+          "note": "谷物中磷含量很高，参与骨骼和牙齿构成"
+        }
+      ],
+      "desc": "燕麦片每100 g约389千卡，碳水66.3 g、蛋白16.9 g，纤维10.6 g；含β-葡聚糖，煮后黏稠顺滑，适合早餐粥或隔夜燕麦。",
+      "tip": "选配料只有燕麦的纯燕麦片；煮时水与麦片约3:1，小火5分钟至黏稠即可。",
+      "sources": [
+        "USDA FoodData Central: Cereals, oats, regular and quick, not fortified, dry",
+        "中国居民膳食指南（2022）与Nutrients 2021综述：燕麦β-葡聚糖及营养成分"
+      ]
+    },
+    {
+      "id": "whole-wheat-bread",
+      "name": "全麦面包",
+      "category": "staple",
+      "alias": "全麦吐司、全麦切片",
+      "emoji": "🍞",
+      "basis": "熟",
+      "kcal": 252,
+      "carb": 42.7,
+      "protein": 12.4,
+      "fat": 3.5,
+      "fiber": 6.0,
+      "micros": [
+        {
+          "name": "镁",
+          "amount": "75 mg",
+          "note": "约为白面包的3倍，有助肌肉放松"
+        },
+        {
+          "name": "硒",
+          "amount": "25.7 µg",
+          "note": "约占每日参考量的47%，具抗氧化作用"
+        },
+        {
+          "name": "钾",
+          "amount": "254 mg",
+          "note": "约为白面包的2倍，帮助身体排出多余钠"
+        },
+        {
+          "name": "锌",
+          "amount": "1.77 mg",
+          "note": "较白面包高，支持免疫力和伤口愈合"
+        },
+        {
+          "name": "锰",
+          "amount": "2.17 mg",
+          "note": "参与骨形成和抗氧化酶合成，含量较高"
+        }
+      ],
+      "desc": "全麦面包每100 g约252千卡，碳水42.7 g、蛋白12.4 g，纤维6 g；麦麸清香、口感扎实，升糖较白面包平稳，适合做三明治。",
+      "tip": "看配料表首位是否为全麦粉，全麦粉占比越高越好；注意钠含量，每次1–2片。",
+      "sources": [
+        "USDA FoodData Central: Bread, whole-wheat, commercially prepared (FDC 172688)",
+        "中国食物成分表（第6版）：全麦面包"
+      ]
+    },
+    {
+      "id": "steamed-bun",
+      "name": "馒头",
+      "category": "staple",
+      "alias": "白馒头、馍馍、蒸馍",
+      "emoji": "🥟",
+      "basis": "熟",
+      "kcal": 223,
+      "carb": 49.8,
+      "protein": 7.8,
+      "fat": 1.0,
+      "fiber": 1.3,
+      "micros": [
+        {
+          "name": "硒",
+          "amount": "9.7 µg",
+          "note": "约占每日参考量的18%，具抗氧化作用"
+        },
+        {
+          "name": "磷",
+          "amount": "136 mg",
+          "note": "与钙配合，维持骨骼和牙齿的健康"
+        },
+        {
+          "name": "镁",
+          "amount": "39 mg",
+          "note": "参与能量代谢，含量高于同重量米饭"
+        },
+        {
+          "name": "钾",
+          "amount": "129 mg",
+          "note": "蒸制后保留较多，有助于调节血压"
+        },
+        {
+          "name": "钠",
+          "amount": "165 mg",
+          "note": "每100 g含钠165 mg，控盐人群需注意"
+        }
+      ],
+      "desc": "馒头每100 g约223千卡，碳水49.8 g、蛋白7.8 g，脂肪仅1 g；蓬松麦香、饱腹感强，但升糖较快，宜搭配蛋白质与蔬菜同吃。",
+      "tip": "反复蒸热馒头水分流失、表皮变硬；冷藏易老化，吃不完建议冷冻保存。",
+      "sources": [
+        "中国食物成分表（第6版）：馒头(标准粉)",
+        "科普中国/人民日报（引中国食物成分表第6版）：馒头 223 kcal 对比数据"
+      ]
+    },
+    {
+      "id": "sweet-potato",
+      "name": "红薯（蒸熟）",
+      "category": "staple",
+      "alias": "甘薯、地瓜、番薯、山芋",
+      "emoji": "🍠",
+      "basis": "熟",
+      "kcal": 90,
+      "carb": 21.3,
+      "protein": 1.1,
+      "fat": 0.2,
+      "fiber": 2.5,
+      "micros": [
+        {
+          "name": "β-胡萝卜素",
+          "amount": "约 750 µg",
+          "note": "橙心品种含量更高，可在体内转化为维生素A"
+        },
+        {
+          "name": "钾",
+          "amount": "304 mg",
+          "note": "高钾低钠，蒸制后保留率较高，有助血压"
+        },
+        {
+          "name": "维生素C",
+          "amount": "24 mg",
+          "note": "蒸后仍保留不少，有助铁吸收和抗氧化"
+        },
+        {
+          "name": "镁",
+          "amount": "约 20 mg",
+          "note": "参与能量代谢，有助肌肉放松和血压稳定"
+        }
+      ],
+      "desc": "蒸红薯每100 g约90千卡，碳水21.3 g、蛋白1.1 g，脂肪仅0.2 g，纤维2.5 g；绵甜软糯，富含β-胡萝卜素，但升糖偏快。",
+      "tip": "带皮蒸15–20分钟可减少水溶性营养流失；控糖者放温后吃，每次约一拳大小。",
+      "sources": [
+        "中国食物成分表（第6版）：甘薯(红心,蒸)",
+        "USDA FoodData Central: Sweet potato, cooked, baked in skin, without salt"
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "土豆（蒸熟）",
+      "category": "staple",
+      "alias": "马铃薯、洋芋、蒸土豆",
+      "emoji": "🥔",
+      "basis": "熟",
+      "kcal": 81,
+      "carb": 17.8,
+      "protein": 2.0,
+      "fat": 0.2,
+      "fiber": 1.8,
+      "micros": [
+        {
+          "name": "钾",
+          "amount": "342 mg",
+          "note": "薯类中含量突出，有助排出体内多余钠"
+        },
+        {
+          "name": "维生素C",
+          "amount": "27 mg",
+          "note": "带皮蒸损失少，含量高于苹果等水果"
+        },
+        {
+          "name": "镁",
+          "amount": "23 mg",
+          "note": "参与能量代谢，有助于肌肉正常舒张"
+        },
+        {
+          "name": "烟酸",
+          "amount": "1.1 mg",
+          "note": "参与能量代谢，蒸制后保留情况较好"
+        }
+      ],
+      "desc": "蒸土豆每100 g约81千卡，碳水17.8 g、蛋白2.0 g；质地绵软清淡，钾和维生素C在薯类中突出，蒸熟放凉后抗性淀粉更多。",
+      "tip": "发芽或表皮发绿的土豆龙葵素升高，不可食用；带皮蒸保留钾和维生素C更多。",
+      "sources": [
+        "中国食物成分表（第6版）：马铃薯(蒸)",
+        "USDA FoodData Central: Potatoes, boiled, cooked without skin, without salt"
+      ]
+    },
+    {
+      "id": "corn",
+      "name": "玉米（煮）",
+      "category": "staple",
+      "alias": "玉米棒、煮玉米、苞米",
+      "emoji": "🌽",
+      "basis": "熟",
+      "kcal": 112,
+      "carb": 22.8,
+      "protein": 4.0,
+      "fat": 1.2,
+      "fiber": 2.9,
+      "micros": [
+        {
+          "name": "叶黄素与玉米黄质",
+          "amount": "约 1.2 mg",
+          "note": "黄玉米中的护眼类胡萝卜素，助滤蓝光"
+        },
+        {
+          "name": "钾",
+          "amount": "238 mg",
+          "note": "蒸煮后保留较好，有助于血压稳定"
+        },
+        {
+          "name": "镁",
+          "amount": "32 mg",
+          "note": "参与能量代谢，也是骨骼的组成成分"
+        },
+        {
+          "name": "维生素B1",
+          "amount": "0.16 mg",
+          "note": "参与碳水代谢，长时间煮会少量流失"
+        },
+        {
+          "name": "维生素C",
+          "amount": "16 mg",
+          "note": "鲜玉米含有，长时间加热会有所损失"
+        }
+      ],
+      "desc": "煮玉米每100 g约112千卡，碳水22.8 g、蛋白4.0 g、脂肪1.2 g；清甜有嚼劲，含叶黄素和玉米黄质，甜玉米热量低于糯玉米。",
+      "tip": "选带皮鲜玉米，水开后煮8–10分钟即可；糯玉米支链淀粉多、升糖快，要少吃。",
+      "sources": [
+        "中国食物成分表（第6版）：玉米(鲜)",
+        "USDA FoodData Central: Corn, sweet, yellow, cooked, boiled, drained, without salt"
+      ]
+    },
+    {
+      "id": "purple-potato",
+      "name": "紫薯（蒸熟）",
+      "category": "staple",
+      "alias": "紫心甘薯、紫薯仔",
+      "emoji": "🍠",
+      "basis": "熟",
+      "kcal": 106,
+      "carb": 24.7,
+      "protein": 1.2,
+      "fat": 0.2,
+      "fiber": 1.8,
+      "micros": [
+        {
+          "name": "花青素",
+          "amount": "约 50 mg",
+          "note": "紫色来源，抗氧化，蒸制保留较高"
+        },
+        {
+          "name": "钾",
+          "amount": "约 300 mg",
+          "note": "薯类中含量较高，有助于血压管理"
+        },
+        {
+          "name": "维生素C",
+          "amount": "约 12 mg",
+          "note": "蒸后部分保留，有助铁吸收和抗氧化"
+        },
+        {
+          "name": "硒",
+          "amount": "约 0.8 µg",
+          "note": "辅助抗氧化，不同品种之间差异较大"
+        }
+      ],
+      "desc": "蒸紫薯每100 g约106千卡，碳水24.7 g、蛋白1.2 g；质地粉糯微甜，紫色来自花青素，抗氧化价值高，可替代部分米饭馒头，别过量。",
+      "tip": "蒸制比水煮更能保留花青素；紫薯易产气，一次100–150 g为宜。",
+      "sources": [
+        "中国食物成分表（第6版）：紫薯(蒸)",
+        "薄荷健康/丁香医生：紫薯营养成分与花青素含量资料"
+      ]
+    },
+    {
+      "id": "pasta",
+      "name": "意大利面（煮熟）",
+      "category": "staple",
+      "alias": "意面、通心粉、spaghetti",
+      "emoji": "🍝",
+      "basis": "熟",
+      "kcal": 158,
+      "carb": 30.9,
+      "protein": 5.8,
+      "fat": 0.9,
+      "fiber": 1.8,
+      "micros": [
+        {
+          "name": "硒",
+          "amount": "26.4 µg",
+          "note": "约占每日参考量的48%，具抗氧化作用"
+        },
+        {
+          "name": "烟酸",
+          "amount": "1.69 mg",
+          "note": "参与能量代谢，硬粒小麦带来较多"
+        },
+        {
+          "name": "叶酸",
+          "amount": "73 µg",
+          "note": "备孕及孕期重要的B族维生素，参与造血"
+        },
+        {
+          "name": "铁",
+          "amount": "1.28 mg",
+          "note": "非血红素铁，配番茄或肉更易吸收"
+        },
+        {
+          "name": "锰",
+          "amount": "0.32 mg",
+          "note": "参与骨骼形成和多种代谢酶的活化"
+        }
+      ],
+      "desc": "煮熟意大利面每100 g约158千卡，碳水30.9 g、蛋白5.8 g；硬粒小麦制成，口感弹牙，升糖指数低于白米饭，适合配番茄与蛋白质。",
+      "tip": "水开后加盐煮至略带硬芯，捞出拌几滴橄榄油防粘；少用奶油酱，多用番茄肉酱。",
+      "sources": [
+        "USDA FoodData Central: Pasta, cooked, enriched, without added salt (FDC 169737)",
+        "中国食物成分表（第6版）：通心粉(煮)"
+      ]
+    },
+    {
+      "id": "buckwheat-noodle",
+      "name": "荞麦面（干）",
+      "category": "staple",
+      "alias": "荞面、荞麦挂面、soba",
+      "emoji": "🍜",
+      "basis": "干",
+      "kcal": 340,
+      "carb": 70.2,
+      "protein": 11.3,
+      "fat": 2.8,
+      "fiber": 5.0,
+      "micros": [
+        {
+          "name": "镁",
+          "amount": "151 mg",
+          "note": "约占每日推荐量45%，助肌肉放松"
+        },
+        {
+          "name": "钾",
+          "amount": "304 mg",
+          "note": "有助于维持正常血压和肌肉的正常功能"
+        },
+        {
+          "name": "维生素E",
+          "amount": "5.31 mg",
+          "note": "脂溶性抗氧化物，约占每日参考量三成"
+        },
+        {
+          "name": "磷",
+          "amount": "243 mg",
+          "note": "参与骨骼牙齿构成和能量代谢过程"
+        },
+        {
+          "name": "维生素B1",
+          "amount": "0.26 mg",
+          "note": "参与糖代谢，含量高于精白小麦面粉"
+        }
+      ],
+      "desc": "干荞麦面每100 g约340千卡，碳水70.2 g、蛋白11.3 g；带荞麦清香，升糖指数约59，含芦丁等黄酮，适合控糖期替换白面条。",
+      "tip": "看配料表荞麦粉含量，纯荞麦面易断属正常；煮4–5分钟后过凉水更筋道。",
+      "sources": [
+        "中国食物成分表（第6版）：荞麦面(干)",
+        "中国医药信息查询平台（dayi.org.cn）：荞麦面营养成分（引食物成分表）"
+      ]
+    },
+    {
+      "id": "millet",
+      "name": "小米（干）",
+      "category": "staple",
+      "alias": "粟米、黄小米、谷子",
+      "emoji": "🌾",
+      "basis": "干",
+      "kcal": 361,
+      "carb": 75.1,
+      "protein": 9.0,
+      "fat": 3.1,
+      "fiber": 1.6,
+      "micros": [
+        {
+          "name": "维生素B1",
+          "amount": "0.33 mg",
+          "note": "谷物中含量很高，参与糖类的能量代谢"
+        },
+        {
+          "name": "镁",
+          "amount": "107 mg",
+          "note": "约为大米的3倍，有助于维持血压稳定"
+        },
+        {
+          "name": "铁",
+          "amount": "5.1 mg",
+          "note": "植物性铁含量突出，配维生素C更易吸收"
+        },
+        {
+          "name": "硒",
+          "amount": "4.74 µg",
+          "note": "主食中含量较高，参与体内抗氧化防御"
+        },
+        {
+          "name": "胡萝卜素",
+          "amount": "100 µg",
+          "note": "谷物中少见，可在体内转化为维生素A"
+        }
+      ],
+      "desc": "小米每100 g约361千卡，碳水75.1 g、蛋白9.0 g、脂肪3.1 g；颗粒细小、易煮烂好消化，富含B1、铁和硒，适合熬粥蒸饭。",
+      "tip": "淘洗1–2遍即可，反复搓洗会流失B族维生素；与豆类同煮可补充赖氨酸。",
+      "sources": [
+        "中国食物成分表（第6版）：小米",
+        "USDA FoodData Central: Millet, raw (FDC 169702)"
+      ]
+    },
+    {
+      "id": "quinoa",
+      "name": "藜麦（干）",
+      "category": "staple",
+      "alias": "昆诺阿藜、藜麦米、quinoa",
+      "emoji": "🌾",
+      "basis": "干",
+      "kcal": 368,
+      "carb": 64.2,
+      "protein": 14.1,
+      "fat": 6.1,
+      "fiber": 7.0,
+      "micros": [
+        {
+          "name": "镁",
+          "amount": "197 mg",
+          "note": "约占每日推荐量六成，助肌肉放松"
+        },
+        {
+          "name": "铁",
+          "amount": "4.6 mg",
+          "note": "植物性铁，搭配维生素C食物促吸收"
+        },
+        {
+          "name": "叶酸",
+          "amount": "184 µg",
+          "note": "约为每日推荐量的46%，备孕优选"
+        },
+        {
+          "name": "钾",
+          "amount": "563 mg",
+          "note": "有助调节血压，在谷物中含量偏高"
+        },
+        {
+          "name": "锰",
+          "amount": "2.0 mg",
+          "note": "约为每日需要量一倍，参与骨骼形成"
+        }
+      ],
+      "desc": "藜麦每100 g约368千卡，碳水64.2 g、蛋白14.1 g，纤维7 g；含全部必需氨基酸，煮熟带小胚芽、口感弹脆，适合拌沙拉。",
+      "tip": "下锅前冲洗2–3遍去掉表面皂苷；水与藜麦约2:1，煮15分钟至胚芽圈脱出即可。",
+      "sources": [
+        "USDA FoodData Central: Quinoa, uncooked (FDC 168874)",
+        "Whole Grains Council: Quinoa nutrition (per 100 g, USDA FoodData Central)"
+      ]
+    },
+    {
+      "id": "yam",
+      "name": "山药（蒸熟）",
+      "category": "staple",
+      "alias": "薯蓣、淮山、怀山药",
+      "emoji": "🥔",
+      "basis": "熟",
+      "kcal": 57,
+      "carb": 12.4,
+      "protein": 1.9,
+      "fat": 0.2,
+      "fiber": 0.8,
+      "micros": [
+        {
+          "name": "钾",
+          "amount": "213 mg",
+          "note": "中等水平，有助调节血压和体液平衡"
+        },
+        {
+          "name": "维生素C",
+          "amount": "约 5 mg",
+          "note": "蒸制后保留一部分，助胶原蛋白合成"
+        },
+        {
+          "name": "镁",
+          "amount": "约 20 mg",
+          "note": "参与能量代谢与神经肌肉的正常功能"
+        },
+        {
+          "name": "黏多糖",
+          "amount": "约 1.5 g",
+          "note": "山药黏滑成分，有助保护胃黏膜健康"
+        }
+      ],
+      "desc": "蒸山药每100 g约57千卡，碳水12.4 g、蛋白1.9 g；口感粉糯带黏液，含黏多糖与淀粉酶，对脾胃友好，热量低，可当部分主食或配菜。",
+      "tip": "去皮时戴手套防黏液刺痒；蒸15–20分钟至筷子能轻松插入，即熟即食。",
+      "sources": [
+        "中国食物成分表（第6版）：山药(薯蓣)",
+        "USDA FoodData Central: Yam, cooked, boiled, drained, without salt"
+      ]
+    },
+    {
+      "id": "walnut",
+      "name": "核桃仁",
+      "category": "nuts",
+      "alias": "核桃、胡桃仁、干核桃",
+      "emoji": "🌰",
+      "basis": "生",
+      "kcal": 646,
+      "carb": 19.1,
+      "protein": 14.9,
+      "fat": 58.8,
+      "fiber": 9.5,
+      "micros": [
+        {
+          "name": "α-亚麻酸",
+          "amount": "约 9 g",
+          "note": "植物性Omega-3，有助心血管健康"
+        },
+        {
+          "name": "镁",
+          "amount": "158 mg",
+          "note": "约占每日推荐量一半，助血压稳定"
+        },
+        {
+          "name": "维生素E",
+          "amount": "约 43 mg",
+          "note": "中国成分表测定值，抗氧化能力较强"
+        },
+        {
+          "name": "锌",
+          "amount": "2.2 mg",
+          "note": "参与免疫功能，有助皮肤与伤口修复"
+        }
+      ],
+      "desc": "核桃仁每100 g约646千卡，脂肪58.8 g、蛋白14.9 g；脂肪多为不饱和脂肪酸，含α-亚麻酸，香气浓郁微涩，每天2–3个即可。",
+      "tip": "选原味带壳核桃，现剥现吃；有哈喇味说明油脂已氧化，不宜再食。",
+      "sources": [
+        "中国食物成分表（第6版）：核桃(干)",
+        "USDA FoodData Central: Nuts, walnuts, english (FDC 170187)"
+      ]
+    },
+    {
+      "id": "almond",
+      "name": "巴旦木（杏仁）",
+      "category": "nuts",
+      "alias": "扁桃仁、美国大杏仁、巴旦木仁",
+      "emoji": "🌰",
+      "basis": "生",
+      "kcal": 579,
+      "carb": 21.6,
+      "protein": 21.2,
+      "fat": 49.9,
+      "fiber": 12.5,
+      "micros": [
+        {
+          "name": "维生素E",
+          "amount": "25.6 mg",
+          "note": "约占每日参考量170%，抗氧化强"
+        },
+        {
+          "name": "镁",
+          "amount": "270 mg",
+          "note": "坚果中含量突出，助肌肉放松血压"
+        },
+        {
+          "name": "钙",
+          "amount": "269 mg",
+          "note": "坚果中少见的高钙，有助骨骼健康"
+        },
+        {
+          "name": "核黄素",
+          "amount": "1.14 mg",
+          "note": "约占每日推荐量八成，参与能量代谢"
+        },
+        {
+          "name": "钾",
+          "amount": "733 mg",
+          "note": "有助排出体内多余钠，维持正常血压"
+        }
+      ],
+      "desc": "巴旦木每100 g约579千卡，脂肪49.9 g、蛋白21.2 g，纤维12.5 g；富含维生素E、镁和钙，口感香脆，适合当日常加餐。",
+      "tip": "选原味无盐版，每天约10–15粒（15 g左右）；充分嚼碎更利于营养释放。",
+      "sources": [
+        "USDA FoodData Central: Nuts, almonds (FDC 170567)",
+        "中国食物成分表（第6版）：巴旦木（扁桃仁）"
+      ]
+    },
+    {
+      "id": "peanut",
+      "name": "花生仁（炒）",
+      "category": "nuts",
+      "alias": "炒花生、花生米、落花生",
+      "emoji": "🥜",
+      "basis": "熟",
+      "kcal": 601,
+      "carb": 23.8,
+      "protein": 21.7,
+      "fat": 48.0,
+      "fiber": 4.3,
+      "micros": [
+        {
+          "name": "烟酸",
+          "amount": "18.9 mg",
+          "note": "在坚果中数一数二，参与能量代谢"
+        },
+        {
+          "name": "维生素E",
+          "amount": "12.9 mg",
+          "note": "脂溶性抗氧化物，保护细胞膜免受损伤"
+        },
+        {
+          "name": "镁",
+          "amount": "171 mg",
+          "note": "约占每日推荐量一半，有助肌肉放松"
+        },
+        {
+          "name": "钾",
+          "amount": "563 mg",
+          "note": "高钾低钠，有助于稳定和调节血压"
+        },
+        {
+          "name": "锌",
+          "amount": "2.0 mg",
+          "note": "参与免疫功能，维持味觉和伤口愈合"
+        }
+      ],
+      "desc": "炒花生仁每100 g约601千卡，脂肪48.0 g、蛋白21.7 g；香脆耐嚼，烟酸含量突出，但油脂高易霉变，霉变花生含黄曲霉毒素须丢弃。",
+      "tip": "选原味干炒、不加盐糖的；每天一小把约15 g，发苦或有霉点的一律不吃。",
+      "sources": [
+        "中国食物成分表（第6版）：花生仁(炒)",
+        "USDA FoodData Central: Peanuts, all types, dry-roasted, without salt"
+      ]
+    },
+    {
+      "id": "cashew",
+      "name": "腰果",
+      "category": "nuts",
+      "alias": "鸡腰果、腰果仁、cashew",
+      "emoji": "🌰",
+      "basis": "生",
+      "kcal": 553,
+      "carb": 30.2,
+      "protein": 18.2,
+      "fat": 43.8,
+      "fiber": 3.3,
+      "micros": [
+        {
+          "name": "镁",
+          "amount": "292 mg",
+          "note": "约占每日推荐量近九成，助肌肉放松"
+        },
+        {
+          "name": "铁",
+          "amount": "6.7 mg",
+          "note": "坚果中含铁较高，配维C更易吸收"
+        },
+        {
+          "name": "锌",
+          "amount": "5.6 mg",
+          "note": "约占每日推荐量一半，有助于支持免疫"
+        },
+        {
+          "name": "钾",
+          "amount": "660 mg",
+          "note": "有助于调节血压和神经肌肉正常功能"
+        },
+        {
+          "name": "铜",
+          "amount": "2.2 mg",
+          "note": "约为每日需要量两倍，参与铁利用"
+        }
+      ],
+      "desc": "腰果每100 g约553千卡，脂肪43.8 g、蛋白18.2 g，碳水30.2 g；酥脆回甜，含铁、镁较多，但饱和脂肪偏高，宜少量吃。",
+      "tip": "选原味或干烤，避开油炸盐焗；每天约10粒，与蔬菜同炒可减少摄入量。",
+      "sources": [
+        "USDA FoodData Central: Nuts, cashew nuts, raw (FDC 170155)",
+        "中国食物成分表（第6版）：腰果"
+      ]
+    },
+    {
+      "id": "pistachio",
+      "name": "开心果（仁）",
+      "category": "nuts",
+      "alias": "阿月浑子、开心果仁",
+      "emoji": "🌰",
+      "basis": "熟",
+      "kcal": 572,
+      "carb": 28.3,
+      "protein": 21.1,
+      "fat": 45.8,
+      "fiber": 10.3,
+      "micros": [
+        {
+          "name": "钾",
+          "amount": "1010 mg",
+          "note": "坚果中钾含量突出，有助血压管理"
+        },
+        {
+          "name": "维生素B6",
+          "amount": "1.1 mg",
+          "note": "约占每日推荐量八成，参与蛋白代谢"
+        },
+        {
+          "name": "叶黄素与玉米黄质",
+          "amount": "约 1.16 mg",
+          "note": "坚果中较为少见，有助保护视网膜健康"
+        },
+        {
+          "name": "镁",
+          "amount": "109 mg",
+          "note": "参与能量代谢和肌肉神经正常功能"
+        },
+        {
+          "name": "维生素E",
+          "amount": "2.2 mg",
+          "note": "脂溶性抗氧化物，有助维护细胞膜健康"
+        }
+      ],
+      "desc": "开心果每100 g约572千卡，脂肪45.8 g、蛋白21.1 g，碳水28.3 g；含钾、维生素B6和叶黄素，翠绿香脆，带壳剥食更易控量。",
+      "tip": "选原色无盐干烤的果仁；每天约20–25粒，果仁发黄有油耗味则不新鲜。",
+      "sources": [
+        "USDA FoodData Central: Nuts, pistachio nuts, dry roasted, without salt (NDB 12152)",
+        "Nutrients 2023;15:2158 表1：Dry roasted pistachios nutrient composition (USDA)"
+      ]
+    },
+    {
+      "id": "chia",
+      "name": "奇亚籽",
+      "category": "nuts",
+      "alias": "鼠尾草籽、法半夏种子、chia seeds",
+      "emoji": "🌱",
+      "basis": "干",
+      "kcal": 486,
+      "carb": 42.1,
+      "protein": 16.5,
+      "fat": 30.7,
+      "fiber": 34.4,
+      "micros": [
+        {
+          "name": "α-亚麻酸",
+          "amount": "约 17.8 g",
+          "note": "植物性Omega-3，在种子里含量很高"
+        },
+        {
+          "name": "钙",
+          "amount": "631 mg",
+          "note": "约为同等重量牛奶的6倍，助骨骼"
+        },
+        {
+          "name": "镁",
+          "amount": "335 mg",
+          "note": "约占每日推荐量一倍，参与肌肉功能"
+        },
+        {
+          "name": "磷",
+          "amount": "860 mg",
+          "note": "含量很高，参与骨骼构成和能量代谢"
+        },
+        {
+          "name": "铁",
+          "amount": "7.7 mg",
+          "note": "植物性铁，宜搭配维生素C促吸收"
+        }
+      ],
+      "desc": "奇亚籽每100 g约486千卡，碳水42.1 g、蛋白16.5 g、脂肪30.7 g；富含α-亚麻酸和钙镁，泡开成胶状，适合拌酸奶燕麦。",
+      "tip": "首次吃从5–10 g起，需充分泡开或拌入湿食；干吞易呛，且要额外多喝水。",
+      "sources": [
+        "USDA FoodData Central: Seeds, chia seeds, dried (FDC 170554)",
+        "Nutrients 2019;11:1242 表1：Nutritional value of chia seeds (USDA)"
+      ]
+    },
+    {
+      "id": "black-sesame",
+      "name": "黑芝麻",
+      "category": "nuts",
+      "alias": "胡麻、黑脂麻、芝麻仁",
+      "emoji": "🌱",
+      "basis": "熟",
+      "kcal": 559,
+      "carb": 24.0,
+      "protein": 19.1,
+      "fat": 46.1,
+      "fiber": 14.0,
+      "micros": [
+        {
+          "name": "钙",
+          "amount": "780 mg",
+          "note": "每100 g含780 mg，远高于多数食材"
+        },
+        {
+          "name": "铁",
+          "amount": "22.7 mg",
+          "note": "植物性铁含量极高，配维C促吸收"
+        },
+        {
+          "name": "维生素E",
+          "amount": "50.4 mg",
+          "note": "脂溶性抗氧化物，有助保护细胞膜"
+        },
+        {
+          "name": "锌",
+          "amount": "6.13 mg",
+          "note": "约占每日推荐量六成，有助于支持免疫"
+        },
+        {
+          "name": "镁",
+          "amount": "290 mg",
+          "note": "约占每日推荐量九成，助肌肉放松"
+        }
+      ],
+      "desc": "黑芝麻每100 g约559千卡，脂肪46.1 g、蛋白19.1 g；钙和铁含量在食材中名列前茅，香气浓郁，适合撒饭团、粥品或做芝麻酱。",
+      "tip": "整粒芝麻外皮硬，研碎或磨酱后吸收更好；每天约10–15 g，注意计入油脂。",
+      "sources": [
+        "中国食物成分表（第6版）：芝麻籽(黑)",
+        "北京市卫健委科普（引中国食物成分表第6版）：黑芝麻营养成分数据"
+      ]
+    },
+    {
+      "id": "olive-oil",
+      "name": "橄榄油",
+      "category": "nuts",
+      "alias": "特级初榨橄榄油、初榨橄榄油",
+      "emoji": "🫒",
+      "basis": "生",
+      "kcal": 884,
+      "carb": 0,
+      "protein": 0,
+      "fat": 100.0,
+      "fiber": 0,
+      "micros": [
+        {
+          "name": "维生素E",
+          "amount": "14.4 mg",
+          "note": "约占每日参考量的96%，抗氧化"
+        },
+        {
+          "name": "维生素K",
+          "amount": "60.2 µg",
+          "note": "约占每日参考量一半，参与正常凝血"
+        },
+        {
+          "name": "油酸（单不饱和）",
+          "amount": "约 73 g",
+          "note": "代替饱和脂肪，有助改善血脂水平"
+        },
+        {
+          "name": "角鲨烯",
+          "amount": "约 0.4 g",
+          "note": "橄榄油特有成分，具有一定的抗氧化作用"
+        }
+      ],
+      "desc": "橄榄油每100 g约884千卡，脂肪100 g，不含蛋白和碳水；以单不饱和脂肪酸为主，含维生素E与多酚，带果香，适合凉拌、低温炒或蘸面包。",
+      "tip": "认准特级初榨、深色瓶装；凉拌最佳，炒菜用中火，油冒烟前下锅，开封后避光冷藏。",
+      "sources": [
+        "USDA FoodData Central: Oil, olive, salad or cooking (FDC 171413)",
+        "中国食物成分表（第6版）：橄榄油"
+      ]
+    },
+    {
+      "id": "peanut-oil",
+      "name": "花生油",
+      "category": "nuts",
+      "alias": "食用花生油、压榨花生油",
+      "emoji": "🥜",
+      "basis": "生",
+      "kcal": 899,
+      "carb": 0,
+      "protein": 0,
+      "fat": 99.9,
+      "fiber": 0,
+      "micros": [
+        {
+          "name": "维生素E",
+          "amount": "约 42 mg",
+          "note": "未精炼油保留较多，精炼后含量降低"
+        },
+        {
+          "name": "油酸（单不饱和）",
+          "amount": "约 40.8 g",
+          "note": "有助降低坏胆固醇，耐热性相对较好"
+        },
+        {
+          "name": "多不饱和脂肪酸",
+          "amount": "约 38 g",
+          "note": "以亚油酸为主，是人体必需脂肪酸来源"
+        }
+      ],
+      "desc": "花生油每100 g约899千卡，脂肪99.9 g，不含蛋白碳水；油酸与亚油酸比例均衡，含维生素E和植物甾醇，烟点较高，适合炒菜但需控量。",
+      "tip": "每日烹调油控制在25–30 g；不同植物油轮换使用，开封后密封避光并尽快用完。",
+      "sources": [
+        "中国食物成分表（第6版）：花生油",
+        "USDA FoodData Central: Oil, peanut, salad or cooking"
+      ]
+    }
+  ]
+}

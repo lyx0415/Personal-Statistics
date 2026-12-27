@@ -1,0 +1,830 @@
+{
+  "items": [
+    {
+      "id": "tomato",
+      "name": "番茄",
+      "category": "vegetable",
+      "alias": "西红柿、洋柿子",
+      "emoji": "🍅",
+      "basis": "生",
+      "kcal": 20,
+      "carb": 4.0,
+      "protein": 0.9,
+      "fat": 0.2,
+      "fiber": 1.2,
+      "micros": [
+        { "name": "维生素C", "amount": "19 mg", "note": "约占成人每日推荐量的19%，有助抗氧化" },
+        { "name": "钾", "amount": "163 mg", "note": "钾含量可观，有助维持正常血压和体液平衡" },
+        { "name": "番茄红素", "amount": "约 2.6 mg", "note": "脂溶性抗氧化物，加热烹调后更易吸收" },
+        { "name": "β-胡萝卜素", "amount": "550 μg", "note": "可在体内转化为维生素A，有益视力" }
+      ],
+      "desc": "酸甜多汁，生吃清爽解渴，热量很低。番茄红素加热后更好吸收，茄汁、炒蛋、炖牛腩都合适，也可代替一部分水果。",
+      "tip": "炒番茄想更出汁可先去皮；番茄红素是脂溶性的，用油烹调吸收更好。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：番茄[西红柿]（https://nlc.chinanutri.cn/fq/foodinfo/405.html）",
+        "USDA FoodData Central SR Legacy：Tomatoes, red, ripe, raw, year round average（FDC 170457）",
+        "数值取舍：维生素C、钾取中国食物成分表（USDA 为 13.7 mg、237 mg）；番茄红素取 USDA 2570 μg"
+      ]
+    },
+    {
+      "id": "broccoli",
+      "name": "西兰花",
+      "category": "vegetable",
+      "alias": "绿菜花、青花菜",
+      "emoji": "🥦",
+      "basis": "生",
+      "kcal": 36,
+      "carb": 4.3,
+      "protein": 4.1,
+      "fat": 0.6,
+      "fiber": 2.6,
+      "micros": [
+        { "name": "维生素C", "amount": "51 mg", "note": "约占成人每日推荐量的51%，抗氧化能力强" },
+        { "name": "钾", "amount": "316 mg", "note": "钾含量丰富，有助于维持正常血压和体液平衡" },
+        { "name": "维生素K", "amount": "102 μg", "note": "含量突出，参与凝血因子合成和骨骼代谢" },
+        { "name": "叶酸", "amount": "63 μg", "note": "约占成人每日推荐量的16%，备孕人群适合" },
+        { "name": "钙", "amount": "67 mg", "note": "钙在蔬菜中较多，且草酸少更易被吸收" }
+      ],
+      "desc": "十字花科蔬菜代表，口感脆嫩，维生素C、维生素K和叶酸都很突出。清炒、白灼或焯水凉拌皆宜，焯水别超过两分钟。",
+      "tip": "水开后再下锅，加几滴油焯1分钟，有助保留维生素C和翠绿色泽；梗去皮更嫩。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：西兰花[绿菜花]（https://nlc.chinanutri.cn/fq/foodinfo/465.html）",
+        "USDA FoodData Central SR Legacy：Broccoli, raw（FDC 170379）",
+        "数值取舍：维生素C取中国食物成分表 51 mg（USDA 89.2 mg）；钾取 USDA 316 mg（中国平台录入值 17 mg 明显异常，未采用）；胡萝卜素 7210 μg 未采用"
+      ]
+    },
+    {
+      "id": "spinach",
+      "name": "菠菜",
+      "category": "vegetable",
+      "alias": "赤根菜、鹦鹉菜",
+      "emoji": "🥬",
+      "basis": "生",
+      "kcal": 28,
+      "carb": 4.5,
+      "protein": 2.6,
+      "fat": 0.3,
+      "fiber": 2.2,
+      "micros": [
+        { "name": "维生素K", "amount": "483 μg", "note": "含量在常见蔬菜中居首，参与凝血和骨代谢" },
+        { "name": "叶酸", "amount": "194 μg", "note": "约占成人每日推荐量的49%，备孕孕期都适合" },
+        { "name": "铁", "amount": "2.9 mg", "note": "非血红素铁，搭配维生素C可促进吸收" },
+        { "name": "钾", "amount": "311 mg", "note": "有助维持正常血压，减轻高钠饮食的影响" },
+        { "name": "镁", "amount": "58 mg", "note": "参与能量代谢和神经肌肉功能，有助放松" },
+        { "name": "维生素C", "amount": "32 mg", "note": "约占每日推荐量的32%，但焯水时易流失" }
+      ],
+      "desc": "叶片柔嫩，焯水后凉拌、炒食或做汤都合适。叶酸、维生素K和铁含量突出，是性价比很高的深绿色叶菜。",
+      "tip": "沸水焯约1分钟可去除部分草酸、减少涩味；服抗凝药者应保持维生素K摄入稳定。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：菠菜[赤根菜]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/473.html）",
+        "USDA FoodData Central SR Legacy：Spinach, raw（FDC 168462）",
+        "数值取舍：铁 2.9 mg、镁 58 mg、维生素C 32 mg 取中国食物成分表（USDA 为 2.71 mg、79 mg、28.1 mg）；维生素K、叶酸取 USDA"
+      ]
+    },
+    {
+      "id": "cucumber",
+      "name": "黄瓜",
+      "category": "vegetable",
+      "alias": "胡瓜、青瓜",
+      "emoji": "🥒",
+      "basis": "生",
+      "kcal": 16,
+      "carb": 2.9,
+      "protein": 0.8,
+      "fat": 0.2,
+      "fiber": 0.5,
+      "micros": [
+        { "name": "维生素C", "amount": "9 mg", "note": "约占成人每日推荐量的9%，清爽低热量" },
+        { "name": "钾", "amount": "102 mg", "note": "水分高、钾含量适中，有助补水解暑" },
+        { "name": "维生素K", "amount": "16.4 μg", "note": "主要来自瓜皮，参与凝血与骨代谢" },
+        { "name": "镁", "amount": "15 mg", "note": "参与能量代谢，帮助放松神经与肌肉" }
+      ],
+      "desc": "含水量约96%，热量极低，口感清脆。适合生吃、拍黄瓜或快炒，是减脂餐和夏季解暑的常客，但营养密度不高。",
+      "tip": "带皮吃能多摄入维生素K和纤维；拍黄瓜先用盐轻搓表皮再冲净，脾胃虚寒者别冰镇过久。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：黄瓜[胡瓜]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/422.html）",
+        "USDA FoodData Central SR Legacy：Cucumber, with peel, raw（FDC 168409）",
+        "数值取舍：维生素C取中国食物成分表 9 mg（USDA 2.8 mg）；维生素K取 USDA 16.4 μg"
+      ]
+    },
+    {
+      "id": "carrot",
+      "name": "胡萝卜",
+      "category": "vegetable",
+      "alias": "红萝卜、金笋、丁香萝卜",
+      "emoji": "🥕",
+      "basis": "生",
+      "kcal": 39,
+      "carb": 8.8,
+      "protein": 1.0,
+      "fat": 0.2,
+      "fiber": 2.8,
+      "micros": [
+        { "name": "β-胡萝卜素", "amount": "约 8300 μg", "note": "可在体内转化为维生素A，护眼护肤" },
+        { "name": "钾", "amount": "190 mg", "note": "有助维持正常血压，平衡膳食中的钠" },
+        { "name": "维生素K", "amount": "13 μg", "note": "参与凝血和骨骼代谢，含量尚可" },
+        { "name": "维生素C", "amount": "13 mg", "note": "约占成人每日推荐量的13%，有助抗氧化" },
+        { "name": "维生素B6", "amount": "0.14 mg", "note": "参与蛋白质代谢和神经递质合成" }
+      ],
+      "desc": "口感清甜，β-胡萝卜素含量突出，是养护视力和皮肤的好选择。油炒或与肉类同炖有助吸收，也能生吃做沙拉。",
+      "tip": "β-胡萝卜素是脂溶性的，用少量油炒或搭配肉类吸收更好；切块别太小，炖汤甜味更足。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：胡萝卜（红）[金笋，丁香萝卜]（https://nlc.chinanutri.cn/fq/foodinfo/380.html）",
+        "USDA FoodData Central SR Legacy：Carrots, raw（FDC 170393）",
+        "数值取舍：β-胡萝卜素取 USDA 约 8300 μg（中国食物成分表 4130 μg）；钾、维生素C取中国食物成分表 190 mg、13 mg（USDA 320 mg、5.9 mg）；维生素K、维生素B6取 USDA"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "name": "生菜",
+      "category": "vegetable",
+      "alias": "叶用莴苣、鹅仔菜",
+      "emoji": "🥗",
+      "basis": "生",
+      "kcal": 15,
+      "carb": 2.0,
+      "protein": 1.3,
+      "fat": 0.3,
+      "fiber": 1.3,
+      "micros": [
+        { "name": "维生素K", "amount": "126 μg", "note": "含量突出，参与凝血和骨骼代谢" },
+        { "name": "叶酸", "amount": "38 μg", "note": "约占成人每日推荐量的10%，备孕可多吃" },
+        { "name": "β-胡萝卜素", "amount": "1790 μg", "note": "可在体内转化为维生素A，有益护眼" },
+        { "name": "维生素C", "amount": "13 mg", "note": "约占成人每日推荐量的13%，久放易流失" },
+        { "name": "钾", "amount": "170 mg", "note": "有助维持正常血压和体液平衡" }
+      ],
+      "desc": "生菜爽脆多汁，是沙拉、汉堡和火锅的常客。叶酸、维生素K和β-胡萝卜素都不错，久煮易软烂，更适合快烫或生食。",
+      "tip": "叶用生菜更适合生吃，洗净后充分沥水再拌沙拉；涮火锅烫5到10秒即可，久煮发苦。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：生菜（叶用莴苣）（https://nlc.chinanutri.cn/fq/foodinfo/483.html）",
+        "USDA FoodData Central SR Legacy：Lettuce, green leaf, raw（FDC 169249）",
+        "数值取舍：维生素C、β-胡萝卜素、钾取中国食物成分表（USDA 为 9.2 mg、4440 μg、194 mg）；叶酸、维生素K取 USDA"
+      ]
+    },
+    {
+      "id": "napa-cabbage",
+      "name": "大白菜",
+      "category": "vegetable",
+      "alias": "结球白菜、黄芽白",
+      "emoji": "🥬",
+      "basis": "生",
+      "kcal": 18,
+      "carb": 3.2,
+      "protein": 1.5,
+      "fat": 0.1,
+      "fiber": 1.2,
+      "micros": [
+        { "name": "维生素C", "amount": "31 mg", "note": "约占成人每日推荐量的31%，有助于抗氧化" },
+        { "name": "钙", "amount": "50 mg", "note": "在叶菜中钙含量较高，适合日常补钙" },
+        { "name": "钾", "amount": "238 mg", "note": "高钾低钠，有助于维持正常血压" },
+        { "name": "叶酸", "amount": "79 μg", "note": "约占成人每日推荐量的20%，孕期可常吃" },
+        { "name": "维生素K", "amount": "42.9 μg", "note": "参与凝血因子合成，有助骨骼健康" }
+      ],
+      "desc": "白菜帮脆甜、菜叶软嫩，水分足热量低。含维生素C、钙和叶酸，炖、炒、涮都合适，也是腌酸菜的主角。",
+      "tip": "炒白菜帮和菜叶分开下锅，菜帮先炒1分钟再放叶；炖豆腐时连汤吃能减少水溶性维生素流失。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：大白菜（均值）（https://nlc.chinanutri.cn/fq/foodinfo/450.html）",
+        "USDA FoodData Central SR Legacy：Cabbage, chinese (pe-tsai), raw（FDC 169979）",
+        "数值取舍：钾 238 mg、叶酸 79 μg、维生素K 42.9 μg 取 USDA（中国平台空缺）；钙取中国食物成分表 50 mg（USDA 77 mg）"
+      ]
+    },
+    {
+      "id": "celery",
+      "name": "芹菜",
+      "category": "vegetable",
+      "alias": "旱芹、药芹、香芹",
+      "emoji": "🌿",
+      "basis": "生",
+      "kcal": 22,
+      "carb": 4.5,
+      "protein": 1.2,
+      "fat": 0.2,
+      "fiber": 1.6,
+      "micros": [
+        { "name": "钾", "amount": "206 mg", "note": "高钾低钠，有助于维持正常血压" },
+        { "name": "钠", "amount": "159 mg", "note": "天然钠含量偏高，烹调时应少放盐" },
+        { "name": "钙", "amount": "80 mg", "note": "钙含量在茎类蔬菜中较高，助骨骼健康" },
+        { "name": "维生素K", "amount": "29.3 μg", "note": "参与凝血与骨代谢，叶和茎中都有" },
+        { "name": "维生素C", "amount": "8 mg", "note": "约占成人每日推荐量的8%，有助抗氧化" }
+      ],
+      "desc": "茎杆脆嫩、香气独特，富含钾、钙和膳食纤维。清炒、凉拌或配肉丝都快手，叶子别扔，钙和胡萝卜素比茎还高。",
+      "tip": "西芹偏甜、药芹香气重，凉拌选嫩茎；叶子焯水后凉拌或做蛋饼，能多补钙和维生素K。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：芹菜茎（https://nlc.chinanutri.cn/fq/foodinfo/480.html）",
+        "USDA FoodData Central SR Legacy：Celery, raw（FDC 169988）",
+        "数值取舍：维生素C取中国食物成分表 8 mg（USDA 3.1 mg）；钾取 206 mg（USDA 260 mg）；钙取 80 mg（USDA 40 mg）；维生素K取 USDA"
+      ]
+    },
+    {
+      "id": "green-pepper",
+      "name": "青椒",
+      "category": "vegetable",
+      "alias": "菜椒、柿子椒、灯笼椒",
+      "emoji": "🫑",
+      "basis": "生",
+      "kcal": 25,
+      "carb": 5.4,
+      "protein": 1.0,
+      "fat": 0.2,
+      "fiber": 1.7,
+      "micros": [
+        { "name": "维生素C", "amount": "72 mg", "note": "约占成人每日推荐量的72%，维C含量在蔬菜中突出" },
+        { "name": "钾", "amount": "142 mg", "note": "有助维持正常血压和肌肉正常功能" },
+        { "name": "β-胡萝卜素", "amount": "340 μg", "note": "可在体内转化为维生素A，有助护眼" },
+        { "name": "维生素B6", "amount": "0.22 mg", "note": "参与蛋白质代谢和神经递质合成，助缓解疲劳" }
+      ],
+      "desc": "青椒清脆微甜、略带清香，维生素C含量比多数水果高。适合青椒肉丝、虎皮青椒或切丝凉拌，大火快炒更脆。",
+      "tip": "选表皮光滑有光泽、捏起来硬挺的；维C怕高温久煮，去籽切丝后大火快炒30秒即可出锅。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：甜椒[灯笼椒，柿子椒]（https://nlc.chinanutri.cn/fq/foodinfo/410.html）",
+        "USDA FoodData Central SR Legacy：Peppers, sweet, green, raw（FDC 170427）",
+        "数值取舍：维生素C取中国食物成分表 72 mg（USDA 80.4 mg）；钾取 142 mg（USDA 175 mg）；β-胡萝卜素取 340 μg（USDA 208 μg）；维生素B6取 USDA 0.22 mg"
+      ]
+    },
+    {
+      "id": "eggplant",
+      "name": "茄子",
+      "category": "vegetable",
+      "alias": "落苏、矮瓜",
+      "emoji": "🍆",
+      "basis": "生",
+      "kcal": 23,
+      "carb": 4.9,
+      "protein": 1.1,
+      "fat": 0.2,
+      "fiber": 3.0,
+      "micros": [
+        { "name": "钾", "amount": "142 mg", "note": "有助维持正常血压，促进体内钠的排出" },
+        { "name": "叶酸", "amount": "22 μg", "note": "约占成人每日推荐量的5%，有助红细胞生成" },
+        { "name": "镁", "amount": "14 mg", "note": "参与能量代谢，有助神经肌肉放松" },
+        { "name": "锰", "amount": "0.23 mg", "note": "参与骨骼形成和抗氧化酶SOD的组成" },
+        { "name": "维生素C", "amount": "5 mg", "note": "含量不高，约占成人每日推荐量的5%" }
+      ],
+      "desc": "紫皮茄子肉质绵软，吸味能力强，膳食纤维在瓜茄类中较高。鱼香茄子、蒜泥蒸茄子都下饭，清蒸最省油。",
+      "tip": "茄子很吸油，先蒸5分钟再炒能省一半油；紫皮含花青素，尽量带皮吃，切开后泡淡盐水防氧化。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：茄子（均值）（https://nlc.chinanutri.cn/fq/foodinfo/402.html）",
+        "USDA FoodData Central SR Legacy：Eggplant, raw（FDC 169228）",
+        "数值取舍：钾、叶酸、镁、锰、维生素C取中国食物成分表（USDA 为 229 mg、22 μg、14 mg、0.232 mg、2.2 mg）；膳食纤维取 USDA 3.0 g"
+      ]
+    },
+    {
+      "id": "zucchini",
+      "name": "西葫芦",
+      "category": "vegetable",
+      "alias": "角瓜、美洲南瓜",
+      "emoji": "🥒",
+      "basis": "生",
+      "kcal": 19,
+      "carb": 3.8,
+      "protein": 0.8,
+      "fat": 0.2,
+      "fiber": 1.0,
+      "micros": [
+        { "name": "钾", "amount": "92 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素C", "amount": "6 mg", "note": "约占成人每日推荐量的6%，但久炒易损失" },
+        { "name": "维生素B6", "amount": "0.16 mg", "note": "参与蛋白质代谢和神经递质合成" },
+        { "name": "叶酸", "amount": "24 μg", "note": "约占成人每日推荐量的6%，有助红细胞生成" }
+      ],
+      "desc": "西葫芦皮薄肉嫩、水分多，热量低且自带清甜。擦丝做蛋饼、切片清炒或酿肉都合适，炒制时间短才不出水。",
+      "tip": "炒西葫芦容易出水，切片后先用少量盐腌5分钟挤干；嫩果无需去皮，老果要去瓤去籽。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：西葫芦（https://nlc.chinanutri.cn/fq/foodinfo/431.html）",
+        "USDA FoodData Central SR Legacy：Squash, summer, zucchini, includes skin, raw（FDC 169291）",
+        "数值取舍：钾、维生素C取中国食物成分表 92 mg、6 mg（USDA 261 mg、17.9 mg）；叶酸、维生素B6取 USDA 24 μg、0.163 mg"
+      ]
+    },
+    {
+      "id": "winter-melon",
+      "name": "冬瓜",
+      "category": "vegetable",
+      "alias": "白瓜、枕瓜",
+      "emoji": "🍈",
+      "basis": "生",
+      "kcal": 12,
+      "carb": 2.6,
+      "protein": 0.4,
+      "fat": 0.2,
+      "fiber": 0.7,
+      "micros": [
+        { "name": "钾", "amount": "78 mg", "note": "钾钠比高，有助维持正常血压和消水肿" },
+        { "name": "维生素C", "amount": "18 mg", "note": "约占成人每日推荐量的18%，有助抗氧化" },
+        { "name": "钙", "amount": "19 mg", "note": "在瓜类中钙含量尚可，有助骨骼健康" },
+        { "name": "镁", "amount": "8 mg", "note": "参与能量代谢，有助神经肌肉放松" }
+      ],
+      "desc": "冬瓜肉厚瓤少、味道清淡，含水量高达96%，热量仅12千卡。炖排骨、做冬瓜汤或清炒皆可，连皮煮利水效果更好。",
+      "tip": "冬瓜表面白霜是天然蜡质，不是发霉；切块后连皮炖汤更清香，起锅前再放盐可减少出水。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：冬瓜（https://nlc.chinanutri.cn/fq/foodinfo/419.html）",
+        "USDA FoodData Central SR Legacy：Waxgourd, (chinese preserving melon), raw（FDC 170069）",
+        "数值取舍：宏量营养素与微量营养素均取中国食物成分表；USDA 为膳食纤维 2.9 g、钠 111 mg、钾 6 mg，与国内品种差异大，未采用",
+        "人民网健康：冬瓜其实是“夏瓜”（每100 g 能量12 kcal、不溶性纤维0.7 g、钾78 mg）"
+      ]
+    },
+    {
+      "id": "bitter-melon",
+      "name": "苦瓜",
+      "category": "vegetable",
+      "alias": "凉瓜、癞瓜、锦荔枝",
+      "emoji": "🥒",
+      "basis": "生",
+      "kcal": 22,
+      "carb": 4.9,
+      "protein": 1.0,
+      "fat": 0.1,
+      "fiber": 2.8,
+      "micros": [
+        { "name": "维生素C", "amount": "56 mg", "note": "约占成人每日推荐量的56%，维C在瓜类中突出" },
+        { "name": "钾", "amount": "256 mg", "note": "高钾低钠，有助维持正常血压" },
+        { "name": "叶酸", "amount": "72 μg", "note": "约占成人每日推荐量的18%，有助红细胞生成" },
+        { "name": "镁", "amount": "18 mg", "note": "参与能量代谢和神经肌肉调节" },
+        { "name": "钙", "amount": "19 mg", "note": "钙含量在瓜类蔬菜中相对较高，助骨骼健康" }
+      ],
+      "desc": "苦瓜清苦回甘，维生素C在瓜类中名列前茅。焯水凉拌、苦瓜炒蛋或酿肉都能减轻苦味，夏天吃尤其开胃。",
+      "tip": "去瓤时刮净白色内膜能明显减苦；切片后用盐抓腌再冲水，或沸水焯30秒，苦味更柔和。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：苦瓜[凉瓜，癞瓜]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/425.html）",
+        "USDA FoodData Central SR Legacy：Balsam-pear (bitter gourd), pods, raw（FDC 168393）",
+        "数值取舍：维生素C取中国食物成分表 56 mg（USDA 84 mg）；钾取 256 mg（USDA 296 mg）；叶酸、膳食纤维取 USDA"
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "洋葱",
+      "category": "vegetable",
+      "alias": "葱头、圆葱、球葱",
+      "emoji": "🧅",
+      "basis": "生",
+      "kcal": 41,
+      "carb": 9.0,
+      "protein": 1.1,
+      "fat": 0.2,
+      "fiber": 1.7,
+      "micros": [
+        { "name": "槲皮素", "amount": "约 20 mg", "note": "类黄酮抗氧化物，紫皮洋葱含量更高" },
+        { "name": "钾", "amount": "147 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素C", "amount": "8 mg", "note": "约占成人每日推荐量的8%，有助抗氧化" },
+        { "name": "维生素B6", "amount": "0.12 mg", "note": "参与氨基酸代谢和神经递质合成" },
+        { "name": "叶酸", "amount": "19 μg", "note": "约占成人每日推荐量的5%，有助红细胞生成" }
+      ],
+      "desc": "洋葱辛辣中带甜，生吃脆爽、熟炒回甘。含槲皮素和含硫化合物，紫皮品种抗氧化成分更高，适合快炒或拌沙拉。",
+      "tip": "切洋葱前冷藏20分钟或把刀沾水，可减少辣眼；紫皮洋葱更适合生拌，黄皮洋葱炖煮后甜味更足。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：洋葱[葱头]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/444.html）",
+        "USDA FoodData Central SR Legacy：Onions, raw（FDC 170000）",
+        "USDA Database for the Flavonoid Content of Selected Foods：Onions, raw（槲皮素约 20 mg/100 g，红皮品种更高）",
+        "数值取舍：维生素C取中国食物成分表 8 mg（USDA 7.4 mg）；维生素B6、叶酸取 USDA；钾取 147 mg（USDA 146 mg）"
+      ]
+    },
+    {
+      "id": "shiitake",
+      "name": "鲜香菇",
+      "category": "vegetable",
+      "alias": "香蕈、冬菇、花菇",
+      "emoji": "🍄",
+      "basis": "生",
+      "kcal": 26,
+      "carb": 5.2,
+      "protein": 2.2,
+      "fat": 0.3,
+      "fiber": 2.5,
+      "micros": [
+        { "name": "钾", "amount": "304 mg", "note": "钾含量高，有助维持正常血压和肌肉功能" },
+        { "name": "锌", "amount": "0.66 mg", "note": "在菌菇中较高，参与免疫和味觉维持" },
+        { "name": "硒", "amount": "2.6 μg", "note": "抗氧化酶的重要成分，有助保护细胞" },
+        { "name": "维生素B6", "amount": "0.29 mg", "note": "参与蛋白质代谢和神经递质合成" },
+        { "name": "烟酸", "amount": "2.0 mg", "note": "参与能量代谢，有助维持皮肤和神经健康" }
+      ],
+      "desc": "鲜香菇肉质肥厚、菌香浓郁，蛋白质和膳食纤维在蔬菜中较高。炖鸡、酿香菇、炒青菜都出彩，干香菇香味更浓。",
+      "tip": "鲜香菇别长时间泡水，冲洗后挤干再炒更香；干香菇用温水泡发，取沉淀后的上清液炖汤提鲜。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：香菇[香蕈，冬菇]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/584.html）",
+        "USDA FoodData Central SR Legacy：Mushrooms, shiitake, raw（FDC 169242）",
+        "数值取舍：钾取 USDA 304 mg（中国平台为 20 mg，与干香菇 464 mg 反差明显）；锌、硒、烟酸取中国食物成分表；维生素B6取 USDA；膳食纤维取 USDA 2.5 g"
+      ]
+    },
+    {
+      "id": "enoki",
+      "name": "金针菇",
+      "category": "vegetable",
+      "alias": "智力菇、金菇、朴菇",
+      "emoji": "🍄",
+      "basis": "生",
+      "kcal": 32,
+      "carb": 6.0,
+      "protein": 2.4,
+      "fat": 0.4,
+      "fiber": 2.7,
+      "micros": [
+        { "name": "钾", "amount": "195 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "烟酸", "amount": "4.1 mg", "note": "含量在菌菇中突出，参与能量代谢" },
+        { "name": "维生素B1", "amount": "0.15 mg", "note": "参与碳水化合物代谢，有助神经功能" },
+        { "name": "铁", "amount": "1.4 mg", "note": "在菌菇中较高，属非血红素铁来源" },
+        { "name": "锌", "amount": "0.39 mg", "note": "参与免疫功能，有助于伤口愈合" }
+      ],
+      "desc": "金针菇菌柄细长、口感爽脆，膳食纤维较丰富。适合涮火锅、凉拌或做汤，一定要煮熟透，凉拌也需先焯水。",
+      "tip": "切去根部后撕散冲洗干净；涮火锅煮1到2分钟至完全变软，避免半生食用引起肠胃不适。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：金针菇[智力菇]（鲜）（https://nlc.chinanutri.cn/fq/foodinfo/575.html）",
+        "USDA FoodData Central SR Legacy：Mushrooms, enoki, raw（FDC 169382）",
+        "数值取舍：钾取中国食物成分表 195 mg（USDA 359 mg）；铁取 1.4 mg（USDA 1.15 mg）；维生素C 取 2 mg（USDA 未检出）；膳食纤维取 USDA 2.7 g"
+      ]
+    },
+    {
+      "id": "bean-sprout",
+      "name": "绿豆芽",
+      "category": "vegetable",
+      "alias": "豆芽菜、银芽",
+      "emoji": "🌱",
+      "basis": "生",
+      "kcal": 20,
+      "carb": 2.9,
+      "protein": 2.1,
+      "fat": 0.1,
+      "fiber": 1.8,
+      "micros": [
+        { "name": "维生素C", "amount": "6 mg", "note": "绿豆发芽后产生，约占每日推荐量6%" },
+        { "name": "钾", "amount": "68 mg", "note": "有助维持正常血压，热量低适合减脂" },
+        { "name": "叶酸", "amount": "61 μg", "note": "约占成人每日推荐量的15%，有助红细胞生成" },
+        { "name": "镁", "amount": "18 mg", "note": "参与能量代谢，有助神经肌肉放松" }
+      ],
+      "desc": "绿豆芽脆嫩多汁，热量低，发芽后维生素C和叶酸明显增加。大火快炒或沸水焯后凉拌，10秒断生最脆。",
+      "tip": "炒豆芽要大火快炒、临出锅再调味，避免出水变软；凉拌前沸水焯10秒，过凉水更爽脆。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：绿豆芽（https://nlc.chinanutri.cn/fq/foodinfo/400.html）",
+        "USDA FoodData Central SR Legacy：Mung beans, mature seeds, sprouted, raw（FDC 169957）",
+        "数值取舍：维生素C取中国食物成分表 6 mg（USDA 13.2 mg）；钾取 68 mg（USDA 149 mg）；叶酸、膳食纤维取 USDA 61 μg、1.8 g"
+      ]
+    },
+    {
+      "id": "asparagus",
+      "name": "芦笋",
+      "category": "vegetable",
+      "alias": "石刁柏、龙须菜",
+      "emoji": "🥬",
+      "basis": "生",
+      "kcal": 22,
+      "carb": 4.9,
+      "protein": 1.4,
+      "fat": 0.1,
+      "fiber": 2.1,
+      "micros": [
+        { "name": "叶酸", "amount": "52 μg", "note": "约占成人每日推荐量的13%，备孕孕期有益" },
+        { "name": "维生素K", "amount": "42 μg", "note": "参与凝血和骨骼代谢，有助骨密度" },
+        { "name": "维生素C", "amount": "45 mg", "note": "约占成人每日推荐量的45%，但怕高温久煮" },
+        { "name": "钾", "amount": "213 mg", "note": "有助维持正常血压和肌肉正常功能" },
+        { "name": "维生素E", "amount": "1.1 mg", "note": "脂溶性抗氧化剂，有助保护细胞膜" }
+      ],
+      "desc": "芦笋嫩茎清甜爽脆，叶酸和维生素K含量不错，是经典的减脂配菜。白灼、清炒或配虾仁都合适，久煮会变软失脆。",
+      "tip": "选茎秆挺直、尖端紧密的嫩芦笋；根部老皮用削皮刀刮去，沸水加少量盐焯1分钟再炒。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：芦笋[石刁柏，龙须菜]（https://nlc.chinanutri.cn/fq/foodinfo/510.html）",
+        "USDA FoodData Central SR Legacy：Asparagus, raw（FDC 168389）",
+        "数值取舍：维生素C取中国食物成分表 45 mg（USDA 仅 5.6 mg，差异大）；钾取 213 mg（USDA 202 mg）；叶酸、维生素K、维生素E取 USDA"
+      ]
+    },
+    {
+      "id": "apple",
+      "name": "苹果",
+      "category": "fruit",
+      "alias": "平安果、林檎",
+      "emoji": "🍎",
+      "basis": "生",
+      "kcal": 55,
+      "carb": 13.5,
+      "protein": 0.2,
+      "fat": 0.2,
+      "fiber": 2.4,
+      "micros": [
+        { "name": "钾", "amount": "119 mg", "note": "有助维持正常血压，调节体液平衡" },
+        { "name": "维生素C", "amount": "4 mg", "note": "含量不高，约占成人每日推荐量的4%" },
+        { "name": "槲皮素", "amount": "约 4 mg", "note": "主要存在于果皮，类黄酮抗氧化物质" },
+        { "name": "果胶", "amount": "约 0.8 g", "note": "可溶性膳食纤维，有助延缓血糖上升" }
+      ],
+      "desc": "苹果脆甜多汁，含果胶和槲皮素，饱腹感强。带皮吃能保留更多膳食纤维和类黄酮，两餐之间当加餐最合适。",
+      "tip": "连皮吃能多摄入槲皮素和果胶；切开后滴柠檬汁或泡淡盐水可防氧化变黑。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：苹果（均值）（https://nlc.chinanutri.cn/fq/foodinfo/613.html）",
+        "USDA FoodData Central SR Legacy：Apples, raw, with skin（FDC 171688）",
+        "槲皮素约 4 mg、果胶约 0.8 g：USDA Database for the Flavonoid Content of Selected Foods 及营养成分资料（果皮中含量更高，不同品种 3–15 mg）"
+      ]
+    },
+    {
+      "id": "banana",
+      "name": "香蕉",
+      "category": "fruit",
+      "alias": "甘蕉、弓蕉",
+      "emoji": "🍌",
+      "basis": "生",
+      "kcal": 93,
+      "carb": 22.0,
+      "protein": 1.4,
+      "fat": 0.2,
+      "fiber": 2.6,
+      "micros": [
+        { "name": "钾", "amount": "256 mg", "note": "高钾，有助维持正常血压和肌肉功能" },
+        { "name": "维生素B6", "amount": "0.37 mg", "note": "约占成人每日推荐量的26%，参与神经递质合成" },
+        { "name": "镁", "amount": "43 mg", "note": "参与能量代谢，有助缓解肌肉紧张" },
+        { "name": "维生素C", "amount": "8 mg", "note": "约占成人每日推荐量的8%，有助抗氧化" }
+      ],
+      "desc": "香蕉软糯香甜，钾和维生素B6丰富，能快速补充能量。成熟后升糖较快，适合运动前后吃，青香蕉含抗性淀粉较多。",
+      "tip": "偏青的香蕉放两天再吃；表皮出现芝麻黑点时最甜，但糖尿病患者一次吃半根为宜。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：香蕉[甘蕉]（https://nlc.chinanutri.cn/fq/foodinfo/726.html）",
+        "USDA FoodData Central SR Legacy：Bananas, raw（FDC 173944）",
+        "数值取舍：镁取中国食物成分表 43 mg（USDA 27 mg）；维生素B6、膳食纤维取 USDA（0.367 mg、2.6 g）；钾取 256 mg（USDA 358 mg）"
+      ]
+    },
+    {
+      "id": "blueberry",
+      "name": "蓝莓",
+      "category": "fruit",
+      "alias": "越橘、笃斯越橘",
+      "emoji": "🫐",
+      "basis": "生",
+      "kcal": 57,
+      "carb": 14.5,
+      "protein": 0.7,
+      "fat": 0.3,
+      "fiber": 2.4,
+      "micros": [
+        { "name": "花青素", "amount": "约 164 mg", "note": "含量随品种成熟度变化，强效抗氧化色素" },
+        { "name": "维生素C", "amount": "9.7 mg", "note": "约占成人每日推荐量的10%，有助抗氧化" },
+        { "name": "维生素K", "amount": "19.3 μg", "note": "约占每日推荐量的16%，参与凝血和骨代谢" },
+        { "name": "锰", "amount": "0.34 mg", "note": "参与抗氧化酶SOD组成，骨骼发育也需要" },
+        { "name": "钾", "amount": "77 mg", "note": "有助维持正常血压和体液平衡" }
+      ],
+      "desc": "蓝莓酸甜爆浆，花青素含量在常见水果中突出。直接吃、拌酸奶或做燕麦碗都不错，冷冻蓝莓营养损失不大。",
+      "tip": "吃前再用流水轻冲，别提前洗好放回冰箱；表面白霜是天然果粉，代表新鲜，不必搓掉。",
+      "sources": [
+        "USDA FoodData Central SR Legacy：Blueberries, raw（FDC 171711）",
+        "中国台湾食品成分资料库：蓝莓（每100 g 57 kcal、碳水 14.5 g、膳食纤维 2.4 g、维生素C 9.7 mg）",
+        "花青素：常见检测值约 163–164 mg/100 g（成熟度高的果实可达 300 mg 以上）；锰、维生素K、钾取 USDA"
+      ]
+    },
+    {
+      "id": "strawberry",
+      "name": "草莓",
+      "category": "fruit",
+      "alias": "洋莓、红莓、地莓",
+      "emoji": "🍓",
+      "basis": "生",
+      "kcal": 32,
+      "carb": 7.1,
+      "protein": 1.0,
+      "fat": 0.2,
+      "fiber": 2.0,
+      "micros": [
+        { "name": "维生素C", "amount": "47 mg", "note": "约占成人每日推荐量的47%，有助抗氧化" },
+        { "name": "叶酸", "amount": "24 μg", "note": "约占成人每日推荐量的6%，有助红细胞生成" },
+        { "name": "钾", "amount": "131 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "锰", "amount": "0.39 mg", "note": "参与抗氧化酶组成，含量在水果中较高" }
+      ],
+      "desc": "草莓鲜红多汁、酸甜开胃，维生素C含量在水果中靠前。直接吃或配酸奶、做奶昔都好，但娇嫩易碰伤，宜现买现吃。",
+      "tip": "带蒂用流水冲洗，吃前再去蒂，可减少维生素C流失；颜色发白、手感硬的成熟度不足。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：草莓[洋莓，凤阳草莓]（https://nlc.chinanutri.cn/fq/foodinfo/701.html）",
+        "USDA FoodData Central SR Legacy：Strawberries, raw（FDC 167762）",
+        "数值取舍：维生素C取中国食物成分表 47 mg（USDA 58.8 mg）；钾取 131 mg（USDA 153 mg）；叶酸、锰、膳食纤维取 USDA"
+      ]
+    },
+    {
+      "id": "orange",
+      "name": "橙子",
+      "category": "fruit",
+      "alias": "甜橙、黄果、金橙",
+      "emoji": "🍊",
+      "basis": "生",
+      "kcal": 49,
+      "carb": 11.1,
+      "protein": 0.8,
+      "fat": 0.2,
+      "fiber": 2.4,
+      "micros": [
+        { "name": "维生素C", "amount": "33 mg", "note": "约占成人每日推荐量的33%，有助抗氧化" },
+        { "name": "钾", "amount": "159 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "叶酸", "amount": "30 μg", "note": "约占成人每日推荐量的8%，有助红细胞生成" },
+        { "name": "钙", "amount": "20 mg", "note": "钙含量在水果中尚可，有助骨骼健康" },
+        { "name": "β-胡萝卜素", "amount": "160 μg", "note": "可在体内转化为维生素A，有助护眼" }
+      ],
+      "desc": "橙子酸甜多汁，是日常补维生素C和钾的好选择。直接剥皮吃比榨汁更能保留膳食纤维，白色橘络也可以一起吃。",
+      "tip": "选果皮紧实、拿在手里沉甸甸的；榨汁会损失大部分纤维且升糖更快，建议直接吃，每天1个即可。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：橙（https://nlc.chinanutri.cn/fq/foodinfo/704.html）",
+        "USDA FoodData Central SR Legacy：Oranges, raw, all commercial varieties（FDC 169097）",
+        "数值取舍：维生素C取中国食物成分表 33 mg（USDA 53.2 mg）；钾取 159 mg（USDA 181 mg）；叶酸、膳食纤维取 USDA；β-胡萝卜素取 160 μg（USDA 71 μg）"
+      ]
+    },
+    {
+      "id": "kiwi",
+      "name": "猕猴桃",
+      "category": "fruit",
+      "alias": "奇异果、毛叶猕猴桃",
+      "emoji": "🥝",
+      "basis": "生",
+      "kcal": 62,
+      "carb": 14.5,
+      "protein": 0.8,
+      "fat": 0.6,
+      "fiber": 3.0,
+      "micros": [
+        { "name": "维生素C", "amount": "62 mg", "note": "约占成人每日推荐量的62%，品种间差异较大" },
+        { "name": "钾", "amount": "144 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素K", "amount": "40 μg", "note": "参与凝血和骨骼代谢，有助骨健康" },
+        { "name": "维生素E", "amount": "1.5 mg", "note": "脂溶性抗氧化剂，有助保护细胞膜" },
+        { "name": "叶酸", "amount": "25 μg", "note": "约占成人每日推荐量的6%，有助红细胞生成" }
+      ],
+      "desc": "猕猴桃酸甜多汁，维生素C和膳食纤维都很突出。饭后吃一个解腻助消化，切片拌酸奶也很好，但胃酸多的人别空腹吃。",
+      "tip": "和苹果、香蕉放一起密封两三天可加快催熟；对半切开用勺子挖着吃最省事，硬果可放软再吃。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：中华猕猴桃[毛叶猕猴桃]（https://nlc.chinanutri.cn/fq/foodinfo/700.html）",
+        "USDA FoodData Central SR Legacy：Kiwifruit, green, raw（FDC 168153）",
+        "数值取舍：维生素C取中国食物成分表 62 mg（USDA 92.7 mg）；钾取 144 mg（USDA 312 mg）；维生素K、维生素E、叶酸取 USDA；铜未采用中国平台值 1.87 mg（USDA 0.13 mg）"
+      ]
+    },
+    {
+      "id": "watermelon",
+      "name": "西瓜",
+      "category": "fruit",
+      "alias": "寒瓜、夏瓜、水瓜",
+      "emoji": "🍉",
+      "basis": "生",
+      "kcal": 26,
+      "carb": 5.8,
+      "protein": 0.6,
+      "fat": 0.1,
+      "fiber": 0.4,
+      "micros": [
+        { "name": "番茄红素", "amount": "约 4.5 mg", "note": "红瓤西瓜的主要抗氧化色素，属脂溶性" },
+        { "name": "维生素C", "amount": "6 mg", "note": "约占成人每日推荐量的6%，有助抗氧化" },
+        { "name": "钾", "amount": "87 mg", "note": "有助维持正常血压，补充出汗流失的钾" },
+        { "name": "β-胡萝卜素", "amount": "450 μg", "note": "可在体内转化为维生素A，有助护眼" }
+      ],
+      "desc": "西瓜瓤甜汁多，含水量约93%，热量很低。番茄红素含量在水果中突出，夏天解暑补水利器，但升糖较快别一次吃太多。",
+      "tip": "西瓜升糖较快，每次吃200克左右为宜；切开后冷藏别超过24小时，吃前切掉表面一层更放心。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：西瓜（均值）（https://nlc.chinanutri.cn/fq/foodinfo/739.html）",
+        "USDA FoodData Central SR Legacy：Watermelon, raw（FDC 167765）",
+        "数值取舍：番茄红素、膳食纤维取 USDA 4530 μg、0.4 g；维生素C取中国食物成分表 6 mg（USDA 8.1 mg）；钾取 87 mg（USDA 112 mg）；β-胡萝卜素取 450 μg（USDA 303 μg）"
+      ]
+    },
+    {
+      "id": "grape",
+      "name": "葡萄",
+      "category": "fruit",
+      "alias": "提子、蒲桃、山葫芦",
+      "emoji": "🍇",
+      "basis": "生",
+      "kcal": 45,
+      "carb": 10.3,
+      "protein": 0.5,
+      "fat": 0.2,
+      "fiber": 0.9,
+      "micros": [
+        { "name": "钾", "amount": "104 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素C", "amount": "约 4 mg", "note": "含量不高，主要来自果皮和果肉部分" },
+        { "name": "维生素K", "amount": "14.6 μg", "note": "参与凝血和骨骼代谢，多存在于果皮" },
+        { "name": "铜", "amount": "0.13 mg", "note": "参与胶原合成和铁的吸收利用" },
+        { "name": "维生素B6", "amount": "0.09 mg", "note": "参与氨基酸代谢和神经递质合成" }
+      ],
+      "desc": "葡萄酸甜多汁，含糖量约10%，白藜芦醇和花青素主要集中在果皮。直接吃或冻成冰葡萄都好，但控糖人群要限量。",
+      "tip": "连皮吃能多摄入白藜芦醇和花青素，流水冲净即可；表面白霜是果粉，不是农药，可放心吃。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：葡萄（均值）（https://nlc.chinanutri.cn/fq/foodinfo/684.html）",
+        "USDA FoodData Central SR Legacy：Grapes, red or green (European type, such as Thompson seedless), raw（FDC 174683）",
+        "数值取舍：维生素C取 USDA 3.2 mg（中国食物成分表为 25 mg，明显偏高）；钾取中国食物成分表 104 mg（USDA 191 mg）；维生素K、铜、维生素B6、膳食纤维取 USDA"
+      ]
+    },
+    {
+      "id": "pear",
+      "name": "梨",
+      "category": "fruit",
+      "alias": "快果、玉乳、雪梨",
+      "emoji": "🍐",
+      "basis": "生",
+      "kcal": 51,
+      "carb": 13.3,
+      "protein": 0.4,
+      "fat": 0.2,
+      "fiber": 3.1,
+      "micros": [
+        { "name": "钾", "amount": "92 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素C", "amount": "6 mg", "note": "约占成人每日推荐量的6%，有助抗氧化" },
+        { "name": "铜", "amount": "0.08 mg", "note": "参与铁的吸收和胶原蛋白合成" },
+        { "name": "维生素K", "amount": "4.4 μg", "note": "参与凝血和骨骼代谢，含量较低" }
+      ],
+      "desc": "梨水分足、清甜爽口，膳食纤维含量在常见水果中不低。生吃润喉解渴，炖成冰糖雪梨更温和，脾胃弱的人适合熟吃。",
+      "tip": "洗净后连皮吃能多摄入纤维；想润喉可去核切块，加少量冰糖小火炖30分钟更温和。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：梨（均值）（https://nlc.chinanutri.cn/fq/foodinfo/630.html）",
+        "USDA FoodData Central SR Legacy：Pears, raw（FDC 169118）",
+        "数值取舍：钾取中国食物成分表 92 mg（USDA 116 mg）；维生素C取 6 mg（USDA 4.3 mg）；膳食纤维、铜、维生素K取 USDA（铜 0.082 mg，中国平台 0.62 mg 偏高未采用）"
+      ]
+    },
+    {
+      "id": "avocado",
+      "name": "牛油果",
+      "category": "fruit",
+      "alias": "鳄梨、油梨、幸福果",
+      "emoji": "🥑",
+      "basis": "生",
+      "kcal": 171,
+      "carb": 7.4,
+      "protein": 2.0,
+      "fat": 15.3,
+      "fiber": 6.7,
+      "micros": [
+        { "name": "钾", "amount": "599 mg", "note": "高钾，约为香蕉两倍多，有助控血压" },
+        { "name": "单不饱和脂肪酸", "amount": "约 9.8 g", "note": "以油酸为主，有助心血管健康" },
+        { "name": "叶酸", "amount": "81 μg", "note": "约占成人每日推荐量的20%，备孕孕期有益" },
+        { "name": "维生素K", "amount": "21 μg", "note": "参与凝血因子合成，有助骨骼健康" },
+        { "name": "维生素E", "amount": "2.1 mg", "note": "脂溶性抗氧化剂，有助保护细胞膜" }
+      ],
+      "desc": "牛油果是少有的高脂肪水果，脂肪以单不饱和脂肪酸为主，钾和膳食纤维也很高。口感绵密像奶油，适合拌沙拉或涂面包。",
+      "tip": "每次吃半个约80克即可；轻按果蒂附近略软即熟，切面滴柠檬汁、贴膜冷藏可延缓变黑。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：梨（鳄梨）（https://nlc.chinanutri.cn/fq/foodinfo/652.html）",
+        "USDA FoodData Central SR Legacy：Avocados, raw, all commercial varieties（FDC 171705）",
+        "数值取舍：能量、碳水、脂肪、钾取中国食物成分表（707 kJ、7.4 g、15.3 g、599 mg）；单不饱和脂肪酸 9.8 g、叶酸、维生素K、维生素E、膳食纤维取 USDA"
+      ]
+    },
+    {
+      "id": "dragon-fruit",
+      "name": "火龙果",
+      "category": "fruit",
+      "alias": "仙蜜果、红龙果、青龙果",
+      "emoji": "🍈",
+      "basis": "生",
+      "kcal": 55,
+      "carb": 13.3,
+      "protein": 1.1,
+      "fat": 0.2,
+      "fiber": 2.0,
+      "micros": [
+        { "name": "钾", "amount": "206 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "镁", "amount": "30 mg", "note": "含量在水果中较高，有助肌肉放松" },
+        { "name": "维生素C", "amount": "3 mg", "note": "含量不高，约占成人每日推荐量的3%" },
+        { "name": "铁", "amount": "0.3 mg", "note": "含量较低，属非血红素铁来源" }
+      ],
+      "desc": "火龙果果肉清甜、籽粒脆爽，含镁和膳食纤维较多，红心品种含甜菜红素。直接挖着吃或做果昔，热量不高但糖分不低。",
+      "tip": "红心果肉的颜色来自甜菜红素，不是染色；肠胃敏感或易腹泻时少吃，冷藏后口感更清甜。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：火龙果[仙蜜果、红龙果]（https://nlc.chinanutri.cn/fq/foodinfo/734.html）",
+        "USDA FoodData Central Survey (FNDDS)：Dragon fruit（FDC 2709234）",
+        "数值取舍：钾取 USDA 206 mg（中国平台为 20 mg，差异大）；维生素C取中国食物成分表 3 mg（USDA 19.8 mg）；镁取中国食物成分表 30 mg（USDA 14 mg）；能量、碳水、蛋白、脂肪、铁取中国食物成分表"
+      ]
+    },
+    {
+      "id": "peach",
+      "name": "桃子",
+      "category": "fruit",
+      "alias": "毛桃、蜜桃、水蜜桃",
+      "emoji": "🍑",
+      "basis": "生",
+      "kcal": 51,
+      "carb": 12.2,
+      "protein": 0.9,
+      "fat": 0.1,
+      "fiber": 1.5,
+      "micros": [
+        { "name": "钾", "amount": "166 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "维生素C", "amount": "7 mg", "note": "约占成人每日推荐量的7%，有助抗氧化" },
+        { "name": "铁", "amount": "0.8 mg", "note": "在水果中铁含量尚可，属非血红素铁" },
+        { "name": "维生素E", "amount": "0.73 mg", "note": "脂溶性抗氧化物，有助保护细胞膜" }
+      ],
+      "desc": "水蜜桃皮薄多汁、甜香浓郁，硬桃则脆爽。热量在水果中不算低，含少量铁和维生素C，适合两餐之间当加餐。",
+      "tip": "桃毛易让人发痒，用淡盐水搓洗再冲净；硬桃常温放一两天会更甜，软桃冷藏别超过3天。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：桃（均值）（https://nlc.chinanutri.cn/fq/foodinfo/660.html）",
+        "USDA FoodData Central SR Legacy：Peaches, yellow, raw（FDC 169928）",
+        "数值取舍：钾、维生素C、铁取中国食物成分表（166 mg、7 mg、0.8 mg；USDA 为 190 mg、6.6 mg、0.25 mg）；维生素E、膳食纤维取 USDA"
+      ]
+    },
+    {
+      "id": "lemon",
+      "name": "柠檬",
+      "category": "fruit",
+      "alias": "柠果、洋柠檬、益母果",
+      "emoji": "🍋",
+      "basis": "生",
+      "kcal": 37,
+      "carb": 6.2,
+      "protein": 1.1,
+      "fat": 1.2,
+      "fiber": 2.8,
+      "micros": [
+        { "name": "维生素C", "amount": "22 mg", "note": "约占成人每日推荐量的22%，有助抗氧化" },
+        { "name": "钾", "amount": "209 mg", "note": "有助维持正常血压和体液平衡" },
+        { "name": "钙", "amount": "101 mg", "note": "钙含量在水果中突出，但果酸影响利用" },
+        { "name": "镁", "amount": "37 mg", "note": "参与能量代谢和神经肌肉正常功能" }
+      ],
+      "desc": "柠檬酸味浓，一般不直接吃，常切片泡水或挤汁调味。维生素C和钾都不低，果皮含橙皮苷等类黄酮，但干柠檬片维C损失多。",
+      "tip": "细盐搓洗表皮后可连皮切薄片，用60℃以下温水泡；干柠檬片香气足，但维C已大量损失。",
+      "sources": [
+        "中国食物成分表（第6版）/中国疾病预防控制中心营养与健康所食物营养成分查询平台：柠檬（https://nlc.chinanutri.cn/fq/foodinfo/712.html）",
+        "USDA FoodData Central SR Legacy：Lemons, raw, without peel（FDC 167746）",
+        "数值取舍：维生素C取中国食物成分表 22 mg（USDA 53 mg）；钙、钾、脂肪、镁取中国食物成分表（USDA 为 26 mg、138 mg、0.3 g、8 mg）；膳食纤维取 USDA 2.8 g"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/recipes.wxss";
+.mode { background: #fff; border-bottom: 1rpx solid var(--hairline); }
+.mode-tab { position: relative; line-height: 96rpx; font-size: 30rpx; text-align: center; color: var(--ink-2); }
+.mode-tab.selected { font-weight: 650; color: var(--brand); }
+.mode-tab.selected::after { content: ""; position: absolute; bottom: 0; left: 40%; width: 20%; height: 6rpx; border-radius: 8rpx; background: var(--brand); }
+.filter { padding: 24rpx; }
+.search-box { gap: 22rpx; background: #f2f5fa; border-radius: 18rpx; padding: 0 0 0 28rpx; }
+.glass { width: 23rpx; height: 23rpx; border: 3rpx solid #697b96; border-radius: 50%; position: relative; flex: none; }
+.glass::after { content: ""; position: absolute; width: 13rpx; height: 4rpx; border-radius: 3rpx; background: #697b96; right: -10rpx; bottom: -4rpx; transform: rotate(45deg); }
+.query { height: 84rpx; font-size: 28rpx; }
+.clear { text-align: center; width: 80rpx; font-size: 38rpx; line-height: 84rpx; color: var(--ink-2); flex: none; }
+.cats { display: flex; flex-wrap: wrap; gap: 14rpx 12rpx; margin-top: 20rpx; }
+.cat { width: calc((100% - 36rpx) / 4); text-align: center; font-size: 25rpx; line-height: 64rpx; color: var(--ink-2); border-radius: 32rpx; background: #f4f6fa; white-space: nowrap; }
+.cat.active { background: #e6efff; font-weight: 600; color: #154fc9; box-shadow: inset 0 0 0 2rpx #bad2fc; }
+.section { margin-top: 18rpx; margin-bottom: 8rpx; }
+.add-link { padding: 16rpx 2rpx 16rpx 24rpx; }
+.guide-line { margin: 0 30rpx 16rpx; }
+
+.food-grid { display: flex; flex-wrap: wrap; gap: 18rpx; padding: 0 24rpx; }
+.food-card { width: calc((100% - 18rpx) / 2); box-sizing: border-box; background: #fff; border-radius: 24rpx; box-shadow: var(--shadow-card); padding: 16rpx 16rpx 20rpx; overflow: hidden; }
+.food-thumb { width: 100%; height: 0; padding-bottom: 100%; position: relative; border-radius: 20rpx; overflow: hidden; display: block; }
+.food-thumb .food-img, .food-thumb .food-emoji { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.food-thumb .food-img { object-fit: cover; }
+.food-emoji { display: flex; align-items: center; justify-content: center; font-size: 120rpx; line-height: 1; }
+.food-name { font-size: 31rpx; font-weight: 700; line-height: 1.4; margin-top: 16rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.food-kcal { margin-top: 6rpx; font-size: 24rpx; color: var(--ink-3); }
+.kcal-num { font-size: 34rpx; font-weight: 750; color: #c2571d; margin-right: 2rpx; }
+.food-macros { margin-top: 6rpx; font-size: 23rpx; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.food-micro { margin-top: 10rpx; display: inline-block; max-width: 100%; box-sizing: border-box; padding: 4rpx 12rpx; border-radius: 12rpx; background: #eef5ff; color: #2559b8; font-size: 21rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dish-list { padding: 0 24rpx; }
+.dish-card { display: flex; align-items: stretch; padding: 20rpx; margin: 0 0 18rpx; }
+.dish-thumb { width: 176rpx; height: 176rpx; border-radius: 20rpx; flex: none; overflow: hidden; margin-right: 20rpx; }
+.dish-thumb .dish-img { width: 100%; height: 100%; }
+.dish-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.dish-emoji { font-size: 96rpx; line-height: 1; }
+.dish-body { min-width: 0; }
+.dish-top { align-items: baseline; gap: 12rpx; }
+.dish-name { font-size: 32rpx; font-weight: 700; line-height: 1.35; flex: 1; min-width: 0; }
+.dish-time { font-size: 23rpx; color: var(--ink-3); flex: none; white-space: nowrap; }
+.dish-tags { margin-top: 8rpx; margin-bottom: 2rpx; }
+.dish-tags .tag { margin-bottom: 4rpx; }
+.dish-nutrition { font-size: 24rpx; color: var(--ink-2); line-height: 1.5; margin-top: 2rpx; }
+.dish-kcal { font-size: 28rpx; font-weight: 700; color: #c2571d; }
+.dish-intro { font-size: 23rpx; color: var(--ink-3); line-height: 1.55; margin-top: 6rpx; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.nothing { padding: 56rpx 24rpx; text-align: center; margin-top: 0; }
+.nothing .btn-ghost { margin: 34rpx auto 0; width: 300rpx; }
+.library-foot { margin: 34rpx 34rpx 0; text-align: center; }
+.foot-note { font-size: 23rpx; color: var(--ink-3); line-height: 1.65; }
+.reset-lib { display: inline-block; margin-top: 18rpx; padding: 14rpx 26rpx; font-size: 25rpx; font-weight: 550; color: var(--ink-2); background: #fff; border-radius: 36rpx; box-shadow: var(--shadow-card); }

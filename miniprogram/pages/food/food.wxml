@@ -1,0 +1,97 @@
+<view class="diary food-detail with-dock" wx:if="{{item}}">
+  <view class="card hero-card">
+    <view class="hero-top">
+      <view class="hero-thumb emoji-cover cat-{{item.category}}">
+        <image wx:if="{{item.cover}}" class="hero-img" src="{{item.cover}}" mode="aspectFill"/>
+        <text wx:else class="hero-emoji">{{item.emoji}}</text>
+      </view>
+      <view class="flexible hero-info">
+        <view class="detail-name">{{item.name}}</view>
+        <view class="hero-alias" wx:if="{{item.alias}}">{{item.alias}}</view>
+        <view class="hero-chips">
+          <text class="tag">{{item.catName}}</text>
+          <text class="tag plain">每 100 g · {{item.basis}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="hero-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+  </view>
+
+  <view class="card macro-card">
+    <view class="line macro-head">
+      <view class="section-title">三大营养素 <text class="unit">每 100 g 可食部</text></view>
+      <view class="kcal-badge num"><text class="kcal-big">{{item.kcal}}</text>千卡</view>
+    </view>
+    <view class="macro-tiles">
+      <view class="macro-tile">
+        <view class="macro-label"><image class="nutri-icon" src="/images/carb.svg"/>碳水</view>
+        <view class="macro-value num">{{item.carb}}</view>
+        <view class="macro-unit">克</view>
+      </view>
+      <view class="macro-tile">
+        <view class="macro-label"><image class="nutri-icon" src="/images/protein.svg"/>蛋白质</view>
+        <view class="macro-value num">{{item.protein}}</view>
+        <view class="macro-unit">克</view>
+      </view>
+      <view class="macro-tile">
+        <view class="macro-label"><image class="nutri-icon" src="/images/fat.svg"/>脂肪</view>
+        <view class="macro-value num">{{item.fat}}</view>
+        <view class="macro-unit">克</view>
+      </view>
+    </view>
+    <block wx:if="{{item.hasEnergy}}">
+      <view class="energy-bar">
+        <view class="energy-seg carb" style="width: {{item.shares[0].pct}}%"></view>
+        <view class="energy-seg protein" style="width: {{item.shares[1].pct}}%"></view>
+        <view class="energy-seg fat" style="width: {{item.shares[2].pct}}%"></view>
+      </view>
+      <view class="energy-legend num">
+        <view class="legend-item"><text class="legend-dot carb"></text>碳水供能 {{item.shares[0].pct}}%</view>
+        <view class="legend-item"><text class="legend-dot protein"></text>蛋白质供能 {{item.shares[1].pct}}%</view>
+        <view class="legend-item"><text class="legend-dot fat"></text>脂肪供能 {{item.shares[2].pct}}%</view>
+      </view>
+    </block>
+    <view class="fiber-line line" wx:if="{{item.hasFiber}}">
+      <view class="fiber-label">膳食纤维</view>
+      <view class="fiber-value num">{{item.fiber}} 克</view>
+    </view>
+    <view class="caption macro-note">供能占比按每克碳水、蛋白质 4 千卡、脂肪 9 千卡估算，仅供参考。</view>
+  </view>
+
+  <view class="card" wx:if="{{item.micros.length}}">
+    <view class="section-title">主要微量营养素</view>
+    <view class="micro-row" wx:for="{{item.micros}}" wx:key="name">
+      <view class="line micro-head">
+        <view class="micro-name">{{item.name}}</view>
+        <view class="micro-amount num">{{item.amount}}</view>
+      </view>
+      <view class="micro-note" wx:if="{{item.note}}">{{item.note}}</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{item.tip}}">
+    <view class="section-title">食用小贴士</view>
+    <view class="tip-text">{{item.tip}}</view>
+  </view>
+
+  <view class="card" wx:if="{{item.sources.length}}">
+    <view class="section-title">数据来源</view>
+    <view class="source-line" wx:for="{{item.sources}}" wx:key="*this">· {{item}}</view>
+    <view class="caption source-note">不同数据库与品种存在差异，数值为常见参考值。</view>
+  </view>
+
+  <view class="order-bar card">
+    <view class="pressable order-btn" bindtap="moveUp" hover-class="pressed">↑ 上移</view>
+    <view class="pressable order-btn" bindtap="moveDown" hover-class="pressed">↓ 下移</view>
+    <view class="pressable order-btn danger" bindtap="remove" hover-class="pressed">删除</view>
+  </view>
+  <view class="dock"><view class="pressable btn-primary" bindtap="edit" hover-class="pressed">编辑食材</view></view>
+</view>
+
+<view class="diary food-detail" wx:elif="{{missing}}">
+  <view class="card missing">
+    <view class="missing-title">食材不存在或已删除</view>
+    <view class="caption">返回食材库重新选择。</view>
+    <view class="pressable btn-ghost" bindtap="back" hover-class="pressed">返回</view>
+  </view>
+</view>

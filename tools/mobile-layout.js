@@ -109,8 +109,22 @@ function fixtures() {
   lower.chooseDay(event({ index:3 }));
   const guide = instance('guide', { id:'bench', plan:'push', date });
   const guideLong = instance('guide', { id:'reverseHyper', plan:'lower', date:'2024-02-29' });
+  const recipes = instance('recipes'); recipes.onShow(); recipes.chooseCat(event({ id:'vegetable' }));
+  const recipesFruit = instance('recipes'); recipesFruit.onShow(); recipesFruit.chooseCat(event({ id:'fruit' }));
+  const recipesDish = instance('recipes', { tab:'dish' }); recipesDish.onShow(); recipesDish.chooseCat(event({ id:'fatloss' }));
+  const recipesEmpty = instance('recipes'); recipesEmpty.onShow(); recipesEmpty.input(event({}, '没有这个食材'));
+  const foodTomato = instance('food', { id:'tomato' }); foodTomato.onShow();
+  const foodMissing = instance('food', { id:'ghost' }); foodMissing.onShow();
+  const recipeEgg = instance('recipe', { id:'tomato-egg' }); recipeEgg.onShow();
+  const recipeMapo = instance('recipe', { id:'mapo-tofu' }); recipeMapo.onShow();
+  const foodEditTomato = instance('food-edit', { id:'tomato' });
+  const foodEditNew = instance('food-edit');
+  const recipeEditEgg = instance('recipe-edit', { id:'tomato-egg' });
+  const recipeEditNew = instance('recipe-edit');
   return { poster, 'poster-empty':posterEmpty, guides, 'guides-program':program, 'guides-lower':lower,
-    guide, 'guide-long':guideLong,
+    guide, 'guide-long':guideLong, recipes, 'recipes-fruit':recipesFruit, 'recipes-dish':recipesDish, 'recipes-empty':recipesEmpty,
+    'food-tomato':foodTomato, 'food-missing':foodMissing, 'recipe-egg':recipeEgg, 'recipe-mapo':recipeMapo,
+    'food-edit-tomato':foodEditTomato, 'food-edit-new':foodEditNew, 'recipe-edit-egg':recipeEditEgg, 'recipe-edit-new':recipeEditNew,
     restore, 'restore-preview':importing, 'restore-backup':backup, 'restore-done':preview,
     'insights-long':longChart, progress, 'progress-choose':chooser, profile:instance('profile'), 'training-preview':{ data:{ sharePreview:true } },
     training:t, meals:m, goals:g, history, 'meal-edit':editor, 'meal-edit-previous':previous, exercise:library, 'exercise-selected':selected,
@@ -202,7 +216,10 @@ async function main() {
       const page = await ctx.newPage();
       const session = await ctx.newCDPSession(page);
       for (const [id, view] of Object.entries(views)) {
-        const name = id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|program|lower)$/, '');
+        const named = { recipes:'recipes', 'recipes-fruit':'recipes', 'recipes-dish':'recipes', 'recipes-empty':'recipes',
+          'food-tomato':'food', 'food-missing':'food', 'recipe-egg':'recipe', 'recipe-mapo':'recipe',
+          'food-edit-tomato':'food-edit', 'food-edit-new':'food-edit', 'recipe-edit-egg':'recipe-edit', 'recipe-edit-new':'recipe-edit' }[id];
+        const name = named || id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|program|lower)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
         const preview = name === 'poster' ? await page.evaluate(({draw, data}) => {
           const canvas = document.createElement('canvas');
@@ -213,7 +230,7 @@ async function main() {
           if (item.attr && item.attr.src) {
             const file = item.attr.src;
             if (file === '__poster__') { item.attr.src = preview; return; }
-            const type = file.endsWith('.svg') ? 'svg+xml' : file.endsWith('.jpg') ? 'jpeg' : 'png';
+            const type = file.endsWith('.svg') ? 'svg+xml' : file.endsWith('.jpg') ? 'jpeg' : file.endsWith('.webp') ? 'webp' : 'png';
             item.attr.src = 'data:image/' + type + ';base64,' + fs.readFileSync(path.join(root, file)).toString('base64');
           }
           for (const child of item.children || []) embed(child);
@@ -233,9 +250,12 @@ async function main() {
                 })) errors.push('标注溢出或重叠 ' + label.innerText);
           }
           if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('页面溢出');
-          for (const el of document.querySelectorAll('wx-input,wx-textarea,.tick-box,.cell,.meal-top,.metric,.btn-primary,.btn-ghost,.pill,.set-cell')) {
+          for (const el of document.querySelectorAll('wx-input,wx-textarea,.tick-box,.cell,.meal-top,.metric,.btn-primary,.btn-ghost,.pill,.set-cell,.food-card,.dish-card,.macro-tile,.order-btn,.add-row,.cover-preview,.kcal-badge')) {
             const { left, width, right, height } = rect(el);
             if (left < -1 || right > innerWidth+1 || width <= 0 || height <= 0) errors.push(el.className);
+          }
+          for (const el of document.querySelectorAll('.macro-value,.macro-label,.food-kcal,.kcal-badge,.order-btn,.add-row,.mini-btn')) {
+            if (el.scrollWidth > el.clientWidth + 1) errors.push('文字溢出 ' + el.className + ' ' + el.innerText);
           }
           const first = document.querySelector('.set-input');
           if (first && rect(first).bottom > innerHeight) errors.push('首组超出首屏 ' + rect(first).bottom);
@@ -292,6 +312,68 @@ async function main() {
         if (id === 'profile') {
           assert.equal(await page.locator('.share-button').count(),1);
           assert.ok((await page.locator('.share-button').innerText()).includes('不含个人记录'));
+          assert.equal(await page.locator('.menu-title').filter({ hasText: '食谱与食材库' }).count(),1);
+        }
+        if (id === 'recipes') {
+          assert.equal(await page.locator('.food-card').count(),18);
+          assert.equal(await page.locator('.food-card .food-img').count(),18);
+          assert.equal(await page.locator('.cat.active').innerText(),'蔬菜');
+          assert.equal(await page.locator('.mode-tab.selected').innerText(),'食材营养');
+        }
+        if (id === 'recipes-fruit') {
+          assert.equal(await page.locator('.food-card').count(),13);
+          assert.equal(await page.locator('.food-card .food-emoji').count(),0);
+          assert.equal(await page.locator('.cat.active').innerText(),'水果');
+        }
+        if (id === 'recipes-dish') {
+          assert.equal(await page.locator('.dish-card').count(),12);
+          assert.equal(await page.locator('.dish-card .dish-img').count(),12);
+          assert.equal(await page.locator('.mode-tab.selected').innerText(),'菜谱做法');
+        }
+        if (id === 'recipes-empty') {
+          assert.equal(await page.locator('.nothing').count(),1);
+          assert.equal(await page.locator('.food-card').count(),0);
+        }
+        if (id === 'food-tomato') {
+          assert.equal(await page.locator('.hero-card .detail-name').innerText(),'番茄');
+          assert.equal(await page.locator('.hero-thumb .hero-img').count(),1);
+          assert.equal(await page.locator('.macro-card .macro-tile').count(),3);
+          assert.equal(await page.locator('.energy-legend .legend-item').count(),3);
+          assert.ok((await page.locator('.micro-row').count()) >= 3);
+          assert.equal(await page.locator('.dock .btn-primary').innerText(),'编辑食材');
+        }
+        if (id === 'food-missing') assert.equal(await page.locator('.missing').count(),1);
+        if (id === 'recipe-egg') {
+          assert.equal(await page.locator('.detail-cover .detail-cover-img').count(),1);
+          assert.ok((await page.locator('.ing-row').count()) >= 5);
+          assert.ok((await page.locator('.step-row').count()) >= 5);
+          assert.equal(await page.locator('.macro-tiles .macro-tile').count(),4);
+          assert.equal(await page.locator('.dock .btn-primary').innerText(),'编辑菜谱');
+        }
+        if (id === 'recipe-mapo') {
+          assert.ok((await page.locator('.ing-row').count()) >= 10);
+          assert.ok((await page.locator('.step-row').count()) >= 7);
+        }
+        if (id === 'food-edit-tomato') {
+          assert.equal(await page.locator('.cover-preview .cover-pic').count(),1);
+          assert.equal(await page.locator('.dock .btn-primary').innerText(),'保存食材');
+          assert.ok((await page.locator('.micro-edit').count()) >= 4);
+        }
+        if (id === 'food-edit-new') {
+          assert.equal(await page.locator('.cover-preview .cover-emoji').count(),1);
+          assert.equal(await page.locator('.micro-edit').count(),1);
+        }
+        if (id === 'recipe-edit-egg') {
+          assert.equal(await page.locator('.ing-edit').count(),6);
+          assert.equal(await page.locator('.step-edit').count(),6);
+          assert.equal(await page.locator('.dock .btn-primary').innerText(),'保存菜谱');
+        }
+        if (id === 'recipe-edit-new') {
+          assert.equal(await page.locator('.ing-edit').count(),1);
+          assert.equal(await page.locator('.step-edit').count(),1);
+        }
+        if (id === 'meals') {
+          assert.equal(await page.locator('.recipe-entry').count(),1);
         }
         if (id === 'training-preview') {
           assert.equal(await page.locator('.share-cover').count(),1);

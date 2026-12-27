@@ -1,0 +1,14 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/recipes.wxss";
+
+.cover-row { display: flex; align-items: center; padding: 4rpx 0 6rpx; }
+.cover-actions .mini-btn { margin-bottom: 10rpx; }
+.cover-actions .caption { margin-top: 2rpx; }
+.form-note { margin-top: 18rpx; }
+.micro-edit { padding: 18rpx 0 20rpx; border-bottom: 1rpx solid var(--hairline); }
+.micro-edit-head { margin-bottom: 12rpx; }
+.micro-index { width: 40rpx; height: 40rpx; line-height: 40rpx; text-align: center; border-radius: 50%; background: var(--brand-weak); color: var(--brand); font-size: 23rpx; font-weight: 650; }
+.remove-link { font-size: 25rpx; color: var(--danger); padding: 4rpx 4rpx 4rpx 24rpx; }
+.micro-fields { display: flex; flex-direction: column; gap: 12rpx; }
+.micro-fields .field-input { height: 78rpx; font-size: 27rpx; }
+.add-row { margin-top: 20rpx; text-align: center; font-size: 27rpx; font-weight: 600; color: var(--brand); background: #eef4ff; border-radius: 18rpx; line-height: 80rpx; }

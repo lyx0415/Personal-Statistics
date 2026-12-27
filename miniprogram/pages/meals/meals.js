@@ -2,20 +2,33 @@ const share = require('../../utils/share');
 const D = require('../../utils/diary');
 const N = require('../../utils/nutrition');
 const M = require('../../utils/meals');
+const R = require('../../utils/recipes');
 const { failure, openPage, tip, uid } = require('../../utils/local');
 
 Page(Object.assign({}, D.navigation, {
   onShareAppMessage: share.onShareAppMessage,
   onShareTimeline: share.onShareTimeline,
   kind: 'meals',
-  data: { date: '', days: [], groups: [], values: [], loggedDays: 0, partial: false, mealCount: 0 },
+  data: { date: '', days: [], groups: [], values: [], loggedDays: 0, partial: false, mealCount: 0, recipeDesc: '食材营养与菜谱做法' },
 
   onShow() {
     if (share.showPreview(this)) return;
     if (this.data.inactive) this.setData({ inactive: false });
     this.lastDate = null;
+    this.loadRecipeEntry();
     this.changeDay(D.showDay(this).date);
   },
+
+  // 只读计数，不在饮食页首次进入时写入食谱库。
+  loadRecipeEntry() {
+    try {
+      this.setData({ recipeDesc: R.peekCount('food') + ' 种食材营养 · ' + R.peekCount('dish') + ' 道做法' });
+    } catch (error) {
+      this.setData({ recipeDesc: '食材营养与菜谱做法' });
+    }
+  },
+
+  openRecipes() { openPage(this, { url: '/pages/recipes/recipes' }); },
 
   onHide() { this.setData({ inactive: true }); },
 

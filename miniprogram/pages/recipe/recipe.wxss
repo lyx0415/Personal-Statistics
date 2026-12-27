@@ -1,0 +1,13 @@
+@import "../../styles/diary.wxss";
+@import "../../styles/nutrition.wxss";
+@import "../../styles/recipes.wxss";
+
+.recipe-detail .detail-card { padding: 24rpx 24rpx 26rpx; }
+.detail-head { margin-top: 22rpx; }
+.detail-tags { margin-top: 12rpx; }
+.detail-tags .tag { margin-bottom: 4rpx; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 10rpx; }
+.meta-chip { font-size: 23rpx; color: var(--ink-2); background: #f2f5fa; border-radius: 14rpx; padding: 6rpx 14rpx; line-height: 1.5; white-space: nowrap; }
+.nutrition-note { margin-top: 16rpx; }
+.card-head { align-items: baseline; margin-bottom: 6rpx; }
+.recipe-detail .order-bar { margin-top: 20rpx; margin-bottom: 20rpx; }

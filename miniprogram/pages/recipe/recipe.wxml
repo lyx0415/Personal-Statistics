@@ -1,0 +1,86 @@
+<view class="diary recipe-detail with-dock" wx:if="{{item}}">
+  <view class="card detail-card">
+    <view class="detail-cover emoji-cover cat-{{item.category}}">
+      <image wx:if="{{item.cover}}" class="detail-cover-img" src="{{item.cover}}" mode="aspectFill"/>
+      <text wx:else class="detail-cover-emoji">{{item.emoji}}</text>
+    </view>
+    <view class="detail-head">
+      <view class="detail-name">{{item.name}}</view>
+      <view class="detail-tags">
+        <text class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="meta-row num">
+        <text class="meta-chip">{{item.catName}}</text>
+        <text class="meta-chip">{{item.time}}</text>
+        <text class="meta-chip">{{item.servings}} 人份</text>
+        <text class="meta-chip">{{item.difficulty}}</text>
+      </view>
+    </view>
+    <view class="detail-intro" wx:if="{{item.intro}}">{{item.intro}}</view>
+  </view>
+
+  <view class="card macro-card">
+    <view class="line"><view class="section-title">每份营养估算</view><view class="unit">按配料折算</view></view>
+    <block wx:if="{{item.hasNutrition}}">
+      <view class="macro-tiles">
+        <view class="macro-tile">
+          <view class="macro-label">热量</view>
+          <view class="macro-value num">{{item.nutrition.kcal}}</view>
+          <view class="macro-unit">千卡</view>
+        </view>
+        <view class="macro-tile">
+          <view class="macro-label"><image class="nutri-icon" src="/images/protein.svg"/>蛋白质</view>
+          <view class="macro-value num">{{item.nutrition.protein}}</view>
+          <view class="macro-unit">克</view>
+        </view>
+        <view class="macro-tile">
+          <view class="macro-label"><image class="nutri-icon" src="/images/carb.svg"/>碳水</view>
+          <view class="macro-value num">{{item.nutrition.carb}}</view>
+          <view class="macro-unit">克</view>
+        </view>
+        <view class="macro-tile">
+          <view class="macro-label"><image class="nutri-icon" src="/images/fat.svg"/>脂肪</view>
+          <view class="macro-value num">{{item.nutrition.fat}}</view>
+          <view class="macro-unit">克</view>
+        </view>
+      </view>
+    </block>
+    <view class="caption nutrition-note">{{item.hasNutrition ? '含全部配料与烹调用油，实际随食材品牌和吃汤习惯略有差异，仅供参考。' : '暂未填写营养估算，可点「编辑菜谱」补充。'}}</view>
+  </view>
+
+  <view class="card detail-card">
+    <view class="line card-head"><view class="section-title">食材与调料</view><view class="unit">{{item.ingredients.length}} 样 · {{item.servings}} 人份</view></view>
+    <view class="ing-row line" wx:for="{{item.ingredients}}" wx:key="index">
+      <view class="ing-name">{{item.name}}</view>
+      <view class="ing-amount num">{{item.amount}}</view>
+    </view>
+  </view>
+
+  <view class="card detail-card">
+    <view class="line card-head"><view class="section-title">做法步骤</view><view class="unit">共 {{item.steps.length}} 步</view></view>
+    <view class="step-row" wx:for="{{item.steps}}" wx:key="index">
+      <view class="step-no num">{{item.index}}</view>
+      <view class="flexible step-text">{{item.text}}</view>
+    </view>
+  </view>
+
+  <view class="card detail-card" wx:if="{{item.tips.length}}">
+    <view class="section-title">小贴士</view>
+    <view class="tip-text" wx:for="{{item.tips}}" wx:key="*this">· {{item}}</view>
+  </view>
+
+  <view class="order-bar card">
+    <view class="pressable order-btn" bindtap="moveUp" hover-class="pressed">↑ 上移</view>
+    <view class="pressable order-btn" bindtap="moveDown" hover-class="pressed">↓ 下移</view>
+    <view class="pressable order-btn danger" bindtap="remove" hover-class="pressed">删除</view>
+  </view>
+  <view class="dock"><view class="pressable btn-primary" bindtap="edit" hover-class="pressed">编辑菜谱</view></view>
+</view>
+
+<view class="diary recipe-detail" wx:elif="{{missing}}">
+  <view class="card missing">
+    <view class="missing-title">菜谱不存在或已删除</view>
+    <view class="caption">返回菜谱库重新选择。</view>
+    <view class="pressable btn-ghost" bindtap="back" hover-class="pressed">返回</view>
+  </view>
+</view>

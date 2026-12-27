@@ -28,6 +28,14 @@
       <view class="pressable link month-link" hover-class="pressed" bindtap="showMonth">月历统计 ›</view>
     </view>
   </view>
+  <view class="card pressable recipe-entry" bindtap="openRecipes" hover-class="pressed">
+    <view class="recipe-entry-icon">🍱</view>
+    <view class="flexible recipe-entry-body">
+      <view class="recipe-entry-title">食谱与食材库</view>
+      <view class="recipe-entry-desc">{{recipeDesc}}</view>
+    </view>
+    <view class="recipe-entry-go">去看看 ›</view>
+  </view>
   <view class="section line">
     <view class="heading">餐食记录</view>
     <view class="line links"><view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="templates">模板</view><view class="pressable" hover-class="pressed" hover-start-time="12" hover-stay-time="80" bindtap="showHistory">历史 ›</view></view>
