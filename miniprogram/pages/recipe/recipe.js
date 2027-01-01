@@ -1,5 +1,7 @@
 const share = require('../../utils/share');
 const R = require('../../utils/recipes');
+const F = require('../../utils/format');
+const M = require('../../utils/meals');
 const { openPage, guard, tip, failure } = require('../../utils/local');
 
 Page({
@@ -30,6 +32,24 @@ Page({
   edit() {
     if (!this.data.item) return;
     openPage(this, { url: '/pages/recipe-edit/recipe-edit?id=' + this.id });
+  },
+
+  logMeal() {
+    const item = this.data.item;
+    if (!item) return;
+    if (!item.hasNutrition) return tip('这道菜还没有营养估算，编辑后可记入饮食');
+    const n = item.nutrition;
+    const go = (index) => {
+      if (!(index >= 0) || index >= M.slots.length) return;
+      const query = [
+        'date=' + F.todayStr(), 'slot=' + index, 'food=' + encodeURIComponent(item.name),
+        'carb=' + (n.carb === '—' ? '' : n.carb), 'protein=' + (n.protein === '—' ? '' : n.protein),
+        'fat=' + (n.fat === '—' ? '' : n.fat),
+      ];
+      openPage(this, { url: '/pages/meal-edit/meal-edit?' + query.join('&') });
+    };
+    if (!wx.showActionSheet) return go(0);
+    wx.showActionSheet({ itemList: M.slots.slice(), success: (res) => go(res.tapIndex), fail: () => {} });
   },
 
   moveUp() { this.step(-1); },

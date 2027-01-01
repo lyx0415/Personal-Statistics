@@ -20,7 +20,8 @@ function examples() {
     meal('晚餐', '烤三文鱼、芦笋、紫薯', '56', '36', '20'),
     meal('加餐', '希腊酸奶、蓝莓', '24', '12', '3'),
   ];
-  const full = { date: '2026-12-17', hasTraining: true, hasMeals: true, total: 20, completed, meals };
+  const goals = { carb: '250', protein: '150', fat: '60' };
+  const full = { date: '2026-12-17', hasTraining: true, hasMeals: true, total: 20, completed, meals, goals };
   const incomplete = {
     ...full,
     completed: [set('平板支撑', '核心', ['', ''], [45, 60], '秒'), set('慢跑', '有氧', [''], 30.5, '分钟')],

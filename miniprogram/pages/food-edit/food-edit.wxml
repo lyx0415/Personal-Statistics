@@ -39,13 +39,17 @@
       </view>
     </view>
     <view class="field">
+      <view class="field-label">参考份量（计量状态为「份」时填写，如 1 个、1 份）</view>
+      <input class="field-input" value="{{form.serving}}" data-field="serving" bindinput="input" maxlength="40" placeholder="如 1 个（约 110 g）或 1 份（约 250 g）" cursor-spacing="88"/>
+    </view>
+    <view class="field">
       <view class="field-label">代表表情（无图或自建食材时显示，可选）</view>
       <input class="field-input" value="{{form.emoji}}" data-field="emoji" bindinput="input" maxlength="8" placeholder="如 🍅" cursor-spacing="88"/>
     </view>
   </view>
 
   <view class="card">
-    <view class="line"><view class="subhead">三大营养素</view><view class="unit">每 100 g 可食部</view></view>
+    <view class="line"><view class="subhead">三大营养素</view><view class="unit">每 100 g 可食部 / 每份</view></view>
     <view class="num-grid">
       <view class="num-field">
         <view class="field-label">热量（千卡）</view>
@@ -68,11 +72,11 @@
         <input class="field-input num" type="digit" value="{{form.fiber}}" data-field="fiber" bindinput="input" maxlength="6" placeholder="可留空" cursor-spacing="88"/>
       </view>
     </view>
-    <view class="caption form-note">数值按每 100 g 可食部填写；三大营养素每项不超过 100 克，保存时会自动校验。</view>
+    <view class="caption form-note">普通食材按每 100 g 可食部填写；计量状态为「份」的快餐按每份填写。热量上限 2000 千卡，三大营养素每项不超过 300 克。</view>
   </view>
 
   <view class="card">
-    <view class="line"><view class="subhead">微量营养素</view><view class="unit">每 100 g · 最多 {{maxMicros}} 项</view></view>
+    <view class="line"><view class="subhead">微量营养素</view><view class="unit">每 100 g / 每份 · 最多 {{maxMicros}} 项</view></view>
     <view class="micro-edit" wx:for="{{form.micros}}" wx:key="index">
       <view class="line micro-edit-head">
         <view class="micro-index num">{{index + 1}}</view>
@@ -80,7 +84,7 @@
       </view>
       <view class="micro-fields">
         <input class="field-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="microInput" maxlength="16" placeholder="名称，如 维生素C" cursor-spacing="88"/>
-        <input class="field-input" value="{{item.amount}}" data-index="{{index}}" data-field="amount" bindinput="microInput" maxlength="20" placeholder="每 100 g 含量，如 14 mg" cursor-spacing="88"/>
+        <input class="field-input" value="{{item.amount}}" data-index="{{index}}" data-field="amount" bindinput="microInput" maxlength="20" placeholder="含量，如 14 mg（每 100 g 或每份）" cursor-spacing="88"/>
         <input class="field-input" value="{{item.note}}" data-index="{{index}}" data-field="note" bindinput="microInput" maxlength="40" placeholder="作用说明（可选）" cursor-spacing="88"/>
       </view>
     </view>

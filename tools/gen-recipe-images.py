@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "tools", "recipe-data")
 OUT = os.path.join(ROOT, "miniprogram", "images")
 FONT = "C:/Windows/Fonts/seguiemj.ttf"
-SIZE = 320
+SIZE = 220
 
 # (顶部色, 底部色, 盘底色, 强调色)
 PALETTES = {
@@ -26,6 +26,12 @@ PALETTES = {
     "homestyle": ("#FFF2E7", "#FFDCC2", "#FFFFFF", "#D26A3A"),
     "fatloss": ("#EFFAEF", "#D5F0DB", "#FFFFFF", "#3D9960"),
     "breakfast": ("#FFF8E0", "#FFE9AE", "#FFFFFF", "#C7911C"),
+    "jiangxi": ("#FFF2EC", "#FFDCCF", "#FFFFFF", "#C8553A"),
+    "mcdonalds": ("#FFF4EC", "#FFE0CC", "#FFFFFF", "#D05A2C"),
+    "kfc": ("#FFF1EF", "#FFD9D4", "#FFFFFF", "#C63C32"),
+    "burgerking": ("#FFF5E6", "#FFE2BA", "#FFFFFF", "#C6761E"),
+    "pizzahut": ("#FFF0EC", "#FFD8CF", "#FFFFFF", "#C24A3B"),
+    "dominos": ("#EEF4FF", "#D8E6FF", "#FFFFFF", "#2E62C9"),
 }
 
 
@@ -54,9 +60,10 @@ def make(emoji, category, accent, seed=0):
     img = gradient(hex_rgb(top), hex_rgb(bottom)).convert("RGBA")
 
     # 柔和的斜向高光
+    k = SIZE / 320.0
     glow = Image.new("L", (SIZE, SIZE), 0)
     gd = ImageDraw.Draw(glow)
-    gd.ellipse((-70 + seed % 30, -110, 260 + seed % 40, 190), fill=70)
+    gd.ellipse(((-70 + seed % 30) * k, -110 * k, (260 + seed % 40) * k, 190 * k), fill=70)
     glow = glow.filter(ImageFilter.GaussianBlur(52))
     white = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255))
     img = Image.composite(white, img, glow.point(lambda v: int(v * 0.55)))
@@ -64,15 +71,15 @@ def make(emoji, category, accent, seed=0):
     # 餐盘圆底：给 emoji 一个统一的承托
     plate_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     pd = ImageDraw.Draw(plate_layer)
-    r = 112
+    r = int(112 * k)
     cx = SIZE // 2
     cy = SIZE // 2 + 2
-    pd.ellipse((cx - r, cy - r + 10, cx + r, cy + r + 10), fill=(0, 0, 0, 22))
-    plate_layer = plate_layer.filter(ImageFilter.GaussianBlur(10))
+    pd.ellipse((cx - r, cy - r + int(10 * k), cx + r, cy + r + int(10 * k)), fill=(0, 0, 0, 22))
+    plate_layer = plate_layer.filter(ImageFilter.GaussianBlur(max(4, int(10 * k))))
     img = Image.alpha_composite(img, plate_layer)
     pd = ImageDraw.Draw(img)
     pd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 205))
-    pd.ellipse((cx - r + 7, cy - r + 7, cx + r - 7, cy + r - 7), outline=(255, 255, 255, 255), width=2)
+    pd.ellipse((cx - r + int(7 * k), cy - r + int(7 * k), cx + r - int(7 * k), cy + r - int(7 * k)), outline=(255, 255, 255, 255), width=2)
 
     # 装饰小圆点（同色系，避开中心）
     dots = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
@@ -82,7 +89,8 @@ def make(emoji, category, accent, seed=0):
     for i, (x, y, rr) in enumerate(confetti):
         ox = (seed * 7 + i * 13) % 11 - 5
         oy = (seed * 5 + i * 9) % 11 - 5
-        dd.ellipse((x + ox - rr, y + oy - rr, x + ox + rr, y + oy + rr), fill=(dr, dg, db, 34))
+        px = (x + ox) * k; py = (y + oy) * k; pr = max(2, rr * k)
+        dd.ellipse((px - pr, py - pr, px + pr, py + pr), fill=(dr, dg, db, 34))
     img = Image.alpha_composite(img, dots)
 
     # 居中绘制 emoji，按实际 bbox 适配盘子大小
@@ -90,14 +98,15 @@ def make(emoji, category, accent, seed=0):
     if not chars:
         chars = ["🍽"]
     text = chars[0]
-    font = ImageFont.truetype(FONT, 190)
+    base = int(190 * k)
+    target = int(186 * k)
+    font = ImageFont.truetype(FONT, base)
     probe = ImageDraw.Draw(Image.new("RGBA", (4, 4)))
     bbox = probe.textbbox((0, 0), text, font=font, embedded_color=True)
     w = max(1, bbox[2] - bbox[0])
     h = max(1, bbox[3] - bbox[1])
-    target = 186
     if max(w, h) > target:
-        font = ImageFont.truetype(FONT, int(190 * target / max(w, h)))
+        font = ImageFont.truetype(FONT, int(base * target / max(w, h)))
         bbox = probe.textbbox((0, 0), text, font=font, embedded_color=True)
         w = max(1, bbox[2] - bbox[0])
         h = max(1, bbox[3] - bbox[1])
@@ -105,8 +114,8 @@ def make(emoji, category, accent, seed=0):
     ty = cy - (bbox[1] + bbox[3]) // 2 + 2
     layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
-    ld.text((tx + 3, ty + 8), text, font=font, fill=(40, 50, 70, 46), embedded_color=True)
-    layer = layer.filter(ImageFilter.GaussianBlur(5))
+    ld.text((tx + 2, ty + int(6 * k)), text, font=font, fill=(40, 50, 70, 46), embedded_color=True)
+    layer = layer.filter(ImageFilter.GaussianBlur(max(2, int(4 * k))))
     img = Image.alpha_composite(img, layer)
     ld = ImageDraw.Draw(img)
     ld.text((tx, ty), text, font=font, embedded_color=True)
@@ -116,7 +125,10 @@ def make(emoji, category, accent, seed=0):
 def main():
     categories = {"foods": [], "recipes": []}
     for name, key in (("foods-a.json", "foods"), ("foods-b.json", "foods"), ("foods-c.json", "foods"),
-                      ("recipes-a.json", "recipes"), ("recipes-b.json", "recipes")):
+                      ("foods-d.json", "foods"), ("foods-e.json", "foods"),
+                      ("foods-brands-1.json", "foods"), ("foods-brands-2.json", "foods"),
+                      ("recipes-a.json", "recipes"), ("recipes-b.json", "recipes"),
+                      ("recipes-c.json", "recipes"), ("recipes-d.json", "recipes")):
         path = os.path.join(DATA, name)
         if not os.path.exists(path):
             continue
@@ -129,7 +141,7 @@ def main():
         for i, item in enumerate(categories[key]):
             img = make(item.get("emoji") or "🍽", item["category"], "#888888", seed=i)
             dest = os.path.join(folder, item["id"] + ".jpg")
-            img.save(dest, "JPEG", quality=85, optimize=True, subsampling=1)
+            img.save(dest, "JPEG", quality=80, optimize=True, subsampling=1)
             total += os.path.getsize(dest)
         print(sub, len(categories[key]), "张", round(total / 1024, 1), "KB")
 

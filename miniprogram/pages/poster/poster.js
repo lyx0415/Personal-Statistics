@@ -14,8 +14,8 @@ Page({
   // 系统转发卡片仍指向固定首页。图片只在用户主动点击后进入微信图片菜单。
   onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
-    date: '', title: '', theme: Art.themes[0].id, themes: Art.themes,
-    scopes: ['全部', '仅训练', '仅饮食'], scope: 0, weights: true, foods: true,
+    date: '', title: '',
+    scopes: ['全部', '仅训练', '仅饮食'], scope: 0, weights: true,
     hasTraining: false, hasMeals: false, hasWeight: false,
     image: '', message: '', empty: false, working: false, sending: false,
   },
@@ -71,13 +71,11 @@ Page({
   change(e) {
     if (!this.source || this.data.sending) return;
     const { key, value } = e.currentTarget.dataset;
-    if (key === 'theme' && Art.themes.some((t) => t.id === value) && this.data.theme !== value) {
-      this.regenerate({ theme:value });
-    } else if (key === 'scope' && this.data.hasTraining && this.data.hasMeals &&
+    if (key === 'scope' && this.data.hasTraining && this.data.hasMeals &&
         [0,1,2].includes(Number(value)) && this.data.scope !== Number(value)) {
       this.regenerate({ scope:Number(value) });
-    } else if (key === 'weights' || key === 'foods') {
-      this.regenerate({ [key]:!this.data[key] });
+    } else if (key === 'weights') {
+      this.regenerate({ weights:!this.data.weights });
     }
   },
 
@@ -99,7 +97,7 @@ Page({
   render() {
     if (this.closed || !this.canvas || this.drawing || this.data.empty || !this.source || !this.data.working) return;
     const ticket = this.serial;
-    const { scope, weights, foods, theme } = this.data;
+    const { scope, weights } = this.data;
     this.drawing = true;
     const finish = (path) => {
       this.drawing = false;
@@ -117,8 +115,8 @@ Page({
       if (this.closed || ticket !== this.serial) return finish();
       const fail = () => scale > 1 ? attempt(1) : finish();
       try {
-        const data = Data.build(this.source, { training:scope !== 2, meals:scope !== 1, weights, foods });
-        const size = Art.draw(this.canvas, data, theme, scale);
+        const data = Data.build(this.source, { training:scope !== 2, meals:scope !== 1, weights });
+        const size = Art.draw(this.canvas, data, scale);
         wx.canvasToTempFilePath({
           canvas:this.canvas, x:0, y:0, width:size.width, height:size.height,
           destWidth:size.width, destHeight:size.height, fileType:'png',

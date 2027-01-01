@@ -4,8 +4,10 @@ const local = require('./local');
 const Seed = require('./recipe-seed');
 
 const KEYS = { food: 'recipe:foods', dish: 'recipe:dishes' };
+const SEED_STATE_KEY = 'recipe:seed-state';
+const SEED_VERSION = Number(Seed.seedVersion) || 30;
 const LABELS = { food: '食材', dish: '菜谱' };
-const BASIS = ['生', '熟', '干'];
+const BASIS = ['生', '熟', '干', '份'];
 const DIFFICULTIES = ['简单', '中等', '进阶'];
 const MAX_MICROS = 8;
 const MAX_PANTRY = 30;
@@ -38,6 +40,25 @@ function imagePath(value) {
 }
 
 /* ---------- 存取 ---------- */
+function seedState() {
+  const raw = wx.getStorageSync(SEED_STATE_KEY);
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+}
+function markSeedApplied(type) {
+  try {
+    const state = seedState();
+    state[type] = SEED_VERSION;
+    local.write(SEED_STATE_KEY, state);
+  } catch (error) { /* 状态写入失败不阻塞读取，下次再补 */ }
+}
+function normalizeStored(list) {
+  return list.filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
+    const image = imagePath(x.image);
+    return image === x.image ? x : { ...x, image };
+  });
+}
+// 3.1 新增的内置食材与菜谱（v === SEED_VERSION）在旧版本本机库上追加；
+// 旧条目（含用户改过的、删掉的、自建的与已排序的）原样保留，不重复添加。
 function load(type) {
   kindOf(type);
   const key = KEYS[type];
@@ -46,13 +67,19 @@ function load(type) {
     // 首次进入把内置库复制到本机，之后所有增删改都直接写本机。
     const seeded = clone(seedList(type));
     local.write(key, seeded);
+    markSeedApplied(type);
     return seeded;
   }
   if (!Array.isArray(raw)) throw new Error(LABELS[type] + '库数据格式异常，无法读取');
-  return raw.filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
-    const image = imagePath(x.image);
-    return image === x.image ? x : { ...x, image };
-  });
+  const list = normalizeStored(raw);
+  const applied = Number(seedState()[type]) || 30;
+  if (applied >= SEED_VERSION) return list;
+  const ids = new Set(list.map((x) => x.id));
+  const incoming = seedList(type).filter((x) => x.v === SEED_VERSION && !ids.has(x.id)).map(clone);
+  const next = incoming.length ? list.concat(incoming) : list;
+  if (incoming.length) local.write(key, next);
+  markSeedApplied(type);
+  return next;
 }
 function write(type, list) { local.write(KEYS[type], list); }
 function get(type, id) { return load(type).find((x) => x.id === id) || null; }
@@ -92,6 +119,7 @@ function move(type, id, delta) {
 function resetDefaults(type) {
   const seeded = clone(seedList(type));
   write(type, seeded);
+  markSeedApplied(type);
   return seeded;
 }
 
@@ -139,16 +167,20 @@ function normalizeFood(form) {
   const name = clean(form.name, 24, '食材名称');
   if (!name) fail('请填写食材名称');
   if (!foodCategories.some((c) => c.id === form.category)) fail('请选择食材分类');
+  const basis = BASIS.includes(form.basis) ? form.basis : '生';
+  // 普通食材按每 100 g（上限 100 g/100 g），按份记录的快餐与套餐上限放宽。
+  const cap = basis === '份' ? 300 : 100;
   return {
     name,
     alias: clean(form.alias, 50, '别名'),
     category: form.category,
     emoji: emojiField(form.emoji) || '🥄',
-    basis: BASIS.includes(form.basis) ? form.basis : '生',
-    kcal: numberField(form.kcal, '热量', { max: 1000 }),
-    carb: numberField(form.carb, '碳水', { max: 100 }),
-    protein: numberField(form.protein, '蛋白质', { max: 100 }),
-    fat: numberField(form.fat, '脂肪', { max: 100 }),
+    basis,
+    serving: clean(form.serving, 40, '参考份量'),
+    kcal: numberField(form.kcal, '热量', { max: basis === '份' ? 2000 : 1000 }),
+    carb: numberField(form.carb, '碳水', { max: cap }),
+    protein: numberField(form.protein, '蛋白质', { max: cap }),
+    fat: numberField(form.fat, '脂肪', { max: cap }),
     fiber: numberField(form.fiber, '膳食纤维', { max: 100, required: false }),
     micros: normalizeMicros(form.micros),
     desc: clean(form.desc, 200, '简介'),
@@ -334,6 +366,9 @@ function foodCard(item) {
     proteinText: fmt(item.protein),
     fatText: fmt(item.fat),
     microLine: first && first.name ? first.name + (first.amount ? ' ' + first.amount : '') : '',
+    basisText: item.basis === '份' ? '每份' : '每 100 g',
+    serving: item.serving || '',
+    estimated: item.estimated === true,
     isBuiltin: seedIndex.food.has(item.id),
   };
 }
@@ -354,10 +389,21 @@ function foodDetail(item) {
     .filter((m) => m && (m.name || m.amount || m.note))
     .map((m) => ({ name: m.name || '', amount: m.amount || '', note: m.note || '' }));
   const shares = energyShares(item);
+  const basis = item.basis || '生';
+  const perServing = basis === '份';
   return {
     ...card,
     alias: item.alias || '',
-    basis: item.basis || '生',
+    basis,
+    perServing,
+    basisLabel: perServing ? '每份' : '每 100 g · ' + basis,
+    macroBasis: perServing ? '每份' : '每 100 g 可食部',
+    serving: item.serving || '',
+    servingLine: perServing ? '参考份量 ' + (item.serving || '1 份') : '',
+    estimated: item.estimated === true,
+    portionLabel: perServing ? '份数' : '克数',
+    portionUnit: perServing ? '份' : 'g',
+    defaultPortion: perServing ? '1' : '100',
     kcal: fmt(item.kcal),
     carb: fmt(item.carb),
     protein: fmt(item.protein),
@@ -427,7 +473,7 @@ function foodForm(item) {
     : [{ name: '', amount: '', note: '' }];
   return {
     name: x.name || '', alias: x.alias || '', category: x.category || foodCategories[0].id,
-    emoji: x.emoji || '', basis: x.basis || '生',
+    emoji: x.emoji || '', basis: x.basis || '生', serving: x.serving || '',
     kcal: text(x.kcal), carb: text(x.carb), protein: text(x.protein), fat: text(x.fat), fiber: text(x.fiber),
     micros, desc: x.desc || '', tip: x.tip || '', image: x.image || '',
   };
@@ -473,11 +519,27 @@ function dropImage(path) {
   try { wx.removeSavedFile({ filePath: path, fail() {} }); } catch (err) { /* 清理失败不影响主流程 */ }
 }
 
+// 按克数（每 100 g 食材）或份数（快餐品牌每份）换算，供食材详情页份量换算与记入饮食使用。
+function scalePortion(item, raw) {
+  if (!item) return null;
+  const s = String(raw == null ? '' : raw).trim();
+  if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  if (!(n > 0)) return null;
+  const factor = item.basis === '份' ? n : n / 100;
+  const one = (v) => Math.round((Number(v) || 0) * factor * 10) / 10;
+  return {
+    kcal: Math.round((Number(item.kcal) || 0) * factor),
+    carb: one(item.carb), protein: one(item.protein), fat: one(item.fat),
+    factor,
+  };
+}
+
 module.exports = {
-  KEYS, BASIS, DIFFICULTIES, MAX_MICROS, MAX_PANTRY, MAX_STEPS, MAX_TIPS,
+  KEYS, SEED_STATE_KEY, SEED_VERSION, BASIS, DIFFICULTIES, MAX_MICROS, MAX_PANTRY, MAX_STEPS, MAX_TIPS,
   foodCategories, recipeCategories,
   load, peekCount, get, count, defaultCount, saveFood, saveDish, remove, move, resetDefaults, defaultImage,
   filterFoods, filterDishes, foodCard, foodDetail, dishCard, dishDetail,
-  foodForm, dishForm, energyShares, catName, fmt, parseTags, imagePath,
+  foodForm, dishForm, energyShares, catName, fmt, parseTags, imagePath, scalePortion,
   keepImage, dropImage,
 };

@@ -3,10 +3,6 @@ page { background: #e8edf5; }
 .drawing { position: fixed; top: 0; left: -2000px; width: 2px; height: 2px; pointer-events: none; }
 .options { background: #fff; padding: 6rpx 28rpx 16rpx; border-radius: 0 0 28rpx 28rpx; box-shadow: var(--shadow-card); }
 .options .date-title { font-size: 30rpx; }
-.swatch { display: flex; justify-content: center; align-items: center; width: 80rpx; height: 82rpx; }
-.outline { border-radius: 50%; border: 4rpx solid transparent; padding: 5rpx; }
-.outline.selected { border-color: currentColor; }
-.tone { width: 42rpx; height: 42rpx; border-radius: 50%; }
 .scope { padding: 7rpx; background: #eff3f9; border-radius: 20rpx; margin: 8rpx 0 4rpx; }
 .choice { text-align: center; line-height: 70rpx; font-size: 27rpx; color: var(--ink-2); border-radius: 15rpx; }
 .current { color: var(--brand); background: #fff; font-weight: 650; box-shadow: 0 3rpx 10rpx rgba(29,61,112,.08); }

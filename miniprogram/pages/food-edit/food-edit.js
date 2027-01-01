@@ -2,7 +2,7 @@ const share = require('../../utils/share');
 const R = require('../../utils/recipes');
 const { tip, failure, warnOnExit } = require('../../utils/local');
 
-const TEXT_FIELDS = ['name', 'alias', 'emoji', 'kcal', 'carb', 'protein', 'fat', 'fiber', 'desc', 'tip'];
+const TEXT_FIELDS = ['name', 'alias', 'emoji', 'serving', 'kcal', 'carb', 'protein', 'fat', 'fiber', 'desc', 'tip'];
 const MICRO_FIELDS = ['name', 'amount', 'note'];
 
 function derive(form, id) {

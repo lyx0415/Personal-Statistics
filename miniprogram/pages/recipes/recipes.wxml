@@ -19,7 +19,7 @@
     <view class="heading">{{tab === 0 ? '食材营养库' : '菜谱做法'}}<text class="count">{{count}} {{tab === 0 ? '种' : '道'}}</text></view>
     <view class="links"><view class="pressable add-link" bindtap="add" hover-class="pressed">{{tab === 0 ? '＋ 添加食材' : '＋ 添加菜谱'}}</view></view>
   </view>
-  <view class="caption guide-line">{{tab === 0 ? '每 100 g 可食部，点图片或名称看三大营养素与微量营养' : '配料精确到克，火候与时间写进每一步，点开照着做'}}</view>
+  <view class="caption guide-line">{{tab === 0 ? '每 100 g 可食部；快餐品牌按每份标注，点图片或名称查看营养与来源' : '配料精确到克，火候与时间写进每一步，点开照着做'}}</view>
 
   <view wx:if="{{tab === 0 && list.length}}" class="food-grid">
     <view wx:for="{{list}}" wx:key="id" class="pressable food-card" data-id="{{item.id}}" bindtap="openFood" hover-class="pressed">
@@ -27,8 +27,8 @@
         <image wx:if="{{item.cover}}" class="food-img" src="{{item.cover}}" mode="aspectFill" lazy-load/>
         <text wx:else class="food-emoji">{{item.emoji}}</text>
       </view>
-      <view class="food-name">{{item.name}}</view>
-      <view class="food-kcal num"><text class="kcal-num">{{item.kcalText}}</text> 千卡</view>
+      <view class="food-name">{{item.name}}<text class="est-tag" wx:if="{{item.estimated}}">估算</text></view>
+      <view class="food-kcal num"><text class="kcal-num">{{item.kcalText}}</text> 千卡<text class="food-basis" wx:if="{{item.basisText === '每份'}}"> · 每份</text></view>
       <view class="food-macros num">碳 {{item.carbText}} · 蛋 {{item.proteinText}} · 脂 {{item.fatText}}</view>
       <view class="food-micro" wx:if="{{item.microLine}}">{{item.microLine}}</view>
     </view>

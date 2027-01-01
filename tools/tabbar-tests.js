@@ -52,7 +52,7 @@ test('六个一级栏目顺序固定、图标齐全，原生 tabBar 已移除', 
   // 旧入口已移除，食谱只在底部一级栏目出现
   assert.ok(!fs.readFileSync(path.join(root, 'pages/meals/meals.wxml'), 'utf8').includes('recipe-entry'));
   assert.ok(!fs.readFileSync(path.join(root, 'pages/profile/profile.wxml'), 'utf8').includes('食谱与食材库'));
-  assert.ok(fs.readFileSync(path.join(root, 'pages/profile/profile.wxml'), 'utf8').includes('3.0.0'));
+  assert.ok(fs.readFileSync(path.join(root, 'pages/profile/profile.wxml'), 'utf8').includes('3.1.0'));
 });
 
 test('点击其他栏目用 reLaunch 平级切换；重复点当前栏目沿用回到今天并滚到顶', () => {

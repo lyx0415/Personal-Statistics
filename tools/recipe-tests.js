@@ -7,6 +7,14 @@ const R = require('../miniprogram/utils/recipes');
 const Seed = require('../miniprogram/utils/recipe-seed');
 const { reset, mem, toasts, instance, event } = require('./mini-mock');
 
+const FOOD_TOTAL = Seed.foods.length;
+const DISH_TOTAL = Seed.recipes.length;
+const BRANDS = ['mcdonalds', 'kfc', 'burgerking', 'pizzahut', 'dominos'];
+const countFood = (category) => Seed.foods.filter((x) => x.category === category).length;
+const countDish = (category) => Seed.recipes.filter((x) => x.category === category).length;
+const NEW_FOOD = Seed.foods.filter((x) => x.v === R.SEED_VERSION);
+const NEW_DISH = Seed.recipes.filter((x) => x.v === R.SEED_VERSION);
+
 let navigations;
 beforeEach(() => {
   reset();
@@ -29,11 +37,24 @@ const dishForm = (patch = {}) => ({
   steps: ['打蛋', '', '炒熟装盘'], tips: '少油\n趁热吃', image: '', ...patch,
 });
 
-test('内置数据完整：83 种食材、36 道菜谱，字段、图片与用量齐全', () => {
-  assert.equal(Seed.foods.length, 83);
-  assert.equal(Seed.recipes.length, 36);
-  assert.deepEqual(Seed.foodCategories.map((c) => c.id), ['vegetable', 'fruit', 'meat', 'seafood', 'eggdairy', 'legume', 'staple', 'nuts']);
-  assert.deepEqual(Seed.recipeCategories.map((c) => c.id), ['homestyle', 'fatloss', 'staple', 'breakfast']);
+test('内置数据完整：食材含品牌分类、菜谱含江西特色，字段、图片与用量齐全', () => {
+  assert.equal(Seed.seedVersion, 31);
+  assert.equal(Seed.foods.length, 161);
+  assert.equal(Seed.recipes.length, 64);
+  assert.deepEqual(Seed.foodCategories.map((c) => c.id), ['vegetable', 'fruit', 'meat', 'seafood', 'eggdairy', 'legume', 'staple', 'nuts', 'mcdonalds', 'kfc', 'burgerking', 'pizzahut', 'dominos']);
+  assert.deepEqual(Seed.recipeCategories.map((c) => c.id), ['homestyle', 'fatloss', 'staple', 'breakfast', 'jiangxi']);
+  for (const id of BRANDS) assert.equal(countFood(id), 8, id);
+  assert.equal(countFood('fruit'), 25);
+  assert.equal(countFood('vegetable'), 30);
+  assert.equal(countFood('staple'), 24);
+  assert.equal(countFood('meat'), 12);
+  assert.equal(countDish('homestyle'), 22);
+  assert.equal(countDish('fatloss'), 20);
+  assert.equal(countDish('staple'), 6);
+  assert.equal(countDish('breakfast'), 10);
+  assert.equal(countDish('jiangxi'), 6);
+  assert.equal(NEW_FOOD.length, 78);
+  assert.equal(NEW_DISH.length, 28);
   const root = path.join(__dirname, '../miniprogram');
   const foodIds = new Set();
   for (const f of Seed.foods) {
@@ -42,11 +63,21 @@ test('内置数据完整：83 种食材、36 道菜谱，字段、图片与用�
     foodIds.add(f.id);
     assert.ok(f.name && f.emoji, f.id);
     assert.ok(Seed.foodCategories.some((c) => c.id === f.category), f.id);
-    assert.ok(['生', '熟', '干'].includes(f.basis), f.id);
+    const brand = BRANDS.includes(f.category);
+    if (brand) {
+      assert.equal(f.basis, '份', f.id);
+      assert.ok(typeof f.serving === 'string' && f.serving.length >= 2, f.id + ' 缺少参考份量');
+      if (f.estimated !== undefined) assert.equal(f.estimated, true, f.id);
+      assert.ok(f.micros.length >= 1 && f.micros.length <= 8, f.id);
+    } else {
+      assert.ok(['生', '熟', '干'].includes(f.basis), f.id);
+      assert.equal(f.serving, undefined, f.id);
+      assert.ok(f.micros.length >= 3 && f.micros.length <= 8, f.id);
+      assert.equal(f.estimated, undefined, f.id);
+    }
     const calc = f.carb * 4 + f.protein * 4 + f.fat * 9;
     const drift = Math.abs(calc - f.kcal) / Math.max(f.kcal, calc, 1);
-    assert.ok(drift <= 0.35, f.id + ' 热量偏差 ' + drift);
-    assert.ok(f.micros.length >= 3 && f.micros.length <= 8, f.id);
+    assert.ok(drift <= (brand ? 0.2 : 0.35), f.id + ' 热量偏差 ' + drift);
     for (const m of f.micros) assert.ok(m.name && m.amount, f.id);
     assert.ok(f.desc.length >= 10 && f.tip.length >= 8, f.id);
     assert.ok(f.sources.length >= 2, f.id + ' 来源不足');
@@ -84,18 +115,19 @@ test('内置数据完整：83 种食材、36 道菜谱，字段、图片与用�
 
 test('首次读取把内置库复制到本机；修改返回值不影响存储，空数组不重新填充', () => {
   assert.equal(mem.size, 0);
-  assert.equal(R.peekCount('food'), 83);
-  assert.equal(R.peekCount('dish'), 36);
+  assert.equal(R.peekCount('food'), FOOD_TOTAL);
+  assert.equal(R.peekCount('dish'), DISH_TOTAL);
   assert.equal(mem.size, 0);
   const list = R.load('food');
-  assert.equal(list.length, 83);
-  assert.equal(mem.size, 1);
+  assert.equal(list.length, FOOD_TOTAL);
+  assert.equal(mem.size, 2);
+  assert.equal(mem.get('recipe:seed-state').food, R.SEED_VERSION);
   assert.ok(Array.isArray(mem.get('recipe:foods')));
   assert.equal(mem.get('recipe:dishes'), undefined);
   list[0].name = '被修改';
   assert.notEqual(R.load('food')[0].name, '被修改');
   R.load('dish');
-  assert.equal(R.load('dish').length, 36);
+  assert.equal(R.load('dish').length, DISH_TOTAL);
   assert.ok(Array.isArray(mem.get('recipe:dishes')));
 
   wx.setStorageSync('recipe:foods', []);
@@ -118,14 +150,14 @@ test('新增与编辑食材：校验数字、微量元素，更新保留来源�
   assert.deepEqual(created.sources, []);
   assert.equal(created.image, '');
   assert.equal(R.load('food')[0].id, created.id);
-  assert.equal(R.load('food').length, 84);
+  assert.equal(R.load('food').length, FOOD_TOTAL + 1);
 
   const updated = R.saveFood(created.id, foodForm({ name: '新版酸奶碗', kcal: '130.25', fiber: '' }));
   assert.equal(updated.id, created.id);
   assert.equal(updated.name, '新版酸奶碗');
   assert.equal(updated.kcal, 130.25);
   assert.equal(updated.fiber, '');
-  assert.equal(R.load('food').length, 84);
+  assert.equal(R.load('food').length, FOOD_TOTAL + 1);
 
   const tomato = Seed.foods.find((x) => x.id === 'tomato');
   const form = R.foodForm(tomato);
@@ -156,7 +188,44 @@ test('新增与编辑食材：校验数字、微量元素，更新保留来源�
   assert.throws(() => R.saveFood('', foodForm({ micros: [{ name: '钾', amount: '', note: '' }] })), /缺少每 100 g 含量/);
   assert.throws(() => R.saveFood('missing-id', foodForm()), /不存在或已删除/);
   bad({ name: 'x'.repeat(25) });
-  assert.equal(R.load('food').length, 84);
+  assert.equal(R.load('food').length, FOOD_TOTAL + 1);
+
+  const brandNew = R.saveFood('', foodForm({
+    name: '测试套餐', category: 'mcdonalds', basis: '份', serving: '1 套（中薯+中可乐）',
+    kcal: '700', carb: '90', protein: '25', fat: '28', fiber: '',
+  }));
+  assert.equal(brandNew.basis, '份');
+  assert.equal(brandNew.serving, '1 套（中薯+中可乐）');
+  const detail = R.foodDetail(brandNew);
+  assert.equal(detail.perServing, true);
+  assert.equal(detail.basisLabel, '每份');
+  assert.equal(detail.macroBasis, '每份');
+  assert.equal(detail.defaultPortion, '1');
+  assert.equal(detail.portionUnit, '份');
+  assert.equal(detail.servingLine, '参考份量 1 套（中薯+中可乐）');
+  assert.equal(R.foodCard(brandNew).basisText, '每份');
+});
+
+test('份量换算：普通食材按克数、品牌快餐按份数', () => {
+  const tomato = Seed.foods.find((x) => x.id === 'tomato');
+  assert.deepEqual(R.scalePortion(tomato, '200'), { kcal: 40, carb: 8, protein: 1.8, fat: 0.4, factor: 2 });
+  assert.deepEqual(R.scalePortion(tomato, '50'), { kcal: 10, carb: 2, protein: 0.5, fat: 0.1, factor: 0.5 });
+  for (const bad of ['', '0', '-10', 'abc', '1.234', null]) assert.equal(R.scalePortion(tomato, bad), null, String(bad));
+
+  const bigMac = Seed.foods.find((x) => x.id === 'mcd-big-mac');
+  const detail = R.foodDetail(bigMac);
+  assert.equal(detail.perServing, true);
+  assert.equal(detail.basisLabel, '每份');
+  assert.equal(detail.macroBasis, '每份');
+  assert.equal(detail.defaultPortion, '1');
+  assert.equal(detail.portionLabel, '份数');
+  assert.ok(detail.servingLine.includes('参考份量'));
+  assert.equal(detail.hasEnergy, true);
+  assert.equal(detail.shares.reduce((sum, x) => sum + x.pct, 0) > 95, true);
+  const two = R.scalePortion(bigMac, '2');
+  assert.equal(two.kcal, bigMac.kcal * 2);
+  assert.equal(two.carb, Math.round(bigMac.carb * 2 * 10) / 10);
+  assert.equal(two.factor, 2);
 });
 
 test('食材排序、删除与恢复默认库', () => {
@@ -175,14 +244,14 @@ test('食材排序、删除与恢复默认库', () => {
   assert.equal(removed.id, second);
   assert.ok(!R.load('food').some((x) => x.id === second));
   assert.equal(R.remove('food', second), null);
-  assert.equal(R.load('food').length, 82);
+  assert.equal(R.load('food').length, FOOD_TOTAL - 1);
 
   R.resetDefaults('food');
-  assert.equal(R.load('food').length, 83);
+  assert.equal(R.load('food').length, FOOD_TOTAL);
   assert.equal(R.load('food')[0].id, Seed.foods[0].id);
   R.resetDefaults('food');
   R.load('food').length = 0;
-  assert.equal(R.load('food').length, 83);
+  assert.equal(R.load('food').length, FOOD_TOTAL);
 });
 
 test('本机自定义图片不会被当作内置图清理', () => {
@@ -207,7 +276,7 @@ test('新增与编辑菜谱：清洗表单，强制配料用量与步骤', () =>
   assert.deepEqual(created.tips, ['少油', '趁热吃']);
   assert.equal(created.image, '');
   assert.equal(R.load('dish')[0].id, created.id);
-  assert.equal(R.load('dish').length, 37);
+  assert.equal(R.load('dish').length, DISH_TOTAL + 1);
 
   const plain = R.saveDish('', { name: '白灼菜心', category: 'homestyle', ingredients: [{ name: '菜心', amount: '300 g' }], steps: ['洗净', '焯水', '装盘'] });
   assert.equal(plain.emoji, '🍽️');
@@ -246,31 +315,40 @@ test('新增与编辑菜谱：清洗表单，强制配料用量与步骤', () =>
   assert.throws(() => R.saveDish('', dishForm({ tips: '1\n2\n3\n4\n5\n6' })), /小贴士最多/);
   assert.throws(() => R.saveDish('', dishForm({ nutrition: { kcal: '3001', protein: '', carb: '', fat: '' } })), /每份热量/);
   assert.throws(() => R.saveDish('missing-id', dishForm()), /不存在或已删除/);
-  assert.equal(R.load('dish').length, 38);
+  assert.equal(R.load('dish').length, DISH_TOTAL + 2);
 
   assert.equal(R.move('dish', created.id, -1), 0);
   assert.equal(R.remove('dish', created.id).id, created.id);
   R.resetDefaults('dish');
-  assert.equal(R.load('dish').length, 36);
+  assert.equal(R.load('dish').length, DISH_TOTAL);
 });
 
 test('分类、别名、营养素与配料关键词筛选', () => {
   const foods = R.load('food');
-  assert.equal(R.filterFoods(foods, { category: 'fruit' }).length, 13);
-  assert.equal(R.filterFoods(foods, { category: 'vegetable' }).length, 18);
+  assert.equal(R.filterFoods(foods, { category: 'fruit' }).length, countFood('fruit'));
+  assert.equal(R.filterFoods(foods, { category: 'vegetable' }).length, countFood('vegetable'));
   assert.equal(R.filterFoods(foods, { search: '西红柿' })[0].id, 'tomato');
   assert.equal(R.filterFoods(foods, { search: ' 蓝莓 ' })[0].id, 'blueberry');
   assert.equal(R.filterFoods(foods, { search: '鸡胸' })[0].id, 'chicken-breast');
   assert.ok(R.filterFoods(foods, { search: '维生素C' }).some((x) => x.id === 'tomato'));
-  assert.ok(R.filterFoods(foods, { search: '蔬菜' }).length >= 18);
+  assert.equal(R.filterFoods(foods, { search: '蔬菜' }).length, countFood('vegetable'));
   assert.equal(R.filterFoods(foods, { category: 'fruit', search: '鸡胸肉' }).length, 0);
-  assert.equal(R.filterFoods(foods, {}).length, 83);
+  assert.equal(R.filterFoods(foods, {}).length, FOOD_TOTAL);
+  for (const brand of BRANDS) {
+    assert.equal(R.filterFoods(foods, { category: brand }).length, 8, brand);
+    assert.equal(R.filterFoods(foods, { search: R.catName('food', brand) }).length, 8, brand);
+  }
+  assert.equal(R.filterFoods(foods, { search: '巨无霸' })[0].id, 'mcd-big-mac');
+  assert.equal(R.filterFoods(foods, { search: '麦当劳' }).length, 8);
 
   const dishes = R.load('dish');
-  assert.equal(R.filterDishes(dishes, { category: 'homestyle' }).length, 14);
-  assert.equal(R.filterDishes(dishes, { category: 'fatloss' }).length, 12);
-  assert.equal(R.filterDishes(dishes, { category: 'staple' }).length, 6);
-  assert.equal(R.filterDishes(dishes, { category: 'breakfast' }).length, 4);
+  assert.equal(R.filterDishes(dishes, { category: 'homestyle' }).length, countDish('homestyle'));
+  assert.equal(R.filterDishes(dishes, { category: 'fatloss' }).length, countDish('fatloss'));
+  assert.equal(R.filterDishes(dishes, { category: 'staple' }).length, countDish('staple'));
+  assert.equal(R.filterDishes(dishes, { category: 'breakfast' }).length, countDish('breakfast'));
+  assert.equal(R.filterDishes(dishes, { category: 'jiangxi' }).length, 6);
+  assert.ok(R.filterDishes(dishes, { search: '南昌拌粉' }).some((x) => x.id === 'nanchang-mixed-rice-noodles'));
+  assert.ok(R.filterDishes(dishes, { search: '江西' }).length >= 4);
   assert.ok(R.filterDishes(dishes, { search: '番茄炒蛋' })[0].id === 'tomato-egg');
   assert.ok(R.filterDishes(dishes, { search: '老干妈' }).some((x) => x.name.includes('老干妈')));
   assert.ok(R.filterDishes(dishes, { search: '西兰花' }).every((x) => JSON.stringify(x).includes('西兰花')));
@@ -296,6 +374,16 @@ test('展示模型：营养突出卡、供能占比与空值兜底', () => {
   assert.equal(detail.hasFiber, true);
   assert.equal(detail.customImage, false);
   assert.equal(R.catName('food', 'fruit'), '水果');
+  assert.equal(R.catName('food', 'mcdonalds'), '麦当劳');
+
+  const bigMac = Seed.foods.find((x) => x.id === 'mcd-big-mac');
+  const brandCard = R.foodCard(bigMac);
+  assert.equal(brandCard.basisText, '每份');
+  assert.equal(brandCard.catName, '麦当劳');
+  if (bigMac.estimated) assert.equal(brandCard.estimated, true);
+  const brandDetail = R.foodDetail(bigMac);
+  assert.equal(brandDetail.perServing, true);
+  assert.ok(brandDetail.kcal !== '—' && brandDetail.shares.reduce((sum, x) => sum + x.pct, 0) > 90);
 
   const zero = R.foodDetail({ id: 'water', name: '清水', category: 'vegetable', kcal: 0, carb: 0, protein: 0, fat: 0, fiber: '', micros: [] });
   assert.equal(zero.hasEnergy, false);
@@ -339,40 +427,49 @@ test('食谱页：子栏目切换、筛选、搜索、跳转与恢复默认库',
   const page = instance('recipes');
   page.onShow();
   assert.equal(page.data.tab, 0);
-  assert.equal(page.data.foodTotal, 83);
-  assert.equal(page.data.dishTotal, 36);
-  assert.equal(page.data.count, 83);
-  assert.equal(page.data.list.length, 83);
-  assert.equal(page.data.cats.length, 9);
+  assert.equal(page.data.foodTotal, FOOD_TOTAL);
+  assert.equal(page.data.dishTotal, DISH_TOTAL);
+  assert.equal(page.data.count, FOOD_TOTAL);
+  assert.equal(page.data.list.length, FOOD_TOTAL);
+  assert.equal(page.data.cats.length, Seed.foodCategories.length + 1);
   assert.equal(page.data.cats[0].name, '全部');
   assert.ok(page.data.list.every((x) => x.cover && x.kcalText));
 
   page.chooseCat(event({ id: 'fruit' }));
   assert.equal(page.data.category, 'fruit');
-  assert.equal(page.data.count, 13);
+  assert.equal(page.data.count, countFood('fruit'));
   page.chooseCat(event({ id: 'fruit' }));
   assert.equal(page.data.category, '');
-  assert.equal(page.data.count, 83);
+  assert.equal(page.data.count, FOOD_TOTAL);
 
   page.input(event({}, '西红柿'));
   assert.equal(page.data.count, 1);
   assert.equal(page.data.list[0].id, 'tomato');
   page.clear();
-  assert.equal(page.data.count, 83);
+  assert.equal(page.data.count, FOOD_TOTAL);
+  page.chooseCat(event({ id: 'mcdonalds' }));
+  assert.equal(page.data.count, 8);
+  assert.equal(page.data.category, 'mcdonalds');
+  page.resetFilter();
 
   page.switchTab(event({ index: 1 }));
   assert.equal(page.data.tab, 1);
-  assert.equal(page.data.cats.length, 5);
-  assert.equal(page.data.count, 36);
+  assert.equal(page.data.cats.length, Seed.recipeCategories.length + 1);
+  assert.equal(page.data.count, DISH_TOTAL);
   assert.ok(page.data.list.every((x) => x.name && x.time));
   page.chooseCat(event({ id: 'fatloss' }));
-  assert.equal(page.data.count, 12);
+  assert.equal(page.data.count, countDish('fatloss'));
+  page.chooseCat(event({ id: 'fatloss' }));
+  page.chooseCat(event({ id: 'jiangxi' }));
+  assert.equal(page.data.count, 6);
+  page.resetFilter();
+  page.chooseCat(event({ id: 'fatloss' }));
   page.input(event({}, '鸡胸'));
   assert.ok(page.data.count >= 3 && page.data.list.every((x) => x.category === 'fatloss'));
   page.input(event({}, '没有这道菜'));
   assert.equal(page.data.count, 0);
   page.resetFilter();
-  assert.equal(page.data.count, 36);
+  assert.equal(page.data.count, DISH_TOTAL);
 
   page.openDish(event({ id: 'tomato-egg' }));
   assert.equal(navigations.pop(), '/pages/recipe/recipe?id=tomato-egg');
@@ -387,19 +484,19 @@ test('食谱页：子栏目切换、筛选、搜索、跳转与恢复默认库',
   R.saveFood('', foodForm());
   R.saveDish('', dishForm());
   page.onShow();
-  assert.equal(page.data.foodTotal, 84);
-  assert.equal(page.data.dishTotal, 37);
+  assert.equal(page.data.foodTotal, FOOD_TOTAL + 1);
+  assert.equal(page.data.dishTotal, DISH_TOTAL + 1);
   page.resetLibrary();
-  assert.equal(R.load('food').length, 83);
-  assert.equal(R.load('dish').length, 36);
-  assert.equal(page.data.foodTotal, 83);
-  assert.equal(page.data.dishTotal, 36);
+  assert.equal(R.load('food').length, FOOD_TOTAL);
+  assert.equal(R.load('dish').length, DISH_TOTAL);
+  assert.equal(page.data.foodTotal, FOOD_TOTAL);
+  assert.equal(page.data.dishTotal, DISH_TOTAL);
   assert.ok(toasts.includes('已恢复默认食谱库'));
 
   const dishTab = instance('recipes', { tab: 'dish' });
   dishTab.onShow();
   assert.equal(dishTab.data.tab, 1);
-  assert.equal(dishTab.data.count, 36);
+  assert.equal(dishTab.data.count, DISH_TOTAL);
 });
 
 test('食材详情与编辑页：排序、校验、保存、删除', () => {
@@ -407,6 +504,29 @@ test('食材详情与编辑页：排序、校验、保存、删除', () => {
   page.onShow();
   assert.equal(page.data.item.name, '番茄');
   assert.equal(page.data.missing, false);
+  assert.equal(page.data.portion, '100');
+  assert.equal(page.data.portionView.kcal, '20');
+  page.portionInput(event({}, '150'));
+  assert.equal(page.data.portion, '150');
+  assert.equal(page.data.portionView.kcal, '30');
+  assert.equal(page.data.portionView.carb, '6');
+  assert.equal(page.data.portionView.protein, '1.4');
+  assert.equal(page.data.portionView.fat, '0.3');
+  assert.equal(page.portionInput(event({}, 'x1')), '150');
+  assert.ok(toasts.includes('请输入数字，最多两位小数'));
+  const sheets = [];
+  wx.showActionSheet = (o) => { sheets.push(o.itemList); o.success({ tapIndex: 2 }); };
+  page.logMeal();
+  assert.deepEqual(sheets[0], ['早餐', '午餐', '晚餐', '加餐']);
+  const mealUrl = navigations.pop();
+  assert.ok(mealUrl.startsWith('/pages/meal-edit/meal-edit?'), mealUrl);
+  const mealQuery = Object.fromEntries(new URLSearchParams(mealUrl.split('?')[1]));
+  assert.equal(mealQuery.slot, '2');
+  assert.equal(mealQuery.food, '番茄');
+  assert.equal(mealQuery.grams, '150');
+  assert.equal(mealQuery.carb, '6');
+  assert.equal(mealQuery.protein, '1.4');
+  assert.equal(mealQuery.fat, '0.3');
   page.moveDown();
   assert.equal(R.load('food')[1].id, 'tomato');
   page.moveUp();
@@ -480,6 +600,22 @@ test('食材详情与编辑页：排序、校验、保存、删除', () => {
   assert.equal(R.get('food', 'tomato'), null);
   assert.equal(navigations.pop(), 'back');
 
+  const brandPage = instance('food', { id: 'mcd-big-mac' });
+  brandPage.onShow();
+  assert.equal(brandPage.data.item.perServing, true);
+  assert.equal(brandPage.data.portion, '1');
+  const bigMac = Seed.foods.find((x) => x.id === 'mcd-big-mac');
+  assert.equal(brandPage.data.portionView.kcal, String(bigMac.kcal));
+  brandPage.portionInput(event({}, '2'));
+  assert.equal(brandPage.data.portionView.kcal, String(bigMac.kcal * 2));
+  wx.showActionSheet = (o) => o.success({ tapIndex: 1 });
+  brandPage.logMeal();
+  const brandQuery = Object.fromEntries(new URLSearchParams(navigations.pop().split('?')[1]));
+  assert.equal(brandQuery.food, '巨无霸 ×2');
+  assert.equal(brandQuery.slot, '1');
+  assert.equal(brandQuery.grams, '');
+  assert.equal(brandQuery.carb, String(Object.assign({}, brandPage.data.portionView).carb));
+
   const ghost = instance('food', { id: 'ghost' });
   ghost.onShow();
   assert.equal(ghost.data.missing, true);
@@ -500,6 +636,19 @@ test('菜谱详情与编辑页：配料与步骤可增删，保存校验并持�
   assert.equal(R.load('dish')[1].id, 'tomato-egg');
   page.edit();
   assert.equal(navigations.pop(), '/pages/recipe-edit/recipe-edit?id=tomato-egg');
+  let recipeSheets = [];
+  wx.showActionSheet = (o) => { recipeSheets = o.itemList; o.success({ tapIndex: 1 }); };
+  page.logMeal();
+  const recipeUrl = navigations.pop();
+  assert.ok(recipeUrl.startsWith('/pages/meal-edit/meal-edit?'), recipeUrl);
+  const recipeQuery = Object.fromEntries(new URLSearchParams(recipeUrl.split('?')[1]));
+  const eggRecipe = Seed.recipes.find((x) => x.id === 'tomato-egg');
+  assert.deepEqual(recipeSheets, ['早餐', '午餐', '晚餐', '加餐']);
+  assert.equal(recipeQuery.slot, '1');
+  assert.equal(recipeQuery.food, '番茄炒蛋');
+  assert.equal(recipeQuery.carb, String(eggRecipe.nutrition.carb));
+  assert.equal(recipeQuery.protein, String(eggRecipe.nutrition.protein));
+  assert.equal(recipeQuery.fat, String(eggRecipe.nutrition.fat));
 
   const edit = instance('recipe-edit', { id: 'tomato-egg' });
   assert.equal(edit.data.ready, true);
@@ -563,13 +712,13 @@ test('菜谱详情与编辑页：配料与步骤可增删，保存校验并持�
   assert.deepEqual(created.tags, ['家常菜']);
   assert.equal(created.emoji, '🍽️');
   assert.equal(created.image, '');
-  assert.equal(R.load('dish').length, 37);
+  assert.equal(R.load('dish').length, DISH_TOTAL + 1);
 
   const removePage = instance('recipe', { id: created.id });
   removePage.onShow();
   removePage.remove();
   assert.equal(R.get('dish', created.id), null);
-  assert.equal(R.load('dish').length, 36);
+  assert.equal(R.load('dish').length, DISH_TOTAL);
   assert.equal(navigations.pop(), 'back');
 });
 
@@ -660,6 +809,7 @@ test('2.6 的 WebP 封面路径平滑迁移到 JPG，不丢自定义内容与顺
     kcal: 55, carb: 13.5, protein: 0.2, fat: 0.2, fiber: 2.4, micros: [], desc: '', tip: '', sources: [], image: '/images/foods/apple.webp',
   }];
   wx.setStorageSync('recipe:foods', legacy);
+  wx.setStorageSync('recipe:seed-state', { food: R.SEED_VERSION, dish: R.SEED_VERSION });
   const loaded = R.load('food');
   assert.equal(loaded.length, 3);
   assert.equal(loaded[0].id, 'tomato');
@@ -688,10 +838,48 @@ test('2.6 的 WebP 封面路径平滑迁移到 JPG，不丢自定义内容与顺
   assert.equal(dishes[0].image, '/images/recipes/tomato-egg.jpg');
 });
 
+test('3.0 本机食谱库升级：保留编辑与删除，追加 3.1 新内置食材与菜谱，不重复', () => {
+  const legacyFoods = Seed.foods.filter((x) => x.v !== R.SEED_VERSION).map((x) => structuredClone(x));
+  legacyFoods.find((x) => x.id === 'tomato').name = '我的番茄';
+  legacyFoods.find((x) => x.id === 'tomato').kcal = 21;
+  const custom = {
+    id: 'f-custom9', name: '自定义酸奶', category: 'eggdairy', emoji: '🥣', basis: '生',
+    kcal: 80, carb: 6, protein: 5, fat: 4, fiber: '', micros: [], desc: '旧版自建', tip: '', sources: [], image: 'wxfile://usr/custom.jpg',
+  };
+  wx.setStorageSync('recipe:foods', legacyFoods.filter((x) => x.id !== 'broccoli').concat(custom));
+  const legacyDishes = Seed.recipes.filter((x) => x.v !== R.SEED_VERSION && x.id !== 'mapo-tofu').map((x) => structuredClone(x));
+  legacyDishes.find((x) => x.id === 'tomato-egg').name = '我的番茄炒蛋';
+  wx.setStorageSync('recipe:dishes', legacyDishes);
+
+  const loaded = R.load('food');
+  assert.equal(loaded.length, legacyFoods.length - 1 + 1 + NEW_FOOD.length);
+  assert.equal(loaded.find((x) => x.id === 'tomato').name, '我的番茄');
+  assert.equal(loaded.find((x) => x.id === 'tomato').kcal, 21);
+  assert.equal(loaded.some((x) => x.id === 'broccoli'), false);
+  assert.equal(loaded.find((x) => x.id === 'f-custom9').image, 'wxfile://usr/custom.jpg');
+  for (const item of NEW_FOOD) assert.ok(loaded.some((x) => x.id === item.id), item.id);
+  const ids = loaded.map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(mem.get('recipe:seed-state').food, R.SEED_VERSION);
+  assert.equal(R.load('food').length, loaded.length);
+
+  const added = NEW_FOOD[0];
+  R.remove('food', added.id);
+  assert.equal(R.load('food').some((x) => x.id === added.id), false);
+
+  const dishes = R.load('dish');
+  assert.equal(dishes.length, legacyDishes.length + NEW_DISH.length);
+  assert.equal(dishes.find((x) => x.id === 'tomato-egg').name, '我的番茄炒蛋');
+  assert.equal(dishes.some((x) => x.id === 'mapo-tofu'), false);
+  for (const item of NEW_DISH) assert.ok(dishes.some((x) => x.id === item.id), item.id);
+  assert.equal(new Set(dishes.map((x) => x.id)).size, dishes.length);
+  assert.equal(mem.get('recipe:seed-state').dish, R.SEED_VERSION);
+});
+
 test('存储写入失败时不产生半条数据', () => {
   R.load('food');
   wx.setStorageSync = () => { throw new Error('本机存储已满'); };
   assert.throws(() => R.saveFood('', foodForm()), /本机存储已满/);
   assert.equal(R.get('food', 'tomato').name, '番茄');
-  assert.equal(R.load('food').length, 83);
+  assert.equal(R.load('food').length, FOOD_TOTAL);
 });

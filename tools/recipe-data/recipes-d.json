@@ -1,0 +1,502 @@
+{
+  "items": [
+    {
+      "id": "low-cal-chicken-salad",
+      "name": "低卡鸡胸肉沙拉",
+      "category": "fatloss",
+      "emoji": "🥗",
+      "tags": ["减脂", "高蛋白", "轻食"],
+      "servings": 1,
+      "time": "25 分钟",
+      "difficulty": "简单",
+      "intro": "煎鸡胸配脆嫩生菜、黄瓜和小番茄，油醋汁代替沙拉酱，高蛋白低脂又顶饱。",
+      "nutrition": { "kcal": 369, "protein": 38.9, "carb": 22.6, "fat": 13.5 },
+      "ingredients": [
+        { "name": "鸡胸肉", "amount": "150 g", "foodId": "chicken-breast" },
+        { "name": "生菜", "amount": "80 g", "foodId": "lettuce" },
+        { "name": "小番茄", "amount": "80 g", "foodId": "tomato" },
+        { "name": "黄瓜", "amount": "100 g", "foodId": "cucumber" },
+        { "name": "甜玉米粒", "amount": "60 g", "foodId": "corn" },
+        { "name": "柠檬", "amount": "20 g", "foodId": "lemon" },
+        { "name": "橄榄油", "amount": "8 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "黑胡椒碎", "amount": "1 g" }
+      ],
+      "steps": [
+        "鸡胸肉 150 g 逆纹切厚片，生菜撕小片，小番茄对半切，黄瓜切片。",
+        "鸡胸片加盐 1 g、黑胡椒 1 g、橄榄油 3 g 抓匀，腌 10 分钟。",
+        "不粘锅中小火预热，下鸡胸片煎 3 分钟，翻面再煎 2 分钟至熟。",
+        "甜玉米粒 60 g 入沸水，中火煮 2 分钟，捞出沥干。",
+        "煎好的鸡胸静置 1 分钟，逆纹撕成粗条。",
+        "生菜、黄瓜、小番茄、玉米铺入碗中，摆上鸡胸条。",
+        "橄榄油 5 g、柠檬汁 10 ml、盐 1 g 调成油醋汁，淋上装盘拌匀。"
+      ],
+      "tips": [
+        "鸡胸煎好后静置再撕，肉汁不流失、口感不柴。",
+        "油醋汁现吃现淋，蔬菜不易出水变软。"
+      ]
+    },
+    {
+      "id": "tomato-tofu-soup",
+      "name": "番茄豆腐汤",
+      "category": "fatloss",
+      "emoji": "🍲",
+      "tags": ["减脂", "低卡", "快手汤"],
+      "servings": 1,
+      "time": "15 分钟",
+      "difficulty": "简单",
+      "intro": "番茄先炒出红沙再煮汤，酸鲜开胃；嫩豆腐配蛋花，蛋白足、热量低。",
+      "nutrition": { "kcal": 247, "protein": 17.9, "carb": 13.8, "fat": 13.6 },
+      "ingredients": [
+        { "name": "番茄", "amount": "200 g", "foodId": "tomato" },
+        { "name": "嫩豆腐", "amount": "150 g", "foodId": "silken-tofu" },
+        { "name": "鸡蛋", "amount": "1 个（约 50 g）", "foodId": "egg" },
+        { "name": "小葱", "amount": "10 g" },
+        { "name": "橄榄油", "amount": "5 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "白胡椒粉", "amount": "1 g" }
+      ],
+      "steps": [
+        "番茄 200 g 去皮切小块，嫩豆腐 150 g 切 2 cm 方块，小葱切末。",
+        "鸡蛋 1 个打入碗中，加盐 1 g 搅打 20 秒至蛋液均匀。",
+        "中火热锅倒橄榄油 5 g，下番茄块炒 3 分钟至出沙出汁。",
+        "倒入清水 500 ml 大火烧开，转中小火再煮 3 分钟。",
+        "下豆腐块，中小火煮 2 分钟，用勺背轻推防止煮散。",
+        "转小火，沿锅边淋入蛋液，静置 10 秒后轻推成蛋花。",
+        "加盐 1 g、白胡椒粉 1 g，撒葱花，关火盛入碗中。"
+      ],
+      "tips": [
+        "番茄去皮更易出沙，汤色红亮、口感顺滑。",
+        "蛋液下锅后不要立刻搅动，蛋花才成片不浑汤。"
+      ]
+    },
+    {
+      "id": "garlic-steamed-eggplant",
+      "name": "蒜蓉蒸茄子",
+      "category": "fatloss",
+      "emoji": "🍆",
+      "tags": ["减脂", "蒸菜", "低油"],
+      "servings": 2,
+      "time": "25 分钟",
+      "difficulty": "简单",
+      "intro": "茄子整条蒸软再浇淋热油蒜蓉酱，不用油炸也软糯入味，减脂期解馋首选。",
+      "nutrition": { "kcal": 108, "protein": 3.6, "carb": 14.9, "fat": 4.4 },
+      "ingredients": [
+        { "name": "茄子", "amount": "400 g", "foodId": "eggplant" },
+        { "name": "大蒜", "amount": "30 g" },
+        { "name": "小米辣", "amount": "5 g" },
+        { "name": "小葱", "amount": "10 g" },
+        { "name": "生抽", "amount": "15 ml" },
+        { "name": "香醋", "amount": "5 ml" },
+        { "name": "橄榄油", "amount": "8 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "1 g" }
+      ],
+      "steps": [
+        "茄子 400 g 洗净去蒂，对半剖开后切 8 cm 长条，码入蒸盘。",
+        "大蒜 30 g 剁成蓉，小米辣 5 g 切圈，小葱 10 g 切花。",
+        "蒸锅水烧开，放入茄子中大火蒸 10 分钟至筷子能轻松戳透。",
+        "取出蒸盘，倒掉盘底蒸出的水。",
+        "锅中倒橄榄油 8 g，中小火下蒜蓉炒 40 秒至微黄出香，关火。",
+        "蒜蓉连油浇在茄子上，加生抽 15 ml、香醋 5 ml、盐 1 g。",
+        "撒小米辣圈和葱花，用筷子轻轻拌匀装盘。"
+      ],
+      "tips": [
+        "蒸出的水要倒掉，否则料汁被稀释、味道发水。",
+        "蒜蓉关火后靠余温炒香，不会焦苦发黑。"
+      ]
+    },
+    {
+      "id": "celery-beef-stirfry",
+      "name": "芹菜炒牛肉",
+      "category": "fatloss",
+      "emoji": "🥩",
+      "tags": ["减脂", "高蛋白", "下饭"],
+      "servings": 2,
+      "time": "20 分钟",
+      "difficulty": "中等",
+      "intro": "牛里脊上浆滑炒、芹菜大火断生，牛肉嫩滑不柴，少油高蛋白又下饭。",
+      "nutrition": { "kcal": 174, "protein": 19.0, "carb": 11.6, "fat": 6.0 },
+      "ingredients": [
+        { "name": "牛里脊", "amount": "150 g", "foodId": "beef-tenderloin" },
+        { "name": "芹菜", "amount": "250 g", "foodId": "celery" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "生抽", "amount": "15 ml" },
+        { "name": "料酒", "amount": "5 ml" },
+        { "name": "淀粉", "amount": "5 g" },
+        { "name": "橄榄油", "amount": "10 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "白胡椒粉", "amount": "1 g" }
+      ],
+      "steps": [
+        "牛里脊 150 g 逆纹切薄片，芹菜 250 g 去叶切 4 cm 段，蒜切末。",
+        "牛肉加生抽 8 ml、料酒 5 ml、淀粉 5 g、白胡椒粉 1 g 抓匀，腌 10 分钟。",
+        "中大火烧锅至微冒烟，倒橄榄油 6 g，下牛肉滑炒 40 秒变色即盛出。",
+        "补橄榄油 4 g，下蒜末中小火爆香 15 秒。",
+        "转大火下芹菜段炒 1 分 30 秒至断生，加盐 2 g 炒匀。",
+        "倒回牛肉，加生抽 7 ml，大火翻炒 30 秒，关火装盘。"
+      ],
+      "tips": [
+        "牛肉逆纹切断纤维再上浆，滑炒 40 秒变色就盛出。",
+        "芹菜叶最后再放或另炒，久炒易发黄。"
+      ]
+    },
+    {
+      "id": "shrimp-asparagus-stirfry",
+      "name": "清炒虾仁芦笋",
+      "category": "fatloss",
+      "emoji": "🍤",
+      "tags": ["减脂", "高蛋白", "清淡"],
+      "servings": 2,
+      "time": "20 分钟",
+      "difficulty": "简单",
+      "intro": "虾仁弹嫩、芦笋清甜，先焯后大火快炒，少油少盐、清淡却不寡淡。",
+      "nutrition": { "kcal": 178, "protein": 20.2, "carb": 12.8, "fat": 5.5 },
+      "ingredients": [
+        { "name": "虾仁", "amount": "200 g", "foodId": "shrimp" },
+        { "name": "芦笋", "amount": "250 g", "foodId": "asparagus" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "料酒", "amount": "5 ml" },
+        { "name": "淀粉", "amount": "3 g" },
+        { "name": "橄榄油", "amount": "8 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "白胡椒粉", "amount": "1 g" }
+      ],
+      "steps": [
+        "芦笋 250 g 削去老根硬皮切斜段，大蒜 10 g 切末。",
+        "虾仁 200 g 开背去虾线，加料酒 5 ml、盐 1 g、淀粉 3 g 抓匀腌 10 分钟。",
+        "沸水中加盐 1 g 和橄榄油 2 g，下芦笋大火焯 40 秒捞出过凉。",
+        "中大火热锅倒橄榄油 6 g，下虾仁煎炒 1 分钟至卷曲变红。",
+        "下蒜末炒 15 秒，倒入芦笋大火翻炒 30 秒。",
+        "加白胡椒粉 1 g、剩余盐炒匀，关火装盘。"
+      ],
+      "tips": [
+        "虾仁开背去线并用淀粉抓匀，炒后更弹嫩。",
+        "芦笋焯 40 秒过凉，保持翠绿和脆度。"
+      ]
+    },
+    {
+      "id": "pan-seared-cod-veggies",
+      "name": "香煎鳕鱼配时蔬",
+      "category": "fatloss",
+      "emoji": "🐟",
+      "tags": ["减脂", "高蛋白", "低碳水"],
+      "servings": 1,
+      "time": "25 分钟",
+      "difficulty": "中等",
+      "intro": "鳕鱼吸干水分中小火慢煎出金黄外壳，配焯水西兰花和胡萝卜，鲜嫩少油。",
+      "nutrition": { "kcal": 291, "protein": 37.6, "carb": 13.7, "fat": 10.0 },
+      "ingredients": [
+        { "name": "鳕鱼", "amount": "150 g", "foodId": "cod" },
+        { "name": "西兰花", "amount": "150 g", "foodId": "broccoli" },
+        { "name": "胡萝卜", "amount": "60 g", "foodId": "carrot" },
+        { "name": "柠檬", "amount": "20 g", "foodId": "lemon" },
+        { "name": "橄榄油", "amount": "8 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "黑胡椒碎", "amount": "1 g" }
+      ],
+      "steps": [
+        "鳕鱼 150 g 解冻去皮吸干水，西兰花掰小朵，胡萝卜切滚刀块。",
+        "鳕鱼两面抹盐 1 g、黑胡椒 1 g，腌 10 分钟后再次吸干水。",
+        "沸水下西兰花和胡萝卜，中火焯 1 分钟，捞出沥干。",
+        "不粘锅中火烧热倒橄榄油 4 g，下鳕鱼转中小火煎 3 分钟。",
+        "翻面再煎 3 分钟至两面金黄、鱼肉呈蒜瓣状，盛出。",
+        "原锅补橄榄油 4 g，中火下西兰花和胡萝卜煎 1 分钟，加盐 1 g。",
+        "时蔬垫底摆上鳕鱼，挤柠檬汁 10 ml 即可上桌。"
+      ],
+      "tips": [
+        "鳕鱼下锅前务必吸干水，否则煎不出金黄壳还易碎。",
+        "翻面只翻一次，鱼肉散开前不要频繁拨动。"
+      ]
+    },
+    {
+      "id": "spinach-egg-soup",
+      "name": "菠菜鸡蛋汤",
+      "category": "fatloss",
+      "emoji": "🥬",
+      "tags": ["减脂", "低卡", "快手汤"],
+      "servings": 1,
+      "time": "15 分钟",
+      "difficulty": "简单",
+      "intro": "菠菜先焯去草酸，蛋液沿锅边淋成片，汤清味鲜，十几分钟就能上桌。",
+      "nutrition": { "kcal": 226, "protein": 17.4, "carb": 10.1, "fat": 13.3 },
+      "ingredients": [
+        { "name": "菠菜", "amount": "150 g", "foodId": "spinach" },
+        { "name": "鸡蛋", "amount": "2 个（约 100 g）", "foodId": "egg" },
+        { "name": "小葱", "amount": "10 g" },
+        { "name": "橄榄油", "amount": "4 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "3 g" },
+        { "name": "白胡椒粉", "amount": "1 g" }
+      ],
+      "steps": [
+        "菠菜 150 g 去老根洗净切 4 cm 段，小葱 10 g 切花。",
+        "鸡蛋 2 个打散，加盐 1 g 搅打 20 秒至表面起细泡。",
+        "锅中水 600 ml 大火烧开，下菠菜焯 20 秒，捞出沥干。",
+        "另起中火，倒橄榄油 4 g，下葱白炒 10 秒出香。",
+        "倒入清水 500 ml 大火烧开，下菠菜再煮 20 秒。",
+        "转小火沿锅边淋入蛋液，静置 10 秒轻推成蛋花。",
+        "加盐 2 g、白胡椒粉 1 g，撒葱花，盛入碗中。"
+      ],
+      "tips": [
+        "菠菜焯水能去掉大部分草酸，口感不涩。",
+        "蛋液最后下，菠菜不久煮，颜色才翠绿。"
+      ]
+    },
+    {
+      "id": "cold-black-fungus-cucumber",
+      "name": "凉拌木耳黄瓜",
+      "category": "fatloss",
+      "emoji": "🥒",
+      "tags": ["减脂", "凉拌", "爽口"],
+      "servings": 2,
+      "time": "25 分钟",
+      "difficulty": "简单",
+      "intro": "木耳爽脆、黄瓜清甜，蒜香酸辣汁只淋 8 g 热油激香，泡发充分是脆嫩关键。",
+      "nutrition": { "kcal": 91, "protein": 2.7, "carb": 11.4, "fat": 4.4 },
+      "ingredients": [
+        { "name": "黄瓜", "amount": "250 g", "foodId": "cucumber" },
+        { "name": "干木耳", "amount": "15 g" },
+        { "name": "大蒜", "amount": "15 g" },
+        { "name": "小米辣", "amount": "5 g" },
+        { "name": "生抽", "amount": "10 ml" },
+        { "name": "香醋", "amount": "15 ml" },
+        { "name": "橄榄油", "amount": "8 g", "foodId": "olive-oil" },
+        { "name": "盐", "amount": "2 g" }
+      ],
+      "steps": [
+        "干木耳 15 g 冷水泡发 2 小时，去根撕小朵；黄瓜 250 g 拍碎切块。",
+        "大蒜 15 g 剁末，小米辣 5 g 切圈，同放小碗中。",
+        "沸水下木耳焯 1 分钟，捞出过凉水沥干。",
+        "小碗中加生抽 10 ml、香醋 15 ml、盐 2 g。",
+        "橄榄油 8 g 烧至微微冒烟，淋在蒜末上激出香味。",
+        "黄瓜和木耳放入大碗，倒入料汁拌匀腌 3 分钟，装盘即可。"
+      ],
+      "tips": [
+        "木耳冷水泡发 2 小时，夏天放冰箱，切忌久泡过夜。",
+        "黄瓜用刀背拍裂再切，断面粗糙更易吸汁。"
+      ]
+    },
+    {
+      "id": "nanchang-mixed-rice-noodles",
+      "name": "南昌拌粉",
+      "category": "jiangxi",
+      "emoji": "🍜",
+      "tags": ["江西", "早餐", "拌粉"],
+      "servings": 1,
+      "time": "35 分钟",
+      "difficulty": "中等",
+      "intro": "米粉煮到无硬芯再冲净粉浆，拌上萝卜干、花生米和辣椒油，香辣咸鲜、根根爽滑。",
+      "nutrition": { "kcal": 644, "protein": 15.0, "carb": 89.5, "fat": 25.6 },
+      "ingredients": [
+        { "name": "干江西米粉", "amount": "100 g", "foodId": "rice-noodles" },
+        { "name": "萝卜干", "amount": "30 g" },
+        { "name": "油炸花生米", "amount": "20 g", "foodId": "peanut" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "小葱", "amount": "10 g" },
+        { "name": "辣椒油", "amount": "10 g" },
+        { "name": "香油", "amount": "5 g" },
+        { "name": "生抽", "amount": "15 ml" },
+        { "name": "老抽", "amount": "5 ml" },
+        { "name": "香醋", "amount": "5 ml" },
+        { "name": "盐", "amount": "1 g" }
+      ],
+      "steps": [
+        "干米粉 100 g 冷水下锅，中火煮 10 分钟，关火加盖焖 5 分钟。",
+        "捞出米粉用流动冷水冲 2 分钟至无粉浆，沥干水分。",
+        "萝卜干 30 g 切碎，大蒜 10 g 切末，小葱 10 g 切花。",
+        "小碗放辣椒油 10 g、香油 5 g、生抽 15 ml、老抽 5 ml、香醋 5 ml 和盐 1 g 搅匀。",
+        "锅中水烧开，下米粉烫 30 秒，捞出沥干放入碗中。",
+        "浇上料汁，撒萝卜干碎、花生米 20 g、蒜末与葱花。",
+        "用筷子从碗底向上挑抖 30 秒拌匀，即可上桌。"
+      ],
+      "tips": [
+        "米粉煮后必须冲净表面粉浆，拌时不粘不糊。",
+        "萝卜干、辣椒油自带咸味，盐先少放再尝。"
+      ]
+    },
+    {
+      "id": "jiangxi-fried-rice-noodles",
+      "name": "江西炒粉",
+      "category": "jiangxi",
+      "emoji": "🍜",
+      "tags": ["江西", "主食", "炒粉"],
+      "servings": 2,
+      "time": "25 分钟",
+      "difficulty": "中等",
+      "intro": "米粉煮透冲凉再沥干，大火配豆芽、青菜、肉丝和蛋块翻炒，锅气足、根根分明。",
+      "nutrition": { "kcal": 553, "protein": 22.3, "carb": 77.9, "fat": 17.3 },
+      "ingredients": [
+        { "name": "干江西米粉", "amount": "180 g", "foodId": "rice-noodles" },
+        { "name": "鸡蛋", "amount": "2 个（约 100 g）", "foodId": "egg" },
+        { "name": "猪瘦肉", "amount": "50 g", "foodId": "pork-tenderloin" },
+        { "name": "绿豆芽", "amount": "150 g", "foodId": "bean-sprout" },
+        { "name": "小白菜", "amount": "100 g", "foodId": "bok-choy" },
+        { "name": "青椒", "amount": "20 g", "foodId": "green-pepper" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "食用油", "amount": "20 g", "foodId": "peanut-oil" },
+        { "name": "生抽", "amount": "15 ml" },
+        { "name": "老抽", "amount": "5 ml" },
+        { "name": "盐", "amount": "2 g" }
+      ],
+      "steps": [
+        "干米粉 180 g 冷水下锅，中火煮 8 分钟至无硬芯，捞出过凉沥干。",
+        "猪瘦肉 50 g 切丝，小白菜 100 g 切段，豆芽 150 g 洗净沥干。",
+        "鸡蛋 2 个打散，热锅倒油 8 g，中大火炒 30 秒成蛋块盛出。",
+        "补油 6 g，大火下肉丝炒 30 秒变色，加蒜末与青椒丝爆香。",
+        "下豆芽、小白菜大火炒 40 秒至断生。",
+        "转中火倒入米粉，补油 6 g，用筷子挑散翻炒 1 分钟。",
+        "淋生抽 15 ml、老抽 5 ml，加盐 2 g，倒回蛋块大火炒 1 分钟。",
+        "炒到米粉根根裹色、锅底无汤汁，关火装盘。"
+      ],
+      "tips": [
+        "米粉务必沥干水，用筷子代替锅铲炒不易断。",
+        "全程大火快炒，油稍多才不粘锅、带锅气。"
+      ]
+    },
+    {
+      "id": "jiangxi-fried-noodles",
+      "name": "江西炒面",
+      "category": "jiangxi",
+      "emoji": "🍝",
+      "tags": ["江西", "主食", "炒面"],
+      "servings": 2,
+      "time": "25 分钟",
+      "difficulty": "中等",
+      "intro": "碱水面煮到八分熟过凉拌油防粘，大火与肉丝、豆芽、青菜快炒，筋道油润带辣香。",
+      "nutrition": { "kcal": 486, "protein": 18.5, "carb": 72.6, "fat": 13.5 },
+      "ingredients": [
+        { "name": "碱水面（干）", "amount": "180 g", "foodId": "dried-noodles" },
+        { "name": "猪瘦肉", "amount": "60 g", "foodId": "pork-tenderloin" },
+        { "name": "绿豆芽", "amount": "100 g", "foodId": "bean-sprout" },
+        { "name": "小白菜", "amount": "100 g", "foodId": "bok-choy" },
+        { "name": "青椒", "amount": "30 g", "foodId": "green-pepper" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "食用油", "amount": "20 g", "foodId": "peanut-oil" },
+        { "name": "生抽", "amount": "15 ml" },
+        { "name": "老抽", "amount": "6 ml" },
+        { "name": "盐", "amount": "2 g" }
+      ],
+      "steps": [
+        "干碱水面 180 g 入沸水，大火煮 3 分钟至八分熟，捞出过凉沥干。",
+        "面条加食用油 5 g 拌匀防粘；瘦肉 60 g 切丝，小白菜切段。",
+        "热锅倒油 8 g，中大火下肉丝炒 40 秒变色，下蒜末、青椒丝炒香。",
+        "下绿豆芽 100 g、小白菜 100 g，大火炒 40 秒至断生。",
+        "转中火放入面条，用筷子抖散翻炒 1 分钟。",
+        "淋生抽 15 ml、老抽 6 ml，加盐 2 g，补油 7 g 大火翻匀 1 分钟。",
+        "面条均匀上色、略带焦香时关火，装盘趁热吃。"
+      ],
+      "tips": [
+        "面条只煮到八分熟，回锅还要再炒，才筋道不烂。",
+        "老抽负责上色，生抽调味，先淋锅边更香。"
+      ]
+    },
+    {
+      "id": "nanchang-pot-soup",
+      "name": "南昌瓦罐汤（排骨）",
+      "category": "jiangxi",
+      "emoji": "🍲",
+      "tags": ["江西", "煨汤", "早餐"],
+      "servings": 2,
+      "time": "3 小时",
+      "difficulty": "简单",
+      "intro": "排骨焯水后入小瓦罐隔水慢煨，只放姜、料酒和盐，汤清鲜甘、骨酥肉烂。",
+      "nutrition": { "kcal": 203, "protein": 25.5, "carb": 2.5, "fat": 10.0 },
+      "ingredients": [
+        { "name": "猪肋排（瘦多肥少）", "amount": "250 g", "foodId": "pork-tenderloin" },
+        { "name": "生姜", "amount": "15 g" },
+        { "name": "料酒", "amount": "10 ml" },
+        { "name": "盐", "amount": "4 g" },
+        { "name": "白胡椒粉", "amount": "2 g" },
+        { "name": "清水", "amount": "1200 ml" }
+      ],
+      "steps": [
+        "猪肋排 250 g 斩成 4 cm 段，冷水浸泡 20 分钟泡出血水。",
+        "排骨冷水下锅，加姜片 5 g、料酒 10 ml，大火煮开撇净浮沫捞出。",
+        "排骨用温水冲洗干净，分成两份装入 2 个小瓦罐。",
+        "每罐放姜片 5 g、白胡椒粉 1 g，加清水至九分满。",
+        "罐口覆锡纸或盖瓷盖封严，放入蒸锅或大锅中隔水炖。",
+        "大火烧开后转最小火恒温煨 3 小时，中途不揭盖不加水。",
+        "每罐加盐 2 g 调味，撇去表面浮油，连罐上桌。"
+      ],
+      "tips": [
+        "水一次加足到九分满，中途加水鲜味尽失。",
+        "选瘦多肥少的肋排，煨好撇去浮油更清爽。"
+      ]
+    },
+    {
+      "id": "lihao-cured-pork",
+      "name": "藜蒿炒腊肉",
+      "category": "jiangxi",
+      "emoji": "🌿",
+      "tags": ["江西", "名菜", "下饭"],
+      "servings": 2,
+      "time": "30 分钟",
+      "difficulty": "中等",
+      "intro": "腊肉蒸软切条煸出油，藜蒿嫩茎大火快炒至翠绿即出锅，脆嫩清香、咸鲜下饭。",
+      "nutrition": { "kcal": 322, "protein": 7.2, "carb": 9.7, "fat": 29.1 },
+      "ingredients": [
+        { "name": "藜蒿", "amount": "300 g" },
+        { "name": "腊肉", "amount": "80 g", "foodId": "pork-belly" },
+        { "name": "红辣椒", "amount": "15 g", "foodId": "green-pepper" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "熟猪油", "amount": "10 g" },
+        { "name": "生抽", "amount": "5 ml" },
+        { "name": "白糖", "amount": "2 g" },
+        { "name": "盐", "amount": "1 g" }
+      ],
+      "steps": [
+        "藜蒿 300 g 摘去叶子和老根，只留嫩茎切 4 cm 段，洗净沥干。",
+        "腊肉 80 g 温水洗净，上蒸锅中火蒸 15 分钟，取出切薄片。",
+        "大蒜 10 g 切片，红辣椒 15 g 切圈。",
+        "锅中火热锅，下熟猪油 10 g 化开，中小火下腊肉煸 1 分钟至透明卷边。",
+        "转大火下蒜片、辣椒圈炒 10 秒，倒入藜蒿快炒 40 秒。",
+        "加生抽 5 ml、白糖 2 g、盐 1 g，大火翻炒 20 秒断生。",
+        "见藜蒿转为翠绿色立刻关火，装盘出锅。"
+      ],
+      "tips": [
+        "藜蒿只取嫩茎并彻底沥干，大火快炒不超过 1 分钟。",
+        "腊肉先蒸再切，回软去咸，原汁可一起下锅。"
+      ]
+    },
+    {
+      "id": "yugan-chili-pork",
+      "name": "余干辣椒炒肉",
+      "category": "jiangxi",
+      "emoji": "🌶️",
+      "tags": ["江西", "辣", "下饭"],
+      "servings": 2,
+      "time": "20 分钟",
+      "difficulty": "中等",
+      "intro": "余干辣椒干煸出焦皮，五花肉与瘦肉分次下锅，豆豉蒜末爆香，辣嘴不辣心。",
+      "nutrition": { "kcal": 376, "protein": 13.3, "carb": 10.9, "fat": 31.7 },
+      "ingredients": [
+        { "name": "余干辣椒（薄皮青椒）", "amount": "200 g", "foodId": "green-pepper" },
+        { "name": "五花肉", "amount": "80 g", "foodId": "pork-belly" },
+        { "name": "猪瘦肉", "amount": "70 g", "foodId": "pork-tenderloin" },
+        { "name": "豆豉", "amount": "5 g" },
+        { "name": "大蒜", "amount": "10 g" },
+        { "name": "生姜", "amount": "5 g" },
+        { "name": "生抽", "amount": "10 ml" },
+        { "name": "老抽", "amount": "3 ml" },
+        { "name": "料酒", "amount": "5 ml" },
+        { "name": "淀粉", "amount": "3 g" },
+        { "name": "食用油", "amount": "10 g", "foodId": "peanut-oil" },
+        { "name": "盐", "amount": "2 g" },
+        { "name": "白糖", "amount": "2 g" }
+      ],
+      "steps": [
+        "余干辣椒 200 g 洗净沥干，对半剖开去籽；五花肉、瘦肉分别切片。",
+        "瘦肉 70 g 加生抽 6 ml、料酒 5 ml、淀粉 3 g 抓匀腌 10 分钟。",
+        "大蒜 10 g、生姜 5 g 切末，豆豉 5 g 略剁碎。",
+        "炒锅干烧至冒烟，下辣椒中火干煸 1 分钟至表皮起焦斑盛出。",
+        "锅中加食用油 10 g，中小火下五花肉煸 1 分钟至出油微焦。",
+        "下豆豉、姜蒜末炒 15 秒，转大火下瘦肉炒 40 秒至变色。",
+        "倒回辣椒，加生抽 4 ml、老抽 3 ml、盐 2 g、白糖 2 g 炒 30 秒。",
+        "辣椒吸足肉油、油亮入味时关火装盘。"
+      ],
+      "tips": [
+        "辣椒先干煸起焦皮再回锅，皮薄起皱更吸味。",
+        "五花肉煸出油、瘦肉后下，口感嫩而不柴。"
+      ]
+    }
+  ]
+}

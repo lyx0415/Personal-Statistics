@@ -1,4 +1,4 @@
-// 只把允许出现在图片上的展示字段交给画布。没有存储键、ID、备注、历史或家教信息。
+// 只把允许出现在图片上的展示字段交给画布。没有存储键、ID、备注、食物名称、历史或家教信息。
 const F = require('./format');
 const T = require('./training');
 const M = require('./meals');
@@ -17,8 +17,10 @@ function load(date) {
   const records = D.day('training', date);
   const completed = T.completed(records);
   const meals = D.day('meals', date);
+  let goals = {};
+  try { goals = N.goals(); } catch (error) { goals = {}; }
   return {
-    date, completed, total: records.reduce((sum, x) => sum + x.sets.length, 0), meals,
+    date, completed, total: records.reduce((sum, x) => sum + x.sets.length, 0), meals, goals,
     hasTraining: !!completed.length, hasMeals: !!meals.length,
   };
 }
@@ -70,41 +72,73 @@ function workout(source, weights) {
   };
 }
 
-// 先按总字数限制极长的粘贴内容，短菜名不按项数截断。超出部分仍参与全餐统计。
-function foodList(items) {
-  let result = '';
-  for (const item of items) {
-    const name = clean(item.food);
-    result += (result ? '、' : '') + name + (item.grams ? ' ' + item.grams + 'g' : '');
-    if (result.length > 240) {
-      return result.slice(0,240).replace(/[\ud800-\udbff]$/, '') + '… 共' + items.length + '项';
-    }
-  }
-  return result;
+// 按早餐、午餐、晚餐、加餐汇总四大营养素；只保留数值，不携带食物名称。
+function diet(meals) {
+  const summary = M.summary(meals);
+  const slots = summary.groups.map((group) => {
+    const totals = M.totals(group.items);
+    const kcal = group.items.length ? N.dashboard(totals, {}).kcal : '';
+    return {
+      slot: group.slot,
+      count: group.items.length,
+      empty: !group.items.length,
+      partial: totals.some((m) => m.partial),
+      carb: totals[0].value,
+      protein: totals[1].value,
+      fat: totals[2].value,
+      kcal,
+    };
+  });
+  const values = summary.values;
+  return {
+    count: summary.mealCount, slots, partial: summary.partial,
+    totals: {
+      carb: values[0].value, protein: values[1].value, fat: values[2].value,
+      kcal: N.dashboard(values, {}).kcal,
+    },
+  };
 }
 
-function diet(meals, names) {
-  const summary = M.summary(meals);
-  const rows = summary.groups.filter((group) => group.items.length).map(({ slot, items }) => {
-    const kcal = N.dashboard(M.totals(items), {}).kcal;
-    const foods = names ? foodList(items) : '';
-    return { slot, foods, count: items.length, kcal };
+function pctOf(actual, target) {
+  if (actual === '' || actual == null || target === '' || target == null) return 0;
+  const a = Number(actual);
+  const t = Number(target);
+  if (!Number.isFinite(a) || !Number.isFinite(t) || t <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round(a / t * 1000) / 10));
+}
+
+// 计划摄入来自「每日营养目标」，实际摄入来自当天记录；缺目标时仍展示实际值。
+function intakePlan(meals, goals) {
+  const source = goals && typeof goals === 'object' ? goals : {};
+  const rows = M.macros.map(({ key, label }) => {
+    const raw = source[key];
+    const target = raw == null || raw === '' || !/^\d+(?:\.\d+)?$/.test(String(raw)) ? '' : String(raw);
+    const actual = meals.totals[key] === '—' ? '' : meals.totals[key];
+    const diff = actual !== '' && target !== '' ? Math.round((Number(actual) - Number(target)) * 100) / 100 : null;
+    return {
+      key, label, actual: actual === '' ? '—' : actual, target,
+      known: actual !== '', pct: pctOf(actual, target),
+      over: diff != null && diff > 0, diff,
+    };
   });
+  const targetKcal = N.energy(source);
+  const actualKcal = meals.totals.kcal;
   return {
-    count: summary.mealCount, rows, names, partial: summary.partial,
-    macros: summary.values, kcal: N.dashboard(summary.values, {}).kcal,
+    rows, hasGoals: rows.some((r) => r.target !== '') || !!targetKcal,
+    targetKcal, actualKcal, kcalPct: pctOf(actualKcal, targetKcal), partial: meals.partial,
   };
 }
 
 function build(source, options = {}) {
   const date = source.date;
   const training = source.hasTraining && options.training !== false ? workout(source, options.weights !== false) : null;
-  const meals = source.hasMeals && options.meals !== false ? diet(source.meals, options.foods !== false) : null;
+  const meals = source.hasMeals && options.meals !== false ? diet(source.meals) : null;
   if (!training && !meals) return null;
+  const plan = meals ? intakePlan(meals, options.goals || source.goals || {}) : null;
   return {
     date: date.replace(/-/g, '.'), weekday: F.fmtWeekday(F.parseDateStr(date)),
     title: training && meals ? '每日总结' : training ? '训练日记' : '饮食日记',
-    training, meals,
+    training, meals, plan,
   };
 }
 module.exports = { load, build, maxRows };

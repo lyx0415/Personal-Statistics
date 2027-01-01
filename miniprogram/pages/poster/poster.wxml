@@ -5,24 +5,14 @@
       <picker mode="date" value="{{date}}" bindchange="pickDate" disabled="{{sending}}">
         <view class="date-title">{{title}} <text class="caret">▾</text></view>
       </picker>
-      <view class="line" wx:if="{{!empty && !message}}">
-        <view class="pressable swatch" wx:for="{{themes}}" wx:key="id" data-key="theme" data-value="{{item.id}}" bindtap="change" hover-class="pressed" aria-label="{{item.name}}配色" aria-selected="{{theme === item.id}}">
-          <view class="outline {{theme === item.id ? 'selected' : ''}}" style="color:{{item.top}}">
-            <view class="tone" style="background:linear-gradient(130deg,{{item.top}} 57%,{{item.pop}} 58%)"></view>
-          </view>
-        </view>
-      </view>
     </view>
     <block wx:if="{{!empty && !message}}">
       <view class="line scope" wx:if="{{hasTraining && hasMeals}}">
         <view class="flexible pressable choice {{scope === index ? 'current' : ''}}" wx:for="{{scopes}}" wx:key="*this" data-key="scope" data-value="{{index}}" hover-class="pressed" bindtap="change" aria-selected="{{scope === index}}">{{item}}</view>
       </view>
-      <view class="line controls" wx:if="{{(hasTraining && hasWeight && scope !== 2) || (hasMeals && scope !== 1)}}">
-        <view class="pressable toggle" wx:if="{{hasTraining && hasWeight && scope !== 2}}" data-key="weights" bindtap="change" hover-class="pressed" aria-role="checkbox" aria-checked="{{weights}}">
+      <view class="line controls" wx:if="{{hasTraining && hasWeight && scope !== 2}}">
+        <view class="pressable toggle" data-key="weights" bindtap="change" hover-class="pressed" aria-role="checkbox" aria-checked="{{weights}}">
           <view class="box {{weights ? 'checked' : ''}}">{{weights ? '✓' : ''}}</view>显示重量
-        </view>
-        <view class="pressable toggle" wx:if="{{hasMeals && scope !== 1}}" data-key="foods" bindtap="change" hover-class="pressed" aria-role="checkbox" aria-checked="{{foods}}">
-          <view class="box {{foods ? 'checked' : ''}}">{{foods ? '✓' : ''}}</view>显示食物名称
         </view>
       </view>
     </block>
@@ -48,6 +38,6 @@
       <view class="pressable btn-ghost {{!image || sending ? 'disabled' : ''}}" hover-class="pressed" bindtap="save" aria-disabled="{{!image || sending}}">保存图片</view>
       <view class="pressable btn-primary {{!image || sending ? 'disabled' : ''}}" hover-class="pressed" bindtap="share" aria-disabled="{{!image || sending}}">分享图片</view>
     </view>
-    <view class="footnote" wx:if="{{image}}">点图可放大 · 只分享图中内容</view>
+    <view class="footnote" wx:if="{{image}}">蓝白主题 · 只分享图中内容，不含食物名称</view>
   </block>
 </view>

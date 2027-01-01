@@ -10,6 +10,12 @@
 .cat-homestyle { background: linear-gradient(160deg, #fff2e7, #ffdcc2); }
 .cat-fatloss { background: linear-gradient(160deg, #effaef, #d5f0db); }
 .cat-breakfast { background: linear-gradient(160deg, #fff8e0, #ffe9ae); }
+.cat-jiangxi { background: linear-gradient(160deg, #fff0ea, #ffd9c9); }
+.cat-mcdonalds { background: linear-gradient(160deg, #fff1ec, #ffd9cd); }
+.cat-kfc { background: linear-gradient(160deg, #fff0ee, #ffd6d0); }
+.cat-burgerking { background: linear-gradient(160deg, #fff6e8, #ffe3bd); }
+.cat-pizzahut { background: linear-gradient(160deg, #fff0ec, #ffd8cf); }
+.cat-dominos { background: linear-gradient(160deg, #eef4ff, #d8e6ff); }
 
 .emoji-cover { display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .emoji-cover text { line-height: 1; }
@@ -86,3 +92,4 @@
 .cover-actions { min-width: 0; }
 .cover-actions .mini-btn { display: inline-block; margin-left: 0; margin-right: 14rpx; }
 .ghost-link { display: inline-block; padding: 16rpx 6rpx; color: var(--brand); font-size: 26rpx; font-weight: 550; }
+.log-meal { margin-top: 18rpx; text-align: center; line-height: 80rpx; border-radius: 20rpx; background: #eaf2ff; color: var(--brand); font-size: 27rpx; font-weight: 650; }

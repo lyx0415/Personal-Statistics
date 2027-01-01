@@ -46,6 +46,7 @@
       </view>
     </block>
     <view class="caption nutrition-note">{{item.hasNutrition ? '含全部配料与烹调用油，实际随食材品牌和吃汤习惯略有差异，仅供参考。' : '暂未填写营养估算，可点「编辑菜谱」补充。'}}</view>
+    <view class="pressable log-meal" wx:if="{{item.hasNutrition}}" bindtap="logMeal" hover-class="pressed">记入今日饮食（1 人份）</view>
   </view>
 
   <view class="card detail-card">

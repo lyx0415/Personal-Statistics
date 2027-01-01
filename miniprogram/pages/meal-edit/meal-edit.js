@@ -9,6 +9,24 @@ function formOf(row) {
   return { food, carb, protein, fat, grams };
 }
 
+function decodeQuery(value) {
+  const text = String(value == null ? '' : value);
+  try { return decodeURIComponent(text); } catch (err) { return text; }
+}
+
+// 从食材详情或菜谱详情「记入今日饮食」进入时，预填食物名与每份营养。
+function prefillFromQuery(query) {
+  if (!query || !query.food) return null;
+  const food = decodeQuery(query.food).trim();
+  if (!food) return null;
+  const patch = { food: food.slice(0, 60) };
+  for (const key of ['carb', 'protein', 'fat', 'grams']) {
+    const value = query[key] == null ? '' : String(query[key]).trim();
+    if (value !== '' && M.validGrams(value)) patch[key] = String(Number(value));
+  }
+  return patch;
+}
+
 Page({
   onShareAppMessage: require('../../utils/share').onShareAppMessage,
   data: {
@@ -26,6 +44,7 @@ Page({
       const slot = M.slots[Number(o.slot)] || M.slots[0];
       this.presets = D.templates('meals');
       const patch = { date, slot, mode: o.mode || '', id: o.id || '' };
+      const filled = !template && !o.id && !o.use ? prefillFromQuery(o) : null;
       if (o.id || o.use) {
         const list = template || o.use ? this.presets : D.day('meals', date);
         const row = list.find((x) => x.id === (o.use || o.id));
@@ -34,6 +53,7 @@ Page({
       }
       this.entries = [];
       if (!template) this.loadMemory(date, o.id);
+      if (filled) Object.assign(patch, filled, { kcal: N.energy({ ...patch, ...filled }) });
       this.setData({ ...patch, ...(!o.id && !o.use ? this.quick(patch.slot, '', false, date) : {}), ready: true });
       wx.setNavigationBarTitle({
         title: template ? (o.id ? '编辑餐食模板' : '新建餐食模板') : (o.id ? '编辑饮食' : '记录饮食'),
