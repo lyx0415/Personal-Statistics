@@ -11,7 +11,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "tools", "recipe-data")
 OUT = os.path.join(ROOT, "miniprogram", "images")
 FONT = "C:/Windows/Fonts/seguiemj.ttf"
-SIZE = 220
+SIZE = 200
+BRAND_SIZE = 150
+BRANDS = {"mcdonalds", "kfc", "burgerking", "pizzahut", "dominos"}
 
 # (顶部色, 底部色, 盘底色, 强调色)
 PALETTES = {
@@ -40,49 +42,50 @@ def hex_rgb(value):
     return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def gradient(top, bottom):
-    img = Image.new("RGB", (SIZE, SIZE), top)
+def gradient(top, bottom, size):
+    img = Image.new("RGB", (size, size), top)
     px = img.load()
     tr, tg, tb = top
     br, bg, bb = bottom
-    for y in range(SIZE):
-        t = (y / (SIZE - 1)) ** 1.15
+    for y in range(size):
+        t = (y / (size - 1)) ** 1.15
         r = round(tr + (br - tr) * t)
         g = round(tg + (bg - tg) * t)
         b = round(tb + (bb - tb) * t)
-        for x in range(SIZE):
+        for x in range(size):
             px[x, y] = (r, g, b)
     return img
 
 
-def make(emoji, category, accent, seed=0):
+def make(emoji, category, accent, seed=0, size=SIZE):
     top, bottom, plate, dot = PALETTES[category]
-    img = gradient(hex_rgb(top), hex_rgb(bottom)).convert("RGBA")
+    k = size / 320.0
+    kb = size / 220.0
+    img = gradient(hex_rgb(top), hex_rgb(bottom), size).convert("RGBA")
 
     # 柔和的斜向高光
-    k = SIZE / 320.0
-    glow = Image.new("L", (SIZE, SIZE), 0)
+    glow = Image.new("L", (size, size), 0)
     gd = ImageDraw.Draw(glow)
     gd.ellipse(((-70 + seed % 30) * k, -110 * k, (260 + seed % 40) * k, 190 * k), fill=70)
-    glow = glow.filter(ImageFilter.GaussianBlur(52))
-    white = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255))
+    glow = glow.filter(ImageFilter.GaussianBlur(max(6, int(52 * kb))))
+    white = Image.new("RGBA", (size, size), (255, 255, 255, 255))
     img = Image.composite(white, img, glow.point(lambda v: int(v * 0.55)))
 
     # 餐盘圆底：给 emoji 一个统一的承托
-    plate_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    plate_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     pd = ImageDraw.Draw(plate_layer)
     r = int(112 * k)
-    cx = SIZE // 2
-    cy = SIZE // 2 + 2
+    cx = size // 2
+    cy = size // 2 + max(1, int(2 * kb))
     pd.ellipse((cx - r, cy - r + int(10 * k), cx + r, cy + r + int(10 * k)), fill=(0, 0, 0, 22))
-    plate_layer = plate_layer.filter(ImageFilter.GaussianBlur(max(4, int(10 * k))))
+    plate_layer = plate_layer.filter(ImageFilter.GaussianBlur(max(4, int(10 * kb))))
     img = Image.alpha_composite(img, plate_layer)
     pd = ImageDraw.Draw(img)
     pd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 205))
     pd.ellipse((cx - r + int(7 * k), cy - r + int(7 * k), cx + r - int(7 * k), cy + r - int(7 * k)), outline=(255, 255, 255, 255), width=2)
 
     # 装饰小圆点（同色系，避开中心）
-    dots = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    dots = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     dd = ImageDraw.Draw(dots)
     dr, dg, db = hex_rgb(dot)
     confetti = [(34, 46, 7), (286, 70, 5), (300, 236, 8), (46, 262, 5), (262, 286, 4), (24, 168, 4)]
@@ -111,11 +114,11 @@ def make(emoji, category, accent, seed=0):
         w = max(1, bbox[2] - bbox[0])
         h = max(1, bbox[3] - bbox[1])
     tx = cx - (bbox[0] + bbox[2]) // 2
-    ty = cy - (bbox[1] + bbox[3]) // 2 + 2
-    layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    ty = cy - (bbox[1] + bbox[3]) // 2 + max(1, int(2 * kb))
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
     ld.text((tx + 2, ty + int(6 * k)), text, font=font, fill=(40, 50, 70, 46), embedded_color=True)
-    layer = layer.filter(ImageFilter.GaussianBlur(max(2, int(4 * k))))
+    layer = layer.filter(ImageFilter.GaussianBlur(max(2, int(4 * kb))))
     img = Image.alpha_composite(img, layer)
     ld = ImageDraw.Draw(img)
     ld.text((tx, ty), text, font=font, embedded_color=True)
@@ -138,12 +141,21 @@ def main():
         folder = os.path.join(OUT, sub)
         os.makedirs(folder, exist_ok=True)
         total = 0
+        keep = set()
         for i, item in enumerate(categories[key]):
-            img = make(item.get("emoji") or "🍽", item["category"], "#888888", seed=i)
+            brand = item.get("category") in BRANDS
+            size = BRAND_SIZE if brand else SIZE
+            img = make(item.get("emoji") or "🍽", item["category"], "#888888", seed=i, size=size)
             dest = os.path.join(folder, item["id"] + ".jpg")
-            img.save(dest, "JPEG", quality=80, optimize=True, subsampling=1)
+            keep.add(os.path.basename(dest))
+            img.save(dest, "JPEG", quality=76 if brand else 78, optimize=True, subsampling=1)
             total += os.path.getsize(dest)
-        print(sub, len(categories[key]), "张", round(total / 1024, 1), "KB")
+        removed = 0
+        for name in os.listdir(folder):
+            if name.endswith(".jpg") and name not in keep:
+                os.remove(os.path.join(folder, name))
+                removed += 1
+        print(sub, len(categories[key]), "张", round(total / 1024, 1), "KB", ("清理 " + str(removed) + " 张旧图") if removed else "")
 
 
 if __name__ == "__main__":

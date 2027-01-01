@@ -21,36 +21,36 @@
 
   <view class="card macro-card">
     <view class="line macro-head">
-      <view class="section-title">三大营养素 <text class="unit">{{item.macroBasis}}</text></view>
-      <view class="kcal-badge num"><text class="kcal-big">{{item.kcal}}</text>千卡</view>
+      <view class="section-title">三大营养素 <text class="unit">{{item.macroBasis}}</text><text class="sauce-on-tag" wx:if="{{view.noSauceActive}}">已去酱</text></view>
+      <view class="kcal-badge num"><text class="kcal-big">{{view.kcal}}</text>千卡</view>
     </view>
     <view class="macro-tiles">
       <view class="macro-tile">
         <view class="macro-label"><image class="nutri-icon" src="/images/carb.svg"/>碳水</view>
-        <view class="macro-value num">{{item.carb}}</view>
+        <view class="macro-value num">{{view.carb}}</view>
         <view class="macro-unit">克</view>
       </view>
       <view class="macro-tile">
         <view class="macro-label"><image class="nutri-icon" src="/images/protein.svg"/>蛋白质</view>
-        <view class="macro-value num">{{item.protein}}</view>
+        <view class="macro-value num">{{view.protein}}</view>
         <view class="macro-unit">克</view>
       </view>
       <view class="macro-tile">
         <view class="macro-label"><image class="nutri-icon" src="/images/fat.svg"/>脂肪</view>
-        <view class="macro-value num">{{item.fat}}</view>
+        <view class="macro-value num">{{view.fat}}</view>
         <view class="macro-unit">克</view>
       </view>
     </view>
-    <block wx:if="{{item.hasEnergy}}">
+    <block wx:if="{{view.hasEnergy}}">
       <view class="energy-bar">
-        <view class="energy-seg carb" style="width: {{item.shares[0].pct}}%"></view>
-        <view class="energy-seg protein" style="width: {{item.shares[1].pct}}%"></view>
-        <view class="energy-seg fat" style="width: {{item.shares[2].pct}}%"></view>
+        <view class="energy-seg carb" style="width: {{view.shares[0].pct}}%"></view>
+        <view class="energy-seg protein" style="width: {{view.shares[1].pct}}%"></view>
+        <view class="energy-seg fat" style="width: {{view.shares[2].pct}}%"></view>
       </view>
       <view class="energy-legend num">
-        <view class="legend-item"><text class="legend-dot carb"></text>碳水供能 {{item.shares[0].pct}}%</view>
-        <view class="legend-item"><text class="legend-dot protein"></text>蛋白质供能 {{item.shares[1].pct}}%</view>
-        <view class="legend-item"><text class="legend-dot fat"></text>脂肪供能 {{item.shares[2].pct}}%</view>
+        <view class="legend-item"><text class="legend-dot carb"></text>碳水供能 {{view.shares[0].pct}}%</view>
+        <view class="legend-item"><text class="legend-dot protein"></text>蛋白质供能 {{view.shares[1].pct}}%</view>
+        <view class="legend-item"><text class="legend-dot fat"></text>脂肪供能 {{view.shares[2].pct}}%</view>
       </view>
     </block>
     <view class="fiber-line line" wx:if="{{item.hasFiber}}">
@@ -58,6 +58,25 @@
       <view class="fiber-value num">{{item.fiber}} 克</view>
     </view>
     <view class="caption macro-note">供能占比按每克碳水、蛋白质 4 千卡、脂肪 9 千卡估算，仅供参考。</view>
+  </view>
+
+  <view class="card sauce-card" wx:if="{{item.hasSauce}}">
+    <view class="line sauce-head">
+      <view class="flexible">
+        <view class="section-title">去酱选项<text class="sauce-on-tag" wx:if="{{noSauce}}">已去酱</text></view>
+        <view class="caption sauce-sub">{{noSauce ? '已扣除' + item.sauce.name + '，上方数字按去酱值显示' : '去掉' + item.sauce.name + '后重新计算三大营养素'}}</view>
+      </view>
+      <view class="pressable sauce-switch {{noSauce ? 'on' : ''}}" bindtap="toggleSauce" hover-class="pressed" aria-role="switch" aria-checked="{{noSauce}}" aria-label="去酱">
+        <view class="sauce-knob"></view>
+      </view>
+    </view>
+    <view class="sauce-detail" wx:if="{{noSauce}}">
+      <view class="sauce-eq num">原 {{item.base.kcal}} 千卡 − {{item.sauce.name}} {{item.sauce.kcal}} 千卡 = <text class="sauce-result">{{item.noSauce.kcal}} 千卡</text></view>
+      <view class="sauce-macros num">去酱后：碳水 {{item.noSauce.carb}} g · 蛋白质 {{item.noSauce.protein}} g · 脂肪 {{item.noSauce.fat}} g</view>
+      <view class="sauce-minus num">酱料一份约含：碳水 {{item.sauce.carb}} g · 蛋白质 {{item.sauce.protein}} g · 脂肪 {{item.sauce.fat}} g</view>
+      <view class="caption sauce-note">{{item.sauce.note}}</view>
+    </view>
+    <view class="caption sauce-hint" wx:else>打开开关后，三大营养素、供能占比、份量换算与记入饮食都会按去酱值计算。</view>
   </view>
 
   <view class="card portion-card">
@@ -92,7 +111,11 @@
   <view class="card" wx:if="{{item.sources.length}}">
     <view class="section-title">数据来源</view>
     <view class="source-line" wx:for="{{item.sources}}" wx:key="*this">· {{item}}</view>
-    <view class="caption source-note">不同数据库与品种存在差异，数值为常见参考值。</view>
+    <block wx:if="{{item.hasSauce}}">
+      <view class="section-title sauce-source-title">酱料估算来源</view>
+      <view class="source-line" wx:for="{{item.sauce.sources}}" wx:key="*this">· {{item}}</view>
+    </block>
+    <view class="caption source-note">不同数据库与品种存在差异，数值为常见参考值；去酱按扣除酱料估算。</view>
   </view>
 
   <view class="order-bar card">

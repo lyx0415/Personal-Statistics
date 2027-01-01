@@ -43,3 +43,20 @@
 .portion-macros { margin-top: 12rpx; font-size: 24rpx; color: var(--ink-2); }
 .portion-log { margin-top: 18rpx; text-align: center; line-height: 78rpx; border-radius: 20rpx; background: #eaf2ff; color: var(--brand); font-size: 27rpx; font-weight: 650; }
 .portion-note { margin-top: 12rpx; }
+
+.sauce-on-tag { display: inline-block; margin-left: 12rpx; padding: 2rpx 12rpx; border-radius: 10rpx; background: #1f5ad6; color: #fff; font-size: 20rpx; font-weight: 600; line-height: 1.5; vertical-align: middle; }
+.sauce-card { padding: 26rpx 24rpx 22rpx; }
+.sauce-head { align-items: center; gap: 18rpx; }
+.sauce-sub { margin-top: 6rpx; }
+.sauce-switch { flex: none; width: 96rpx; height: 54rpx; border-radius: 28rpx; background: #d7e2f3; padding: 5rpx; box-sizing: border-box; transition: background .18s; }
+.sauce-switch.on { background: #1f5ad6; }
+.sauce-knob { width: 44rpx; height: 44rpx; border-radius: 50%; background: #fff; box-shadow: 0 3rpx 8rpx rgba(17, 40, 77, .22); transition: transform .18s; }
+.sauce-switch.on .sauce-knob { transform: translateX(42rpx); }
+.sauce-detail { margin-top: 18rpx; padding-top: 18rpx; border-top: 1rpx solid var(--hairline); }
+.sauce-eq { font-size: 27rpx; color: var(--ink-1); line-height: 1.6; }
+.sauce-result { font-weight: 750; color: #1b50c4; }
+.sauce-macros { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; color: var(--ink-1); }
+.sauce-minus { margin-top: 6rpx; font-size: 23rpx; color: var(--ink-2); }
+.sauce-note { margin-top: 10rpx; }
+.sauce-hint { margin-top: 12rpx; }
+.sauce-source-title { margin-top: 22rpx; padding-top: 18rpx; border-top: 1rpx solid var(--hairline); font-size: 27rpx; }

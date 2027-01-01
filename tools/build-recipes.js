@@ -6,7 +6,15 @@ const path = require('node:path');
 const dataDir = path.join(__dirname, 'recipe-data');
 const outFile = path.join(__dirname, '../miniprogram/utils/recipe-seed.js');
 const checkOnly = process.argv.includes('--check');
-const SEED_VERSION = 31;
+const SEED_VERSION = 32;
+// 3.1.0 已内置的条目为 v31；本次新增的 30 项品牌快餐为 v32（仅追加，不重复旧条目）。
+const NEW_V32 = new Set([
+  'mcd-cheeseburger', 'mcd-double-cheeseburger', 'mcd-mcchicken', 'mcd-hash-brown', 'mcd-sausage-egg-mcmuffin', 'mcd-oreo-mcflurry',
+  'kfc-nuggets', 'kfc-egg-tart', 'kfc-popcorn-chicken', 'kfc-orleans-wings', 'kfc-century-egg-congee', 'kfc-pepsi-medium',
+  'bk-whopper-jr', 'bk-double-whopper', 'bk-potato-wedges', 'bk-chicken-strips', 'bk-sundae', 'bk-cone',
+  'ph-seafood-pizza', 'ph-pepperoni-pizza', 'ph-clam-chowder', 'ph-potato-wedges', 'ph-tiramisu', 'ph-chicken-rice',
+  'dm-potato-bacon-pizza', 'dm-margherita-pizza', 'dm-chicken-strips', 'dm-garlic-bread', 'dm-chocolate-lava-cake', 'dm-sundae',
+]);
 
 const foodCategories = [
   { id: 'vegetable', name: '蔬菜', emoji: '🥬' },
@@ -77,11 +85,11 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const foods = [];
 const seenFood = new Set();
 const foodFiles = [
-  ['foods-a.json', false], ['foods-b.json', false], ['foods-c.json', false],
-  ['foods-d.json', true], ['foods-e.json', true],
-  ['foods-brands-1.json', true], ['foods-brands-2.json', true],
+  ['foods-a.json', 0], ['foods-b.json', 0], ['foods-c.json', 0],
+  ['foods-d.json', 31], ['foods-e.json', 31],
+  ['foods-brands-1.json', 31], ['foods-brands-2.json', 31],
 ];
-for (const [file, isNew] of foodFiles) {
+for (const [file, baseVersion] of foodFiles) {
   for (const raw of read(file)) {
     const id = String(raw.id || '');
     if (!slug.test(id)) problems.push('食材 id 非法：' + id);
@@ -112,6 +120,26 @@ for (const [file, isNew] of foodFiles) {
     const sources = (Array.isArray(raw.sources) ? raw.sources : []).map((s) => String(s).trim()).filter(Boolean);
     if (sources.length < 2) problems.push('食材来源少于 2 个：' + id);
     const serving = brand ? text(raw.serving, '参考份量', id, 40) : '';
+    let sauce;
+    if (brand && raw.sauce && typeof raw.sauce === 'object') {
+      const src = raw.sauce;
+      const sauceName = String(src.name || '').trim();
+      if (!sauceName) problems.push('酱料缺少名称：' + id);
+      const sk = num(src.kcal, '酱料热量', id, { max: 1000 });
+      const sc = num(src.carb, '酱料碳水', id, { max: 100 });
+      const sp = num(src.protein, '酱料蛋白', id, { max: 100 });
+      const sf = num(src.fat, '酱料脂肪', id, { max: 100 });
+      if (sk > kcal || sc > carb || sp > protein || sf > fat) problems.push('酱料营养超过原值：' + id);
+      const sCalc = sc * 4 + sp * 4 + sf * 9;
+      if (sk && Math.abs(sCalc - sk) / Math.max(sk, sCalc, 1) > 0.35) {
+        warnings.push('酱料热量与三大营养素偏差：' + id + '（' + sk + ' vs ' + sCalc.toFixed(1) + '）');
+      }
+      const sauceSources = (Array.isArray(src.sources) ? src.sources : []).map((x) => String(x).trim()).filter(Boolean);
+      if (sauceSources.length < 2) problems.push('酱料来源少于 2 个：' + id);
+      const sauceNote = String(src.note || '').trim();
+      if (!sauceNote) problems.push('酱料缺少说明：' + id);
+      sauce = { name: sauceName, kcal: sk, carb: sc, protein: sp, fat: sf, note: sauceNote, sources: sauceSources };
+    }
     const item = {
       id,
       name: text(raw.name, '食材名', id, 24),
@@ -129,8 +157,10 @@ for (const [file, isNew] of foodFiles) {
     if (brand) {
       item.serving = serving;
       if (raw.estimated === true) item.estimated = true;
+      if (sauce) item.sauce = sauce;
     }
-    if (isNew) item.v = SEED_VERSION;
+    const version = NEW_V32.has(id) ? SEED_VERSION : baseVersion;
+    if (version) item.v = version;
     foods.push(item);
   }
 }
@@ -139,10 +169,10 @@ for (const [file, isNew] of foodFiles) {
 const dishes = [];
 const seenDish = new Set();
 const recipeFiles = [
-  ['recipes-a.json', false], ['recipes-b.json', false],
-  ['recipes-c.json', true], ['recipes-d.json', true],
+  ['recipes-a.json', 0], ['recipes-b.json', 0],
+  ['recipes-c.json', 31], ['recipes-d.json', 31],
 ];
-for (const [file, isNew] of recipeFiles) {
+for (const [file, version] of recipeFiles) {
   for (const raw of read(file)) {
     const id = String(raw.id || '');
     if (!slug.test(id)) problems.push('菜谱 id 非法：' + id);
@@ -193,7 +223,7 @@ for (const [file, isNew] of recipeFiles) {
       tips: tips.slice(0, 5),
       image: '/images/recipes/' + id + '.jpg',
     };
-    if (isNew) item.v = SEED_VERSION;
+    if (version) item.v = version;
     dishes.push(item);
   }
 }

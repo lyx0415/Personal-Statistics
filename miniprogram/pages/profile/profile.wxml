@@ -62,6 +62,6 @@
       <view class="link">›</view>
     </view>
   </view>
-  <view class="version">日常记录 · 3.1.0</view>
+  <view class="version">日常记录 · 3.1.1</view>
 </view>
 <app-tabbar wx:if="{{!sharePreview}}" selected="profile"/>

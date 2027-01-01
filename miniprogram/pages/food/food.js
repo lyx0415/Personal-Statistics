@@ -4,11 +4,15 @@ const F = require('../../utils/format');
 const M = require('../../utils/meals');
 const { openPage, guard, tip, failure } = require('../../utils/local');
 
+const BLANK = { kcal: '—', carb: '—', protein: '—', fat: '—' };
+
 Page({
   onShareAppMessage: share.onShareAppMessage,
   data: {
-    id: '', item: null, missing: false, portion: '100',
-    portionView: { kcal: '—', carb: '—', protein: '—', fat: '—' },
+    id: '', item: null, missing: false, noSauce: false,
+    view: { kcal: '—', carb: '—', protein: '—', fat: '—', shares: [], hasEnergy: false, noSauceActive: false },
+    portion: '100',
+    portionView: BLANK,
   },
 
   onLoad(query) {
@@ -31,18 +35,41 @@ Page({
       if (this.portionId !== this.id) {
         this.portionId = this.id;
         patch.portion = item.defaultPortion;
+        patch.noSauce = false;
       }
+      if (!item.hasSauce) patch.noSauce = false;
       this.setData(patch);
-      this.updatePortion();
+      this.updateView();
     } catch (error) { failure(error); }
   },
 
-  updatePortion() {
-    const v = R.scalePortion(this.raw, this.data.portion);
+  // 当前生效的营养值：普通显示原值，开启去酱后使用扣除酱料的值。
+  active() {
+    const item = this.data.item;
+    if (!item) return null;
+    return this.data.noSauce && item.noSauce ? item.noSauce : item.base;
+  },
+
+  updateView() {
+    const item = this.data.item;
+    if (!item) return;
+    const active = this.active();
     this.setData({
-      portionView: v ? { kcal: String(v.kcal), carb: String(v.carb), protein: String(v.protein), fat: String(v.fat) }
-        : { kcal: '—', carb: '—', protein: '—', fat: '—' },
+      view: {
+        kcal: active.kcal, carb: active.carb, protein: active.protein, fat: active.fat,
+        shares: active.shares, hasEnergy: active.hasEnergy,
+        noSauceActive: !!(this.data.noSauce && item.noSauce),
+      },
     });
+    const v = R.scaleValues(active, item.basis, this.data.portion);
+    this.setData({
+      portionView: v ? { kcal: String(v.kcal), carb: String(v.carb), protein: String(v.protein), fat: String(v.fat) } : BLANK,
+    });
+  },
+
+  toggleSauce() {
+    if (!this.data.item || !this.data.item.hasSauce) return;
+    this.setData({ noSauce: !this.data.noSauce }, () => this.updateView());
   },
 
   portionInput(e) {
@@ -52,16 +79,18 @@ Page({
       return this.data.portion;
     }
     this.setData({ portion: value });
-    this.updatePortion();
+    this.updateView();
   },
 
   logMeal() {
     if (!this.raw || !this.data.item) return;
-    const scaled = R.scalePortion(this.raw, this.data.portion);
+    const active = this.active();
+    const scaled = R.scaleValues(active, this.data.item.basis, this.data.portion);
     if (!scaled) return tip('请先填写有效的' + this.data.item.portionLabel);
     const perServing = this.raw.basis === '份';
     const amount = Number(this.data.portion);
-    const name = perServing && amount !== 1 ? this.raw.name + ' ×' + amount : String(this.raw.name || '未命名食材');
+    let name = perServing && amount !== 1 ? this.raw.name + ' ×' + amount : String(this.raw.name || '未命名食材');
+    if (this.data.noSauce && this.data.item.noSauce) name += '（去酱）';
     const go = (index) => {
       if (!(index >= 0) || index >= M.slots.length) return;
       const query = [

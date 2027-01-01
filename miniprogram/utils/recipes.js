@@ -5,7 +5,7 @@ const Seed = require('./recipe-seed');
 
 const KEYS = { food: 'recipe:foods', dish: 'recipe:dishes' };
 const SEED_STATE_KEY = 'recipe:seed-state';
-const SEED_VERSION = Number(Seed.seedVersion) || 30;
+const SEED_VERSION = Number(Seed.seedVersion) || 32;
 const LABELS = { food: '食材', dish: '菜谱' };
 const BASIS = ['生', '熟', '干', '份'];
 const DIFFICULTIES = ['简单', '中等', '进阶'];
@@ -75,9 +75,21 @@ function load(type) {
   const applied = Number(seedState()[type]) || 30;
   if (applied >= SEED_VERSION) return list;
   const ids = new Set(list.map((x) => x.id));
-  const incoming = seedList(type).filter((x) => x.v === SEED_VERSION && !ids.has(x.id)).map(clone);
-  const next = incoming.length ? list.concat(incoming) : list;
-  if (incoming.length) local.write(key, next);
+  // applied 30 及更早：补齐 v31 与 v32；applied 31：只追加 v32。已收到过的版本不重复追加，用户删掉的不会补回。
+  const minVersion = applied >= 31 ? 32 : 31;
+  let next = list;
+  let changed = false;
+  if (type === 'food') {
+    // 3.1.0 的本机快餐条目没有酱料字段：仅补 sauce 元数据，用户改过的名称/数值/排序保持原样。
+    const sauces = new Map(seedList('food').filter((x) => x.sauce && x.sauce.name).map((x) => [x.id, x.sauce]));
+    next = next.map((x) => {
+      if (!x.sauce && sauces.has(x.id)) { changed = true; return { ...x, sauce: clone(sauces.get(x.id)) }; }
+      return x;
+    });
+  }
+  const incoming = seedList(type).filter((x) => (Number(x.v) || 0) >= minVersion && !ids.has(x.id)).map(clone);
+  if (incoming.length) { next = next.concat(incoming); changed = true; }
+  if (changed) local.write(key, next);
   markSeedApplied(type);
   return next;
 }
@@ -391,6 +403,36 @@ function foodDetail(item) {
   const shares = energyShares(item);
   const basis = item.basis || '生';
   const perServing = basis === '份';
+  const kcal = fmt(item.kcal);
+  const carb = fmt(item.carb);
+  const protein = fmt(item.protein);
+  const fat = fmt(item.fat);
+  const base = { kcal, carb, protein, fat, shares, hasEnergy: shares.some((x) => x.pct > 0) };
+  let sauce = null;
+  let noSauce = null;
+  if (item.sauce && typeof item.sauce === 'object') {
+    const sk = Math.max(0, Number(item.sauce.kcal) || 0);
+    const sc = Math.max(0, Number(item.sauce.carb) || 0);
+    const sp = Math.max(0, Number(item.sauce.protein) || 0);
+    const sf = Math.max(0, Number(item.sauce.fat) || 0);
+    if (sk || sc || sp || sf) {
+      const round1 = (v) => Math.round(v * 10) / 10;
+      const left = {
+        kcal: fmt(Math.max(0, (Number(item.kcal) || 0) - sk)),
+        carb: fmt(Math.max(0, round1((Number(item.carb) || 0) - sc))),
+        protein: fmt(Math.max(0, round1((Number(item.protein) || 0) - sp))),
+        fat: fmt(Math.max(0, round1((Number(item.fat) || 0) - sf))),
+      };
+      const leftShares = energyShares({ carb: left.carb, protein: left.protein, fat: left.fat });
+      sauce = {
+        name: String(item.sauce.name || '酱料'),
+        kcal: fmt(sk), carb: fmt(sc), protein: fmt(sp), fat: fmt(sf),
+        note: item.sauce.note || '',
+        sources: Array.isArray(item.sauce.sources) ? item.sauce.sources.filter(Boolean) : [],
+      };
+      noSauce = { ...left, shares: leftShares, hasEnergy: leftShares.some((x) => x.pct > 0) };
+    }
+  }
   return {
     ...card,
     alias: item.alias || '',
@@ -404,14 +446,18 @@ function foodDetail(item) {
     portionLabel: perServing ? '份数' : '克数',
     portionUnit: perServing ? '份' : 'g',
     defaultPortion: perServing ? '1' : '100',
-    kcal: fmt(item.kcal),
-    carb: fmt(item.carb),
-    protein: fmt(item.protein),
-    fat: fmt(item.fat),
+    kcal,
+    carb,
+    protein,
+    fat,
     fiber: fmt(item.fiber),
     hasFiber: item.fiber !== '' && item.fiber !== null && item.fiber !== undefined,
     hasEnergy: shares.some((s) => s.pct > 0),
     shares,
+    base,
+    sauce,
+    noSauce,
+    hasSauce: !!sauce,
     micros,
     desc: item.desc || '',
     tip: item.tip || '',
@@ -519,20 +565,23 @@ function dropImage(path) {
   try { wx.removeSavedFile({ filePath: path, fail() {} }); } catch (err) { /* 清理失败不影响主流程 */ }
 }
 
-// 按克数（每 100 g 食材）或份数（快餐品牌每份）换算，供食材详情页份量换算与记入饮食使用。
-function scalePortion(item, raw) {
-  if (!item) return null;
+// 按克数（每 100 g 食材）或份数（快餐品牌每份）换算，供食材详情页份量换算、去酱与记入饮食使用。
+function scaleValues(values, basis, raw) {
+  if (!values) return null;
   const s = String(raw == null ? '' : raw).trim();
   if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(s)) return null;
   const n = Number(s);
   if (!(n > 0)) return null;
-  const factor = item.basis === '份' ? n : n / 100;
+  const factor = basis === '份' ? n : n / 100;
   const one = (v) => Math.round((Number(v) || 0) * factor * 10) / 10;
   return {
-    kcal: Math.round((Number(item.kcal) || 0) * factor),
-    carb: one(item.carb), protein: one(item.protein), fat: one(item.fat),
+    kcal: Math.round((Number(values.kcal) || 0) * factor),
+    carb: one(values.carb), protein: one(values.protein), fat: one(values.fat),
     factor,
   };
+}
+function scalePortion(item, raw) {
+  return item ? scaleValues(item, item.basis, raw) : null;
 }
 
 module.exports = {
@@ -540,6 +589,6 @@ module.exports = {
   foodCategories, recipeCategories,
   load, peekCount, get, count, defaultCount, saveFood, saveDish, remove, move, resetDefaults, defaultImage,
   filterFoods, filterDishes, foodCard, foodDetail, dishCard, dishDetail,
-  foodForm, dishForm, energyShares, catName, fmt, parseTags, imagePath, scalePortion,
+  foodForm, dishForm, energyShares, catName, fmt, parseTags, imagePath, scalePortion, scaleValues,
   keepImage, dropImage,
 };

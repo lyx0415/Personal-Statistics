@@ -125,6 +125,7 @@ function fixtures() {
   const recipesEmpty = instance('recipes'); recipesEmpty.onShow(); recipesEmpty.input(event({}, '没有这个食材'));
   const foodTomato = instance('food', { id:'tomato' }); foodTomato.onShow();
   const foodBurger = instance('food', { id:'mcd-big-mac' }); foodBurger.onShow();
+  const foodBurgerNoSauce = instance('food', { id:'mcd-big-mac' }); foodBurgerNoSauce.onShow(); foodBurgerNoSauce.toggleSauce();
   const foodMissing = instance('food', { id:'ghost' }); foodMissing.onShow();
   const recipeEgg = instance('recipe', { id:'tomato-egg' }); recipeEgg.onShow();
   const recipeMapo = instance('recipe', { id:'mapo-tofu' }); recipeMapo.onShow();
@@ -138,7 +139,7 @@ function fixtures() {
   calendar.setData({ noStudent:false, todayLessons:[] });
   return { calendar, poster, 'poster-empty':posterEmpty, guides, 'guides-program':program, 'guides-lower':lower,
     guide, 'guide-long':guideLong, recipes, 'recipes-fruit':recipesFruit, 'recipes-dish':recipesDish, 'recipes-empty':recipesEmpty,
-    'food-tomato':foodTomato, 'food-burger':foodBurger, 'food-missing':foodMissing, 'recipe-egg':recipeEgg, 'recipe-mapo':recipeMapo, 'recipe-jiangxi':recipeJiangxi,
+    'food-tomato':foodTomato, 'food-burger':foodBurger, 'food-burger-nosauce':foodBurgerNoSauce, 'food-missing':foodMissing, 'recipe-egg':recipeEgg, 'recipe-mapo':recipeMapo, 'recipe-jiangxi':recipeJiangxi,
     'recipes-brand':recipesBrand,
     'food-edit-tomato':foodEditTomato, 'food-edit-new':foodEditNew, 'recipe-edit-egg':recipeEditEgg, 'recipe-edit-new':recipeEditNew,
     restore, 'restore-preview':importing, 'restore-backup':backup, 'restore-done':preview,
@@ -255,7 +256,7 @@ async function main() {
       const session = await ctx.newCDPSession(page);
       for (const [id, view] of Object.entries(views)) {
         const named = { recipes:'recipes', 'recipes-fruit':'recipes', 'recipes-dish':'recipes', 'recipes-brand':'recipes', 'recipes-empty':'recipes',
-          'food-tomato':'food', 'food-burger':'food', 'food-missing':'food', 'recipe-egg':'recipe', 'recipe-mapo':'recipe', 'recipe-jiangxi':'recipe',
+          'food-tomato':'food', 'food-burger':'food', 'food-burger-nosauce':'food', 'food-missing':'food', 'recipe-egg':'recipe', 'recipe-mapo':'recipe', 'recipe-jiangxi':'recipe',
           'food-edit-tomato':'food-edit', 'food-edit-new':'food-edit', 'recipe-edit-egg':'recipe-edit', 'recipe-edit-new':'recipe-edit' }[id];
         const name = named || id.replace(/-(custom|meals|empty|long|filled|selected|rest|preview|choose|previous|backup|done|program|lower)$/, '');
         const tree = compile('pages/' + name + '/' + name + '.wxml')(view.data);
@@ -415,7 +416,19 @@ async function main() {
           assert.ok((await page.locator('.hero-chips').innerText()).includes('每份'));
           assert.ok((await page.locator('.hero-serving').innerText()).includes('参考份量'));
           assert.equal(await page.locator('.portion-card .portion-log').count(),1);
+          assert.equal(await page.locator('.sauce-card').count(),1);
+          assert.equal(await page.locator('.sauce-switch').count(),1);
+          assert.equal(await page.locator('.sauce-detail').count(),0);
+          assert.equal(await page.locator('.sauce-on-tag').count(),0);
           assert.equal(await page.locator('.dock .btn-primary').innerText(),'编辑食材');
+        }
+        if (id === 'food-burger-nosauce') {
+          assert.equal(await page.locator('.sauce-card .sauce-detail').count(),1);
+          assert.ok((await page.locator('.sauce-detail').innerText()).includes('去酱后'));
+          assert.ok((await page.locator('.macro-head').innerText()).includes('已去酱'));
+          assert.ok((await page.locator('.sauce-switch.on').count()) === 1);
+          assert.equal(await page.locator('.macro-card .macro-tile').count(),3);
+          assert.equal(await page.locator('.portion-card .portion-log').count(),1);
         }
         if (id === 'food-missing') assert.equal(await page.locator('.missing').count(),1);
         if (id === 'recipe-egg') {
